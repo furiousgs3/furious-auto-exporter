@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QSc
 from . import theme
 from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle
 from ..names import _norm, matches
+from ..partnames import pretty
 
 SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
               "optic": "Optic", "muzzle": "Muzzle", "underbarrel": "Underbarrel", "handguard": "Handguard",
@@ -176,7 +177,8 @@ class DetailPanel(QWidget):
         if "receiver" in self.combos:
             cb = self.combos["receiver"]
             for p in recs:
-                cb.addItem(p, p)
+                cb.addItem(pretty(p), p)
+                cb.setItemData(cb.count() - 1, p, Qt.ToolTipRole)
             cb.currentIndexChanged.connect(lambda _i: self._fill_parts())
         self._fill_parts()
         self.go.setEnabled(not self._busy)
@@ -197,7 +199,8 @@ class DetailPanel(QWidget):
             cb.clear()
             cb.addItem(NO_PART, "")
             for p in parts:
-                cb.addItem(p, p)
+                cb.addItem(pretty(p), p)
+                cb.setItemData(cb.count() - 1, p, Qt.ToolTipRole)
             kit_parts = [p for p in parts if kit and self._kit_of(p) == kit]
             pick = kit_parts[0] if kit_parts else next((p for p in parts if self._kit_of(p) is None), None)
             cb.setCurrentIndex(parts.index(pick) + 1 if pick else 0)
