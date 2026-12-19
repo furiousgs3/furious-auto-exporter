@@ -9,6 +9,7 @@ from . import theme
 from .widgets import StatusPill, button, label, logo_pixmap, icon
 from .weapons import WeaponsPage, DetailPanel
 from .setup import SetupPage
+from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow
 from ..config import Config
 from ..names import NameDB
@@ -53,6 +54,8 @@ class MainWindow(QMainWindow):
         body.addWidget(self.stack, 1)
         rl.addLayout(body, 1)
         self.setCentralWidget(root)
+        self.overlay = BusyOverlay(root)
+        self.overlay.cancel_clicked.connect(self.cancel_job)
 
         # Weapons screen = list + detail panel
         self.weapons = WeaponsPage(NameDB())
@@ -147,6 +150,8 @@ class MainWindow(QMainWindow):
         if self.setup is None:
             self.setup = SetupPage(self.cfg)
             self.setup.finished.connect(self.setup_done)
+            self.setup.busy.connect(lambda t, d: self.overlay.start(t, d))
+            self.setup.idle.connect(self.overlay.stop)
             self.stack.addWidget(self.setup)
         self.setup.back.setVisible(not self.first_run)
         self.nav_buttons["settings"].setChecked(True)
@@ -175,12 +180,23 @@ class MainWindow(QMainWindow):
             return
         self.cordycep = CordycepJob(self.cfg, self)
         self.cordycep.state.connect(self.game_state)
-        self.cordycep.line.connect(lambda t: t.strip() and self.detail.add_log("cordycep> " + t.strip()))
+        self.cordycep.line.connect(self._cordycep_line)
+        self.overlay.start("Loading game files", "Cordycep is loading the common files. This takes about a minute.")
         self.cordycep.start()
+
+    def _cordycep_line(self, t):
+        t = t.strip()
+        if not t:
+            return
+        self.detail.add_log("cordycep> " + t)
+        if self.overlay.isVisible():
+            self.overlay.set_status(t.split("]", 1)[-1].strip())
 
     def game_state(self, text, kind):
         self.pill_game.set(text, COLORS[kind])
         self.game_loaded = kind == "ok"
+        if kind != "wait" and not self.job:
+            self.overlay.stop()
         if not self.job:
             self.detail.set_step(0, loaded=self.game_loaded)
 
@@ -206,7 +222,11 @@ class MainWindow(QMainWindow):
         self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
         self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe, self.cordycep), self)
         self.job.message.connect(self.detail.add_log)
-        self.job.stepped.connect(lambda i, t: (self.detail.set_step(i), self.detail.add_log(t + "...")))
+        self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
+        self.job.hinted.connect(self.overlay.set_detail)
+        self.job.stepped.connect(lambda i, t: (self.detail.set_step(i), self.detail.add_log(t + "..."),
+                                               self.overlay.set_title(t), self.overlay.set_detail("")))
+        self.overlay.start("Getting " + (w.get("name") or w["codename"]) + " ready", "", cancellable=True)
         self.job.done.connect(self.export_done)
         self.job.failed.connect(self.export_failed)
         self.job.start()
@@ -221,7 +241,14 @@ class MainWindow(QMainWindow):
         self.pill_saluki.set("Saluki · export failed", theme.BAD)
         self._end_job()
 
+    def cancel_job(self):
+        if self.job:
+            self.job.cancelled = True
+            self.overlay.cancel.setEnabled(False)
+            self.overlay.set_title("Cancelling...")
+
     def _end_job(self):
+        self.overlay.stop()
         self.job = None
         self.detail.set_busy(False)
 

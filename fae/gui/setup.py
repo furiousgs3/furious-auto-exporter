@@ -66,6 +66,8 @@ class Section(QFrame):
 
 class SetupPage(QWidget):
     finished = Signal()
+    busy = Signal(str, str)      # title, detail: the window shows its loading overlay
+    idle = Signal()
 
     def __init__(self, cfg):
         super().__init__()
@@ -198,12 +200,15 @@ class SetupPage(QWidget):
         exe = Path(self.game_path.text()) / "cod.exe"
         self.cord.set_status("Dumping, keep the game closed...", "wait")
         self.dump_btn.setEnabled(False)
+        self.busy.emit("Dumping the game", "Keep Call of Duty and Steam closed. This can take a few minutes.")
 
         def done(_):
+            self.idle.emit()
             self.dump_btn.setEnabled(True)
             self.cord.set_status("Dump finished", "ok")
 
         def fail(msg):
+            self.idle.emit()
             self.dump_btn.setEnabled(True)
             self.cord.set_status("Dump failed: " + msg[:60], "bad")
         self.run(lambda job: CordycepSession(self.cord_path.text()).dump(exe), done, fail)
@@ -254,8 +259,11 @@ class SetupPage(QWidget):
             return
         self.finish.setEnabled(False)
         self.finish.setText("Installing add-on...")
+        self.busy.emit("Installing the Blender add-on", "Furious Auto Exporter is being added to Blender. "
+                       "Your other add-ons stay untouched.")
 
         def done(res):
+            self.idle.emit()
             ok, out = res
             self.finish.setEnabled(True)
             self.finish.setText("Install add-on and finish")
@@ -265,4 +273,9 @@ class SetupPage(QWidget):
             else:
                 self.bl.set_status("Install failed", "bad")
                 self.bl_note.setText(out[-400:])
-        self.run(lambda job: blender.install_addon(exe), done)
+        def fail(msg):
+            self.idle.emit()
+            self.finish.setEnabled(True)
+            self.finish.setText("Install add-on and finish")
+            self.bl_note.setText(msg)
+        self.run(lambda job: blender.install_addon(exe), done, fail)

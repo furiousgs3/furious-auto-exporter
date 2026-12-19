@@ -12,6 +12,7 @@ class Job(QThread):
     """Runs fn(job) in a thread. fn can call job.say(text) and job.step(i, text)."""
     message = Signal(str)
     stepped = Signal(int, str)
+    hinted = Signal(str)          # instructions for the user, shown big on the overlay
     done = Signal(object)
     failed = Signal(str)
 
@@ -23,7 +24,16 @@ class Job(QThread):
         self.message.emit(text)
 
     def step(self, i, text):
+        self.check()
         self.stepped.emit(i, text)
+
+    def hint(self, text):
+        self.hinted.emit(text)
+        self.message.emit(text)
+
+    def check(self):
+        if self.cancelled:
+            raise RuntimeError("Cancelled")
 
     def run(self):
         try:
@@ -144,10 +154,12 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     saluki.copy_to_clipboard(query)
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)
-    job.say(f"Saluki is opening. Paste (Ctrl+V) in its search box: {query}")
-    job.say("Export these parts: " + ", ".join(f"{s} = {p}" for s, p in chosen.items()))
+    job.hint("In Saluki: press Load Game if it was already open, paste (Ctrl+V) in the search box:\n"
+             f"{query}\n\nThen export: " + ", ".join(chosen.values()))
     found = saluki.wait_for_new_casts(export_dir, before, expected=len(chosen),
-                                      on_found=lambda p: job.say(f"New file: {Path(p).name}"))
+                                      on_found=lambda p: job.say(f"New file: {Path(p).name}"),
+                                      should_stop=lambda: job.cancelled)
+    job.check()
     if not found:
         raise RuntimeError("No .cast files arrived from Saluki")
     files = pick_files(found, weapon, chosen)

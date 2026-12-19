@@ -21,10 +21,12 @@ def snapshot(folder):
     folder = Path(folder)
     return {p: p.stat().st_mtime for p in folder.rglob("*.cast")} if folder.is_dir() else {}
 
-def wait_for_new_casts(folder, before, expected=1, timeout=1800, settle=3.0, on_found=None):
+def wait_for_new_casts(folder, before, expected=1, timeout=1800, settle=3.0, on_found=None, should_stop=None):
     """Waits until `expected` new or changed .cast files appear and stop changing."""
     start, found, last_change = time.monotonic(), {}, None
     while time.monotonic() - start < timeout:
+        if should_stop and should_stop():
+            break
         now = snapshot(folder)
         new = {p: m for p, m in now.items() if before.get(p) != m}
         if new != found:
