@@ -13,6 +13,7 @@ from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow
 from ..config import Config
 from ..names import NameDB
+from .. import thumbs, blender
 
 VERSION = "0.1.0"
 DONATE_URL = ""          # set when the donation page exists
@@ -71,6 +72,7 @@ class MainWindow(QMainWindow):
         self.detail.export_clicked.connect(self.export)
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
         self.detail.set_step(0, loaded=False)
+        self.load_pictures()
 
         self.setup = None
         self.link = LinkWatcher(self)
@@ -209,12 +211,53 @@ class MainWindow(QMainWindow):
     # -- export -----------------------------------------------------------------------------
     def pick_weapon(self, w):
         self.weapon = w
-        self.detail.show_weapon(w)
+        self.detail.show_weapon(w, self.weapons.picture_of(w["codename"]))
+
+    # -- weapon pictures ------------------------------------------------------------------
+    def load_pictures(self):
+        """Own renders right away, then the game icons found in the export folder."""
+        for c in self.weapons.cards:
+            own = thumbs.thumbs_dir() / f"{c.weapon['codename']}.png"
+            if own.is_file():
+                c.set_picture(str(own))
+        export_dir = self.cfg.saluki_export_dir
+        self._icons = Job(lambda job: thumbs.index_icons(export_dir), self)
+        self._icons.done.connect(self._icons_found)
+        self._icons.start()
+
+    def _icons_found(self, found):
+        for c in self.weapons.cards:
+            if c.picture.isNull() and c.weapon["codename"] in found:
+                c.set_picture(found[c.weapon["codename"]])
+        if self.weapon:
+            self.detail.hero.set_picture(self.weapons.picture_of(self.weapon["codename"]))
+
+    def render_picture(self, w, cast_path):
+        exe = self.cfg.blender_exe
+        code = w["codename"]
+
+        def work(job):
+            nonlocal exe
+            exe = exe or (blender.find_blenders() or [(None, None)])[0][0]
+            if not exe:
+                raise RuntimeError("no Blender")
+            return thumbs.render(exe, cast_path, code)
+        t = Job(work, self)
+        t.done.connect(lambda path: self._picture_ready(code, path))
+        t.failed.connect(lambda msg: self.detail.add_log("Could not render the weapon picture: " + msg[-200:]))
+        self._thumb_jobs = [j for j in getattr(self, "_thumb_jobs", []) if j.isRunning()] + [t]
+        t.start()
+
+    def _picture_ready(self, code, path):
+        card = self.weapons.set_picture(code, path)
+        if self.weapon and self.weapon["codename"] == code and card:
+            self.detail.hero.set_picture(card.picture)
+        self.detail.add_log("Saved a picture of the weapon for its card.")
 
     def export(self, chosen, camo, send):
         if self.job:
             return
-        w = self.weapon
+        w = self._export_weapon = self.weapon
         self.detail.log.clear()
         if not getattr(self, "game_loaded", False):
             self.detail.add_log("Note: the game files are not loaded yet; Saluki needs them.")
@@ -233,6 +276,7 @@ class MainWindow(QMainWindow):
 
     def export_done(self, res):
         self.detail.add_log("Done: " + res["path"])
+        self.render_picture(self._export_weapon, res["path"])
         self.pill_saluki.set("Saluki · exported", theme.OK)
         self._end_job()
 

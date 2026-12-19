@@ -4,7 +4,9 @@ from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QComboBox,
                                QButtonGroup, QPlainTextEdit, QLabel, QGridLayout)
 from . import theme
-from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle
+from PySide6.QtGui import QPainter, QPixmap, QColor, QLinearGradient
+from PySide6.QtCore import QRectF
+from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle, gun_outline, draw_picture
 from ..names import _norm, matches
 from ..partnames import pretty
 
@@ -85,10 +87,46 @@ class WeaponsPage(QWidget):
         self.grid.set_items(shown)
         self.empty.setVisible(not shown)
 
+    def set_picture(self, codename, path):
+        for c in self.cards:
+            if c.weapon["codename"] == codename:
+                c.set_picture(path)
+                return c
+
+    def picture_of(self, codename):
+        return next((c.picture for c in self.cards if c.weapon["codename"] == codename), QPixmap())
+
     def select_first(self):
         if self.cards:
             self.cards[0].setChecked(True)
             self.selected.emit(self.cards[0].weapon)
+
+
+class Hero(QWidget):
+    """Big weapon picture at the top of the detail panel."""
+    def __init__(self):
+        super().__init__()
+        self.picture = QPixmap()
+        self.setFixedHeight(150)
+
+    def set_picture(self, pm):
+        self.picture = pm or QPixmap()
+        self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        g = QLinearGradient(r.topLeft(), r.bottomLeft())
+        g.setColorAt(0, QColor("#1B1E24"))
+        g.setColorAt(1, QColor("#141619"))
+        p.setPen(QColor("#262A31"))
+        p.setBrush(g)
+        p.drawRoundedRect(r, 14, 14)
+        if not self.picture.isNull():
+            draw_picture(p, self.picture, r.adjusted(10, 8, -10, -8))
+        else:
+            gun_outline(p, r.adjusted(40, 30, -40, -30), "#4A505A", 2)
 
 
 class DetailPanel(QWidget):
@@ -100,9 +138,26 @@ class DetailPanel(QWidget):
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setFixedWidth(400)
         self.weapon, self.combos = None, {}
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 24, 24, 24)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        top = QWidget()
+        lay = QVBoxLayout(top)
+        lay.setContentsMargins(24, 24, 18, 12)
         lay.setSpacing(12)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setWidget(top)
+        outer.addWidget(scroll, 1)
+        bottom = QWidget()
+        blay = QVBoxLayout(bottom)
+        blay.setContentsMargins(24, 8, 24, 24)
+        blay.setSpacing(10)
+        outer.addWidget(bottom)
+        self.hero = Hero()
+        lay.addWidget(self.hero)
+        lay.addSpacing(4)
         self.name = title("Pick a weapon", 26)
         self.sub = label("", "muted")
         lay.addWidget(self.name)
@@ -120,6 +175,7 @@ class DetailPanel(QWidget):
         self.camo.setToolTip("Camos you exported with Saluki (camos folder). Applied in Blender.")
         lay.addWidget(self.camo)
         lay.addStretch()
+        lay = blay
 
         steps = QHBoxLayout()
         self.step_labels = []
@@ -132,7 +188,7 @@ class DetailPanel(QWidget):
         lay.addLayout(steps)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setFixedHeight(110)
+        self.log.setFixedHeight(84)
         self.log.setPlaceholderText("Progress shows up here.")
         lay.addWidget(self.log)
         self.go = button("Export and send to Blender", "primary")
@@ -155,8 +211,9 @@ class DetailPanel(QWidget):
         i = self.camo.findData(cur)
         self.camo.setCurrentIndex(max(i, 0))
 
-    def show_weapon(self, w):
+    def show_weapon(self, w, picture=None):
         self.weapon = w
+        self.hero.set_picture(picture)
         self.name.setText(w["name"])
         self.sub.setText(f"{w['class']}  ·  {w['codename']}")
         while self.slots.count():

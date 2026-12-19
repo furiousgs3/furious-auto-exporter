@@ -1,6 +1,6 @@
 """Small reusable widgets: icons, logo, status pills, weapon cards, flow grid."""
 from PySide6.QtCore import Qt, QByteArray, QRectF, QSize, Signal, QPointF
-from PySide6.QtGui import QPainter, QPixmap, QIcon, QColor, QPen, QPainterPath, QFont
+from PySide6.QtGui import QPainter, QPixmap, QIcon, QColor, QPen, QPainterPath, QFont, QRadialGradient
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QPushButton, QLabel, QWidget, QGridLayout, QFrame, QSizePolicy
 from . import theme
@@ -99,22 +99,60 @@ class StatusPill(QPushButton):
         p.drawEllipse(QPointF(16, self.height() / 2), 4, 4)
 
 
+CARD_H = 172
+
+
+def gun_outline(p, area, color, width=1.7):
+    """Draws the generic gun line drawing centered in area (QRectF)."""
+    p.save()
+    s = min(area.width() / 120, area.height() / 40)
+    p.translate(area.x() + (area.width() - 120 * s) / 2, area.y() + (area.height() - 40 * s) / 2)
+    p.scale(s, s)
+    path = QPainterPath()
+    for pts, close in ((GUN_BODY, True), (GUN_TRIGGER, False)):
+        path.moveTo(*pts[0])
+        for pt in pts[1:]:
+            path.lineTo(*pt)
+        if close:
+            path.closeSubpath()
+    p.setPen(QPen(QColor(color), width / s, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    p.setBrush(Qt.NoBrush)
+    p.drawPath(path)
+    p.restore()
+
+
+def draw_picture(p, pm, area):
+    """Draws pm scaled to fit area, centered, smooth."""
+    if pm.isNull():
+        return
+    s = min(area.width() / pm.width(), area.height() / pm.height())
+    w, h = pm.width() * s, pm.height() * s
+    target = QRectF(area.x() + (area.width() - w) / 2, area.y() + (area.height() - h) / 2, w, h)
+    p.setRenderHint(QPainter.SmoothPixmapTransform)
+    p.drawPixmap(target, pm, QRectF(pm.rect()))
+
+
 class WeaponCard(QPushButton):
-    """Grid tile: line drawing of a gun, real name, class and codename."""
+    """Grid tile: weapon picture (or a line drawing), real name, class and codename."""
     def __init__(self, weapon):
         super().__init__()
         self.weapon = weapon
+        self.picture = QPixmap()
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumSize(200, 132)
+        self.setMinimumSize(200, CARD_H)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.setFixedHeight(132)
+        self.setFixedHeight(CARD_H)
         self.setProperty("kind", "card")
         self.setToolTip(weapon["codename"])
         self._hover = False
 
+    def set_picture(self, path):
+        self.picture = QPixmap(path) if path else QPixmap()
+        self.update()
+
     def sizeHint(self):
-        return QSize(220, 132)
+        return QSize(220, CARD_H)
 
     def enterEvent(self, e):
         self._hover = True
@@ -132,36 +170,32 @@ class WeaponCard(QPushButton):
         p.setPen(QPen(QColor(theme.EMBER if on else "#3A3F48" if self._hover else "#262A31"), 1))
         p.setBrush(QColor(theme.PANEL if on else theme.CARD))
         p.drawRoundedRect(r, 12, 12)
-        # gun drawing, 120x40 box scaled into the top area
-        p.save()
-        area = QRectF(14, 12, r.width() - 28, 58)
-        s = min(area.width() / 120, area.height() / 40)
-        p.translate(area.x() + (area.width() - 120 * s) / 2, area.y() + (area.height() - 40 * s) / 2)
-        p.scale(s, s)
-        path = QPainterPath()
-        for pts, close in ((GUN_BODY, True), (GUN_TRIGGER, False)):
-            path.moveTo(*pts[0])
-            for pt in pts[1:]:
-                path.lineTo(*pt)
-            if close:
-                path.closeSubpath()
-        p.setPen(QPen(QColor(theme.EMBER if on else "#5B6069"), 1.7 / s, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-        p.setBrush(Qt.NoBrush)
-        p.drawPath(path)
-        p.restore()
+        # picture area with a soft ember glow on the selected card
+        area = QRectF(10, 10, r.width() - 20, CARD_H - 74)
+        if on or self._hover:
+            g = QRadialGradient(area.center(), area.width() * 0.55)
+            g.setColorAt(0, QColor(255, 90, 31, 46 if on else 22))
+            g.setColorAt(1, QColor(255, 90, 31, 0))
+            p.setPen(Qt.NoPen)
+            p.setBrush(g)
+            p.drawRoundedRect(area, 8, 8)
+        if not self.picture.isNull():
+            draw_picture(p, self.picture, area.adjusted(4, 2, -4, -2))
+        else:
+            gun_outline(p, area.adjusted(10, 12, -10, -12), theme.EMBER if on else "#5B6069")
         p.setPen(QColor(theme.TEXT))
         p.setFont(theme.title_font(16))
-        p.drawText(QRectF(14, 76, r.width() - 28, 24), Qt.AlignLeft | Qt.AlignVCenter,
+        p.drawText(QRectF(14, CARD_H - 62, r.width() - 28, 24), Qt.AlignLeft | Qt.AlignVCenter,
                    self.weapon.get("name") or self.weapon["codename"])
         f = QFont("Inter")
         f.setPixelSize(12)
         p.setFont(f)
         p.setPen(QColor(theme.MUTED))
-        p.drawText(QRectF(14, 102, r.width() - 28, 20), Qt.AlignLeft | Qt.AlignVCenter, self.weapon["class"])
+        p.drawText(QRectF(14, CARD_H - 36, r.width() - 28, 20), Qt.AlignLeft | Qt.AlignVCenter, self.weapon["class"])
         f2 = QFont("Consolas")
         f2.setPixelSize(12)
         p.setFont(f2)
-        p.drawText(QRectF(14, 102, r.width() - 28, 20), Qt.AlignRight | Qt.AlignVCenter, self.weapon["codename"])
+        p.drawText(QRectF(14, CARD_H - 36, r.width() - 28, 20), Qt.AlignRight | Qt.AlignVCenter, self.weapon["codename"])
 
 
 class FlowGrid(QWidget):

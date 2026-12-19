@@ -49,7 +49,7 @@ QPushButton[kind="primary"] {{ border: 0; color: {GROUND}; font-family: "Space G
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FF7A35, stop:1 #F04A12); min-height: 50px; border-radius: 12px; }}
 QPushButton[kind="primary"]:hover {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FF8A4A, stop:1 #FF5A1F); }}
 QPushButton[kind="primary"]:disabled {{ background: #3A2A22; color: #8A7A70; }}
-QPushButton[kind="card"] {{ min-height: 132px; max-height: 132px; border: 0; padding: 0; background: transparent; }}
+QPushButton[kind="card"] {{ min-height: 172px; max-height: 172px; border: 0; padding: 0; background: transparent; }}
 QPushButton[kind="nav"] {{ border: 0; text-align: left; padding: 0 14px; min-height: 44px; color: {TEXT2}; font-weight: 500; font-size: 14px; }}
 QPushButton[kind="nav"]:hover {{ background: {CARD}; }}
 QPushButton[kind="nav"]:checked {{ background: {PANEL}; color: {TEXT}; }}
