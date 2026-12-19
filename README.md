@@ -7,8 +7,8 @@ Free, with optional donations.
 ## Status
 - Stage 1 (done): name database + Cordycep control.
 - Stage 2 (done): attachment picker + automatic .cast merge.
-- Stage 3 (in progress): Blender add-on. Import + PBR shader work; camos and the live link
-  from the launcher are next.
+- Stage 3 (in progress): Blender add-on. Own .cast importer + PBR shader work, and the
+  launcher installs the add-on by itself. Camos and the live link are next.
 
 - `data/mw7_names.json`: 37 MW4 weapons with codename, class, attachments per slot and
   blueprints, plus 130 camos and 29 operators (codenames only for now).
@@ -25,20 +25,27 @@ Free, with optional donations.
   receiver, its bones join one skeleton, skin weights are remapped, shared materials are
   reused and texture paths are rewritten relative to the merged file.
 
-- `blender/furious_auto_exporter/`: Blender add-on (4.2+, tested on 5.3.1). Imports a merged
-  .cast with the official [Cast add-on](https://github.com/dtzxporter/Cast) and gives every
-  material a PBR shader (node group "FAE Weapon") built from Saluki's textures:
+- `blender/furious_auto_exporter/`: Blender add-on (4.2+, tested on 5.3.1). Has its own .cast
+  importer (no other add-on needed; same layout as the official Cast importer: collection per
+  model, armature with an "Armature Rig" modifier) and gives every material a PBR shader
+  (node group "FAE Weapon") built from Saluki's textures:
   - `_mat_info/<material>.txt` says which image is which: semantic 47 = albedo (alpha = metal
     mask), 48 = packed NOG (R gloss, G normal X, B occlusion, A normal Y), 61/71 = camo masks.
   - Without `_mat_info`, it falls back to Saluki's slot order (the slot after `albedo` is NOG).
   - The group has sliders for metal, gloss, occlusion and normal strength, plus "Flip Normal Y".
 
+- `fae/blender.py`: finds Blender installs (Program Files, Steam, the .blend file association,
+  PATH) and installs the add-on with `blender --command extension install-file`.
+
 ## Blender add-on
-1. Install the Cast add-on.
-2. `python tools/package_addon.py` builds `dist/furious_auto_exporter-<version>.zip`.
-3. Blender > Edit > Preferences > Get Extensions > ⌄ > Install from Disk, pick the zip.
-4. File > Import > FAE Weapon (.cast), or the **FAE** tab in the 3D view sidebar (N).
-   "Rebuild Shaders" redoes the shaders of the selected objects.
+The launcher installs it, so users don't install anything by hand:
+```
+python -m fae blender list       # Blender installs found (4.2+ supported)
+python -m fae blender install    # install + enable the add-on in all of them (or --exe <path>)
+python -m fae blender zip        # just build dist/furious_auto_exporter-<version>.zip
+```
+In Blender: File > Import > Furious Auto Exporter (.cast), or the **FAE** tab in the 3D view
+sidebar (N). "Rebuild Shaders" redoes the shaders of the selected objects.
 
 ## Try it (Windows, Python 3.10+)
 ```

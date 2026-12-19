@@ -1,17 +1,13 @@
 """Furious Auto Exporter: Blender side.
 
-Imports a merged MW4 weapon (.cast) with the official Cast plugin and gives every
-material a PBR shader built from Saluki's textures.
+Imports MW4 models (.cast) with its own importer and gives every material a PBR shader
+built from Saluki's textures. No other add-on is needed.
 """
 import os
 import bpy
 from bpy.props import StringProperty
 from bpy_extras.io_utils import ImportHelper
-from . import castfile, materials, shader
-
-
-def _cast_plugin_ready():
-    return hasattr(bpy.ops.import_scene, "cast")
+from . import castfile, importer, materials, shader
 
 
 def apply_shaders(cast_path, mats):
@@ -27,24 +23,19 @@ def apply_shaders(cast_path, mats):
 
 
 class FAE_OT_import_weapon(bpy.types.Operator, ImportHelper):
-    """Import a merged weapon .cast and build its shaders"""
+    """Import a .cast model (weapon, character...) with FAE shaders"""
     bl_idname = "fae.import_weapon"
-    bl_label = "Import Weapon (.cast)"
+    bl_label = "Import Model (.cast)"
     bl_options = {"REGISTER", "UNDO"}
     filename_ext = ".cast"
     filter_glob: StringProperty(default="*.cast", options={"HIDDEN"})
 
     def execute(self, context):
-        if not _cast_plugin_ready():
-            self.report({"ERROR"}, "Install and enable the Cast add-on (github.com/dtzxporter/Cast) first")
+        try:
+            _cols, built = importer.import_cast(context, self.filepath)
+        except (OSError, ValueError) as exc:
+            self.report({"ERROR"}, f"Could not read {os.path.basename(self.filepath)}: {exc}")
             return {"CANCELLED"}
-        before = set(bpy.data.materials)
-        before_cols = set(bpy.data.collections)
-        bpy.ops.import_scene.cast(filepath=self.filepath)
-        new_mats = [m for m in bpy.data.materials if m not in before]
-        for col in set(bpy.data.collections) - before_cols:
-            col["fae_cast_path"] = self.filepath
-        built = apply_shaders(self.filepath, new_mats)
         self.report({"INFO"}, f"Imported {os.path.basename(self.filepath)}: {built} shaders built")
         return {"FINISHED"}
 
@@ -82,14 +73,12 @@ class FAE_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         col = self.layout.column(align=True)
-        if not _cast_plugin_ready():
-            col.label(text="Cast add-on not found", icon="ERROR")
         col.operator(FAE_OT_import_weapon.bl_idname, icon="IMPORT")
         col.operator(FAE_OT_rebuild_shaders.bl_idname, icon="SHADING_TEXTURE")
 
 
 def menu_import(self, context):
-    self.layout.operator(FAE_OT_import_weapon.bl_idname, text="FAE Weapon (.cast)")
+    self.layout.operator(FAE_OT_import_weapon.bl_idname, text="Furious Auto Exporter (.cast)")
 
 
 CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_PT_panel)

@@ -111,6 +111,30 @@ def cmd_prepare(a, cfg):
     finally:
         s.close()
 
+def cmd_blender(a, cfg):
+    from fae import blender
+    if a.action == "zip":
+        print(blender.build_zip(Path(a.out or "dist")))
+        return
+    found = [(a.exe, blender.version_of(a.exe))] if a.exe else blender.find_blenders()
+    if not found:
+        print("No Blender found. Pass its path with --exe.")
+        return
+    for exe, ver in found:
+        tag = ".".join(map(str, ver)) or "?"
+        ok_ver = ver[:2] >= blender.MIN_VERSION
+        if a.action == "list":
+            print(f"Blender {tag}: {exe}" + ("" if ok_ver else "  (too old, needs 4.2+)"))
+            continue
+        if not ok_ver:
+            print(f"Skipping Blender {tag} (needs 4.2+): {exe}")
+            continue
+        ok, out = blender.install_addon(exe)
+        print(f"{'Installed' if ok else 'FAILED'} in Blender {tag}: {exe}")
+        if not ok:
+            print(out)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="fae", description="Furious Auto Exporter")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -129,6 +153,11 @@ def main(argv=None):
     m.add_argument("folder"); m.add_argument("--out")
     m.add_argument("--all-lods", dest="lod0", action="store_false", help="also use LOD1+ files")
     m.set_defaults(f=cmd_merge)
+    bl = sub.add_parser("blender", help="find Blender and install the FAE add-on")
+    bl.add_argument("action", choices=["list", "install", "zip"])
+    bl.add_argument("--exe", help="path to blender.exe (default: search)")
+    bl.add_argument("--out", help="zip: output folder (default dist)")
+    bl.set_defaults(f=cmd_blender)
     a = p.parse_args(argv)
     a.f(a, Config.load())
 

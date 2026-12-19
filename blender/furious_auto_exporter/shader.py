@@ -88,7 +88,10 @@ def weapon_group():
 
 
 def _image(path, non_color):
-    img = bpy.data.images.load(path, check_existing=True)
+    try:
+        img = bpy.data.images.load(path, check_existing=True)
+    except RuntimeError:  # missing or unreadable texture: leave the slot empty
+        return None
     img.alpha_mode = "CHANNEL_PACKED"
     if non_color:
         img.colorspace_settings.name = "Non-Color"
@@ -108,13 +111,17 @@ def build_material(mat, textures):
     for key, sock, non_color in (("albedo", "Albedo", False), ("nog", "NOG", True)):
         if key not in textures:
             continue
+        img = _image(textures[key], non_color)
+        if img is None:
+            continue
         tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-400, y); y -= 300
-        tex.image = _image(textures[key], non_color)
+        tex.image = img
         tex.label = key
         nt.links.new(tex.outputs["Color"], grp.inputs[sock])
         nt.links.new(tex.outputs["Alpha"], grp.inputs[sock + " Alpha"])
     for key in ("lbm1", "lbm2"):
-        if key in textures:  # loaded now so camos can use them later
+        img = _image(textures[key], True) if key in textures else None
+        if img is not None:  # loaded now so camos can use them later
             tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-400, y); y -= 300
-            tex.image = _image(textures[key], True); tex.label = key
+            tex.image = img; tex.label = key
     return mat
