@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QSc
                                QButtonGroup, QPlainTextEdit, QLabel, QGridLayout)
 from . import theme
 from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle
-from ..names import _norm
+from ..names import _norm, matches
 
 SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
               "optic": "Optic", "muzzle": "Muzzle", "underbarrel": "Underbarrel", "handguard": "Handguard",
@@ -80,7 +80,7 @@ class WeaponsPage(QWidget):
         cls = self.chip_group.checkedButton().property("cls") if self.chip_group.checkedButton() else "All"
         shown = [c for c in self.cards
                  if (cls == "All" or c.weapon["class"] == cls)
-                 and (not q or q in _norm(c.weapon["codename"]) or q in _norm(c.weapon["name"]))]
+                 and (not q or matches(c.weapon, q))]
         self.grid.set_items(shown)
         self.empty.setVisible(not shown)
 

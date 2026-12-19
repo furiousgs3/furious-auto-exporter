@@ -222,6 +222,9 @@
       "viewmodel_prefix": "att_rex_vm_ar_mike4_",
       "wiki_candidates": [
         "M4A1"
+      ],
+      "aliases": [
+        "M4"
       ]
     },
     "ar_xar1": {
@@ -764,7 +767,7 @@
     },
     "me_knife_tac02": {
       "codename": "me_knife_tac02",
-      "name": null,
+      "name": "Combat Knife",
       "class": "Melee",
       "attachments": {
         "other": [
@@ -795,7 +798,7 @@
     },
     "pi_decho": {
       "codename": "pi_decho",
-      "name": "Desert Eagle",
+      "name": ".50 GS",
       "class": "Pistol",
       "attachments": {
         "barrel": [
@@ -844,6 +847,10 @@
       "viewmodel_prefix": "att_rex_vm_pi_decho_",
       "wiki_candidates": [
         "Desert Eagle"
+      ],
+      "aliases": [
+        "Desert Eagle",
+        "Deagle"
       ]
     },
     "pi_hotel45": {
@@ -952,7 +959,7 @@
     },
     "pi_swhiskey": {
       "codename": "pi_swhiskey",
-      "name": null,
+      "name": "Mojave .357",
       "class": "Pistol",
       "attachments": {
         "barrel": [
@@ -995,7 +1002,11 @@
       },
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_pi_swhiskey_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "aliases": [
+        "357",
+        "revolver"
+      ]
     },
     "sh_bmike3": {
       "codename": "sh_bmike3",
@@ -1056,7 +1067,7 @@
     },
     "sh_xsh1": {
       "codename": "sh_xsh1",
-      "name": "Warlord (weapon)",
+      "name": "Warlord",
       "class": "Shotgun",
       "attachments": {
         "barrel": [
@@ -1105,11 +1116,14 @@
       "viewmodel_prefix": "att_rex_vm_sh_xsh1_",
       "wiki_candidates": [
         "Warlord (weapon)"
+      ],
+      "aliases": [
+        "Warlord"
       ]
     },
     "sm_mpapa7": {
       "codename": "sm_mpapa7",
-      "name": null,
+      "name": "VEL 46",
       "class": "SMG",
       "attachments": {
         "barrel": [
@@ -1144,11 +1158,14 @@
       },
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_sm_mpapa7_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "aliases": [
+        "MP7"
+      ]
     },
     "sm_pmike63": {
       "codename": "sm_pmike63",
-      "name": "PM63",
+      "name": "Wz.55 Striga",
       "class": "SMG",
       "attachments": {
         "barrel": [
@@ -1186,11 +1203,15 @@
       "viewmodel_prefix": "att_rex_vm_sm_pmike63_",
       "wiki_candidates": [
         "PM63"
+      ],
+      "aliases": [
+        "PM63",
+        "Striga"
       ]
     },
     "sm_psierra41": {
       "codename": "sm_psierra41",
-      "name": null,
+      "name": "PPSh-41",
       "class": "SMG",
       "attachments": {
         "barrel": [
@@ -1230,7 +1251,10 @@
         "v12"
       ],
       "viewmodel_prefix": "att_rex_vm_sm_psierra41_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "aliases": [
+        "PPSh"
+      ]
     },
     "sm_spier9": {
       "codename": "sm_spier9",
@@ -1278,6 +1302,9 @@
       "viewmodel_prefix": "att_rex_vm_sm_spier9_",
       "wiki_candidates": [
         "ISO Nightshade"
+      ],
+      "aliases": [
+        "Nightshade"
       ]
     },
     "sm_xsm1": {
@@ -1326,7 +1353,7 @@
     },
     "sn_limax": {
       "codename": "sn_limax",
-      "name": "Lynx (weapon)",
+      "name": "Lynx",
       "class": "Sniper Rifle",
       "attachments": {
         "barrel": [
@@ -1375,6 +1402,9 @@
       "viewmodel_prefix": "att_rex_vm_sn_limax_",
       "wiki_candidates": [
         "Lynx (weapon)"
+      ],
+      "aliases": [
+        "Lynx"
       ]
     },
     "sn_sierra100": {
