@@ -10,8 +10,9 @@ from .widgets import StatusPill, button, label, logo_pixmap, icon
 from .weapons import WeaponsPage, DetailPanel
 from .setup import SetupPage
 from .camos import CamosPage
+from .characters import CharactersPage
 from .busy import BusyOverlay
-from .workers import Job, CordycepJob, LinkWatcher, export_flow
+from .workers import Job, CordycepJob, LinkWatcher, export_flow, character_flow
 from ..config import Config
 from ..names import NameDB
 from .. import thumbs, blender
@@ -82,6 +83,10 @@ class MainWindow(QMainWindow):
             QUrl.fromLocalFile(str(self.cfg.saluki_export_dir / "camos"))))
         self.camos.load(self.cfg.saluki_export_dir / "camos")
 
+        self.characters = CharactersPage()
+        self.stack.addWidget(self.characters)
+        self.characters.export_clicked.connect(self.export_character)
+
         self.setup = None
         self.link = LinkWatcher(self)
         self.link.changed.connect(self.link_changed)
@@ -134,15 +139,17 @@ class MainWindow(QMainWindow):
         for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
                           ("exports", "Exports"), ("settings", "Settings")):
             b = button(text, "nav", key, checkable=key in ("weapons", "camos", "characters", "settings"))
-            if key in ("characters",):
-                b.setText(f"{text}    ·  soon")
-                b.setEnabled(False)
+            if key == "characters":
+                b.setText(f"{text}   ·  beta")
             self.nav.addButton(b)
             self.nav_buttons[key] = b
             l.addWidget(b)
         self.nav_buttons["weapons"].setChecked(True)
+        for key, b in self.nav_buttons.items():
+            b.toggled.connect(lambda on, key=key, b=b: b.setIcon(icon(key, theme.EMBER if on else theme.TEXT2)))
         self.nav_buttons["weapons"].setIcon(icon("weapons", theme.EMBER))
         self.nav_buttons["weapons"].clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.nav_buttons["characters"].clicked.connect(lambda: self.stack.setCurrentWidget(self.characters))
         self.nav_buttons["camos"].clicked.connect(lambda: self.stack.setCurrentWidget(self.camos))
         self.nav_buttons["settings"].clicked.connect(self.open_setup)
         self.nav_buttons["exports"].clicked.connect(self.open_exports)
@@ -292,6 +299,25 @@ class MainWindow(QMainWindow):
         self.job.failed.connect(self.export_failed)
         self.job.start()
 
+    def export_character(self, op, send):
+        if self.job:
+            return
+        self.characters.log.clear()
+        self.characters.set_busy(True)
+        self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
+        self.job = Job(lambda job: character_flow(job, self.cfg, op, send, self.cfg.blender_exe, self.cordycep), self)
+        self.job.message.connect(self.characters.log.appendPlainText)
+        self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
+        self.job.hinted.connect(self.overlay.set_detail)
+        self.job.stepped.connect(lambda i, t: (self.overlay.set_title(t), self.overlay.set_detail("")))
+        self.overlay.start("Getting " + op["name"] + " ready", "", cancellable=True)
+        self.job.done.connect(lambda res: (self.characters.log.appendPlainText("Done: " + res["path"]),
+                                           self.pill_saluki.set("Saluki · exported", theme.OK), self._end_job()))
+        self.job.failed.connect(lambda msg: (self.characters.log.appendPlainText("Failed: " + msg),
+                                             self.pill_saluki.set("Saluki · export failed", theme.BAD),
+                                             self._end_job()))
+        self.job.start()
+
     def export_done(self, res):
         self.detail.add_log("Done: " + res["path"])
         self.render_picture(self._export_weapon, res["path"])
@@ -313,6 +339,7 @@ class MainWindow(QMainWindow):
         self.overlay.stop()
         self.job = None
         self.detail.set_busy(False)
+        self.characters.set_busy(False)
 
     def closeEvent(self, e):
         self.link.requestInterruption()

@@ -94,6 +94,17 @@ class CordycepJob(QThread):
         self.loaded_weapons.add(short)
         return f"*{short}*"
 
+    def load_pattern(self, pattern):
+        """Loads extra fastfiles by wildcard (characters, camos...). Returns False if we can't."""
+        if pattern in self.loaded_weapons:
+            return True
+        self.ready.wait(1800)
+        if not (self.own and self.session and self.session.running):
+            return False
+        self.session.load_wildcard(pattern)
+        self.loaded_weapons.add(pattern)
+        return True
+
     def stop(self):
         self._stop = True
         if self.session:
@@ -189,3 +200,45 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
         job.say("Opening Blender with the model...")
     job.step(4, "Done")
     return {"path": str(out)}
+
+
+def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
+    """Beta. 1 load the operator's files  2 export in Saluki  3 Blender (no merge needed)."""
+    export_dir = cfg.saluki_export_dir
+    code = op["codename"]
+    job.step(0, "Loading the operator's game files")
+    pattern = f"*{code}*"
+    if not (cordycep and cordycep.load_pattern(pattern)):
+        job.say(f"The launcher can't reach Cordycep. In your Cordycep window type: loadwc {pattern}")
+    job.step(1, "Waiting for your export in Saluki")
+    saluki.copy_to_clipboard(code)
+    before = saluki.snapshot(export_dir)
+    saluki.open_saluki(cfg.saluki_exe)
+    job.hint("In Saluki: press Load Game, paste (Ctrl+V) in the search box:\n"
+             f"{code}\n\nThen export the body (and head) models you want.")
+    found = saluki.wait_for_new_casts(export_dir, before, expected=1, settle=8.0,
+                                      on_found=lambda p: job.say(f"New file: {Path(p).name}"),
+                                      should_stop=lambda: job.cancelled)
+    job.check()
+    if not found:
+        raise RuntimeError("No .cast files arrived from Saluki")
+    lod0 = [f for f in found if "lod0" in Path(f).name.lower()] or found
+    if not send:
+        job.step(4, "Done")
+        return {"path": str(lod0[0]), "files": [str(f) for f in lod0]}
+    job.step(3, "Sending to Blender")
+    if link.ping():
+        for f in lod0:
+            reply = link.send_model(f, None)
+            if not reply.get("ok"):
+                raise RuntimeError(reply.get("error", "Blender refused the model"))
+            job.say(f"Blender imported {Path(f).name}")
+    else:
+        exe = blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
+        if not exe:
+            raise RuntimeError("No Blender found. Pick one in Settings.")
+        blender.open_with_model(exe, lod0[0])
+        job.say("Opening Blender with " + Path(lod0[0]).name
+                + (f" (import the other {len(lod0) - 1} from the add-on panel)" if len(lod0) > 1 else ""))
+    job.step(4, "Done")
+    return {"path": str(lod0[0]), "files": [str(f) for f in lod0]}

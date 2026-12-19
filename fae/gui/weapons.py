@@ -36,7 +36,12 @@ class WeaponsPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 24, 24, 0)
         lay.setSpacing(14)
-        lay.addWidget(label("FIND A WEAPON", "lbl"))
+        head = QHBoxLayout()
+        head.addWidget(label("FIND A WEAPON", "lbl"))
+        head.addStretch()
+        self.count = label("", "muted")
+        head.addWidget(self.count)
+        lay.addLayout(head)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search by in-game name or codename (Nightshade, spier9)")
         self.search.addAction(icon("search", theme.MUTED), QLineEdit.LeadingPosition)
@@ -87,6 +92,7 @@ class WeaponsPage(QWidget):
                  and (not q or matches(c.weapon, q))]
         self.grid.set_items(shown)
         self.empty.setVisible(not shown)
+        self.count.setText(f"{len(shown)} of {len(self.cards)} weapons")
 
     def set_picture(self, codename, path):
         for c in self.cards:
