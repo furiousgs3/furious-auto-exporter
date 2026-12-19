@@ -38,6 +38,15 @@ Free, with optional donations.
     masks choose where each layer goes; camos use the second UV map. "Apply Camo" in the FAE
     panel opens a searchable list (the camos folder is found next to `models`), and the shared
     "FAE Camo UV" group holds scale / rotation / offset for the whole weapon.
+  - The FAE panel shows the camos as a thumbnail grid (click to apply) with a name filter.
+  - Mastery camos (semantic 23 = flow map, 0/1 = color gradients) get the "FAE Camo FX" group:
+    view angle + flow map pick the color from each gradient; keyframe "Phase" to animate it.
+  - Camo names: `camo_names.json` ships the names found so far; the pencil button saves your
+    own names to Blender's config folder (`fae_camo_names.json`), kept across updates.
+- Game text: Cordycep keeps the loaded `localize` assets in memory (pool 55 for mw7, entries are
+  `{u64 key, char* text}`, key = IW FNV-1a of the lower-case localize key). Camo keys follow
+  `CAMOS/<codename>` for older camos; MW4 (`rex_`) camos use keys we have not found yet, and the
+  loot tables that link them are not loaded by Cordycep.
 
 - `fae/blender.py`: finds Blender installs (Program Files, Steam, the .blend file association,
   PATH) and installs the add-on with `blender --command extension install-file`.

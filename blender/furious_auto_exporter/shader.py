@@ -8,7 +8,7 @@ import bpy
 
 GROUP = "FAE Weapon"
 UV_GROUP = "FAE Camo UV"
-GROUP_VERSION = 2
+GROUP_VERSION = 3
 CAMO_UV_MAP = "map2"
 
 
@@ -77,6 +77,7 @@ def weapon_group():
     _socket(g, "Normal Strength", "INPUT", F, 1.0, 0, 5)
     _socket(g, "Flip Normal Y", "INPUT", F, 1.0, 0, 1)
     _socket(g, "Camo Amount", "INPUT", F, 0.0, 0, 1)
+    _socket(g, "Camo Metal", "INPUT", F, 0.0, 0, 1)
     _socket(g, "Mask 1", "INPUT", F, 0.0, 0, 1)
     _socket(g, "Mask 2", "INPUT", F, 0.0, 0, 1)
     for i in (1, 2):
@@ -114,9 +115,9 @@ def weapon_group():
     b.link(col, base.inputs["A"]); b.link(ao, base.inputs["B"])
     b.link(base.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Metal comes from the weapon albedo alpha; camo paint is not metal
+    # Metal comes from the weapon albedo alpha; under the camo it is "Camo Metal" (paint = 0)
     metal = b.math("MULTIPLY", I["Albedo Alpha"], I["Metal From Alpha"], loc=(-700, 50))
-    metal = b.math("MULTIPLY", metal, b.math("SUBTRACT", 1.0, cover, loc=(-700, -20)), loc=(-500, 50))
+    metal = b.mix(metal, I["Camo Metal"], cover, loc=(-500, 50))
     b.link(metal, bsdf.inputs["Metallic"])
 
     # Gloss: weapon gloss, replaced by camo gloss under the masks
@@ -259,7 +260,17 @@ def apply_camo(mat, camo):
     for n in [n for n in nt.nodes if n.label.startswith("camo") or n.label == "Camo UV"]:
         nt.nodes.remove(n)
     uv = nt.nodes.new("ShaderNodeGroup"); uv.node_tree = camo_uv_group(); uv.label = "Camo UV"
-    uv.location = (-1000, -900)
+    uv.location = (-1300, -900)
+    fx = camo_fx_group() if camo.get("fxflow") else None
+    fx_node = None
+    if fx:
+        flow = _image(camo["fxflow"], True)
+        if flow is not None:
+            ftex = _tex(nt, flow, "camo fxflow", (-1000, -700))
+            nt.links.new(uv.outputs["Vector"], ftex.inputs["Vector"])
+            fx_node = nt.nodes.new("ShaderNodeGroup"); fx_node.node_tree = fx; fx_node.label = "camo fx"
+            fx_node.location = (-1000, -950)
+            nt.links.new(ftex.outputs["Color"], fx_node.inputs["Flow"])
     y = -900
     for i in (1, 2):
         for kind, non_color in (("color", False), ("nog", True)):
@@ -268,14 +279,61 @@ def apply_camo(mat, camo):
             if img is None:
                 continue
             tex = _tex(nt, img, f"camo {kind}{i}", (-700, y)); y -= 280
-            nt.links.new(uv.outputs["Vector"], tex.inputs["Vector"])
+            if fx_node is not None and kind == "color":
+                # mastery camos: color textures are gradients sampled by the animated FX value
+                tex.extension = "EXTEND"
+                nt.links.new(fx_node.outputs[f"Ramp {i}"], tex.inputs["Vector"])
+            else:
+                nt.links.new(uv.outputs["Vector"], tex.inputs["Vector"])
             if kind == "color":
                 nt.links.new(tex.outputs["Color"], grp.inputs[f"Camo {i} Color"])
             else:
                 nt.links.new(tex.outputs["Color"], grp.inputs[f"Camo {i} NOG"])
                 nt.links.new(tex.outputs["Alpha"], grp.inputs[f"Camo {i} NOG Alpha"])
     grp.inputs["Camo Amount"].default_value = 1.0
+    if "Camo Metal" in grp.inputs:
+        grp.inputs["Camo Metal"].default_value = 1.0 if fx_node is not None else 0.0
     return True
+
+
+FX_GROUP = "FAE Camo FX"
+FX_CONTROLS = (("Distortion", 0.6), ("Phase", 0.0), ("Ramp Scale", 1.0))
+
+
+def camo_fx_group():
+    """Mastery camos: a view-angle + flow-map value picks a color from each gradient texture.
+    "Phase" can be keyframed to animate the shimmer like in game."""
+    g = bpy.data.node_groups.get(FX_GROUP)
+    if g:
+        return g
+    g = bpy.data.node_groups.new(FX_GROUP, "ShaderNodeTree")
+    _socket(g, "Flow", "INPUT", "NodeSocketColor", (0.5, 0.5, 0.5, 1))
+    _socket(g, "Ramp 1", "OUTPUT", "NodeSocketVector")
+    _socket(g, "Ramp 2", "OUTPUT", "NodeSocketVector")
+    b = _Builder(g)
+    gi = b.n.new("NodeGroupInput"); gi.location = (-900, 0)
+    vals = {}
+    for i, (name, default) in enumerate(FX_CONTROLS):
+        v = b.n.new("ShaderNodeValue"); v.name = v.label = name; v.location = (-900, -200 - i * 90)
+        v.outputs[0].default_value = default
+        vals[name] = v.outputs[0]
+    lw = b.n.new("ShaderNodeLayerWeight"); lw.location = (-900, 200); lw.inputs["Blend"].default_value = 0.5
+    sep = b.separate(gi.outputs["Flow"], (-700, 0))
+    dist = b.math("MULTIPLY", b.math("SUBTRACT", sep[0], 0.5, loc=(-550, 0)), vals["Distortion"], loc=(-400, 0))
+    t = b.math("ADD", lw.outputs["Facing"], dist, loc=(-250, 100))
+    t = b.math("MULTIPLY_ADD", t, vals["Ramp Scale"], vals["Phase"], loc=(-100, 100))
+    t = b.math("FRACT", t, loc=(50, 100))
+    go = b.n.new("NodeGroupOutput"); go.location = (400, 0)
+    r1 = b.n.new("ShaderNodeCombineXYZ"); r1.location = (200, 100); r1.inputs["X"].default_value = 0.5
+    b.link(t, r1.inputs["Y"]); b.link(r1.outputs[0], go.inputs["Ramp 1"])
+    r2 = b.n.new("ShaderNodeCombineXYZ"); r2.location = (200, -100); r2.inputs["Y"].default_value = 0.5
+    b.link(t, r2.inputs["X"]); b.link(r2.outputs[0], go.inputs["Ramp 2"])
+    return g
+
+
+def camo_fx_controls():
+    g = bpy.data.node_groups.get(FX_GROUP)
+    return {name: g.nodes[name].outputs[0] for name, _ in FX_CONTROLS} if g else {}
 
 
 def remove_camo(mat):
@@ -286,4 +344,6 @@ def remove_camo(mat):
     for n in [n for n in nt.nodes if n.label.startswith("camo") or n.label == "Camo UV"]:
         nt.nodes.remove(n)
     grp.inputs["Camo Amount"].default_value = 0.0
+    if "Camo Metal" in grp.inputs:
+        grp.inputs["Camo Metal"].default_value = 0.0
     return True

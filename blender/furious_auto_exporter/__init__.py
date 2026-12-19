@@ -87,6 +87,52 @@ def camo_root(context):
 
 
 _camo_items = []
+_pick_items = []
+_previews = None
+
+
+def _preview(name, root):
+    """Thumbnail of a camo (its first color texture), loaded lazily by Blender."""
+    global _previews
+    if _previews is None:
+        from bpy.utils import previews
+        _previews = previews.new()
+    if name in _previews:
+        return _previews[name].icon_id
+    tex = camos.read_camo(root, name)
+    path = tex.get("color1") or tex.get("color2")
+    if not path:
+        return 0
+    return _previews.load(name, path, "IMAGE").icon_id
+
+
+def _pick_enum(self, context):
+    global _pick_items
+    root = camo_root(context)
+    flt = context.scene.fae_camo_filter.lower().strip()
+    items = []
+    for i, n in enumerate(camos.list_camos(root)):
+        label = camos.pretty(n)
+        if flt and flt not in label.lower() and flt not in n.lower():
+            continue
+        items.append((n, label, n, _preview(n, root), i))
+    _pick_items = items or [("", "No camos found", "", 0, 0)]
+    return _pick_items
+
+
+def _pick_update(self, context):
+    if self.fae_camo_pick:
+        apply_named_camo(context, self.fae_camo_pick)
+
+
+def apply_named_camo(context, name):
+    """Returns how many materials got the camo, or None if it has no textures."""
+    data = camos.read_camo(camo_root(context), name)
+    if not data:
+        return None
+    done = sum(shader.apply_camo(m, data) for m in _target_materials(context))
+    context.scene.fae_last_camo = name
+    return done
 
 
 def _camo_enum(self, context):
@@ -113,12 +159,10 @@ class FAE_OT_apply_camo(bpy.types.Operator):
         if not self.camo or not root:
             self.report({"ERROR"}, "Set the camos folder (exported_files\\mw7\\camos) in the FAE panel")
             return {"CANCELLED"}
-        data = camos.read_camo(root, self.camo)
-        if not data:
+        done = apply_named_camo(context, self.camo)
+        if done is None:
             self.report({"ERROR"}, f"No textures found for {self.camo}")
             return {"CANCELLED"}
-        done = sum(shader.apply_camo(m, data) for m in _target_materials(context))
-        context.scene.fae_last_camo = self.camo
         self.report({"INFO"}, f"{camos.pretty(self.camo)} applied to {done} materials")
         return {"FINISHED"}
 
@@ -133,6 +177,23 @@ class FAE_OT_remove_camo(bpy.types.Operator):
         done = sum(shader.remove_camo(m) for m in _target_materials(context))
         context.scene.fae_last_camo = ""
         self.report({"INFO"}, f"Camo removed from {done} materials")
+        return {"FINISHED"}
+
+
+class FAE_OT_rename_camo(bpy.types.Operator):
+    """Give the current camo its in-game name (saved for next time)"""
+    bl_idname = "fae.rename_camo"
+    bl_label = "Name This Camo"
+    name: StringProperty(name="In-game name")
+
+    def invoke(self, context, event):
+        self.name = camos.pretty(context.scene.fae_last_camo)
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        if not context.scene.fae_last_camo:
+            return {"CANCELLED"}
+        camos.set_name(context.scene.fae_last_camo, self.name)
         return {"FINISHED"}
 
 
@@ -153,22 +214,32 @@ class FAE_PT_panel(bpy.types.Panel):
         box.prop(context.scene, "fae_camo_dir", text="")
         if not context.scene.fae_camo_dir and camo_root(context):
             box.label(text="Using " + os.path.basename(os.path.dirname(camo_root(context))) + "\\camos")
+        box.prop(context.scene, "fae_camo_filter", text="", icon="VIEWZOOM")
+        box.template_icon_view(context.scene, "fae_camo_pick", show_labels=True, scale=6.0, scale_popup=5.0)
         row = box.row(align=True)
-        row.operator(FAE_OT_apply_camo.bl_idname, icon="VIEWZOOM")
+        row.operator(FAE_OT_apply_camo.bl_idname, text="Search by name", icon="VIEWZOOM")
         row.operator(FAE_OT_remove_camo.bl_idname, text="", icon="X")
         if context.scene.fae_last_camo:
-            box.label(text=camos.pretty(context.scene.fae_last_camo))
+            row = box.row(align=True)
+            row.label(text=camos.pretty(context.scene.fae_last_camo))
+            row.operator(FAE_OT_rename_camo.bl_idname, text="", icon="GREASEPENCIL")
         if shader.UV_GROUP in bpy.data.node_groups:
             ctrl = box.column(align=True)
             for name, sock in shader.camo_controls().items():
                 ctrl.prop(sock, "default_value", text=name)
+            fx = shader.camo_fx_controls()
+            if fx:
+                fxc = box.column(align=True)
+                fxc.label(text="Animated camo (keyframe Phase)")
+                for name, sock in fx.items():
+                    fxc.prop(sock, "default_value", text=name)
 
 
 def menu_import(self, context):
     self.layout.operator(FAE_OT_import_weapon.bl_idname, text="Furious Auto Exporter (.cast)")
 
 
-CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_PT_panel)
+CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_PT_panel)
 
 
 def register():
@@ -178,6 +249,9 @@ def register():
         name="Camos folder", subtype="DIR_PATH",
         description="Saluki's exported_files\\<game>\\camos folder (found automatically next to models)")
     bpy.types.Scene.fae_last_camo = StringProperty()
+    bpy.types.Scene.fae_camo_filter = StringProperty(name="Filter", description="Filter camos by name")
+    bpy.types.Scene.fae_camo_pick = EnumProperty(name="Camo", items=_pick_enum, update=_pick_update,
+                                                 description="Click a camo to apply it")
     bpy.types.TOPBAR_MT_file_import.append(menu_import)
 
 
@@ -185,5 +259,12 @@ def unregister():
     bpy.types.TOPBAR_MT_file_import.remove(menu_import)
     del bpy.types.Scene.fae_camo_dir
     del bpy.types.Scene.fae_last_camo
+    del bpy.types.Scene.fae_camo_filter
+    del bpy.types.Scene.fae_camo_pick
+    global _previews
+    if _previews is not None:
+        from bpy.utils import previews
+        previews.remove(_previews)
+        _previews = None
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)
