@@ -30,6 +30,9 @@ def _names():
     global _NAMES
     if _NAMES is None:
         _NAMES = _load(os.path.join(os.path.dirname(__file__), "camo_names.json"))
+        # names given in the launcher's Camos page
+        appdata = os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), ".config")
+        _NAMES.update(_load(os.path.join(appdata, "FuriousAutoExporter", "camo_names.json")))
         _NAMES.update(_load(_user_names_path()))
     return _NAMES
 
