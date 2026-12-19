@@ -6,7 +6,9 @@ Free, with optional donations.
 
 ## Status
 - Stage 1 (done): name database + Cordycep control.
-- Stage 2 (in progress): attachment picker + automatic .cast merge.
+- Stage 2 (done): attachment picker + automatic .cast merge.
+- Stage 3 (in progress): Blender add-on. Import + PBR shader work; camos and the live link
+  from the launcher are next.
 
 - `data/mw7_names.json`: 37 MW4 weapons with codename, class, attachments per slot and
   blueprints, plus 130 camos and 29 operators (codenames only for now).
@@ -22,6 +24,21 @@ Free, with optional donations.
   plugs into (`tag_barrel_attach`, `tag_mag_attach`...), so the part is moved to that tag on the
   receiver, its bones join one skeleton, skin weights are remapped, shared materials are
   reused and texture paths are rewritten relative to the merged file.
+
+- `blender/furious_auto_exporter/`: Blender add-on (4.2+, tested on 5.3.1). Imports a merged
+  .cast with the official [Cast add-on](https://github.com/dtzxporter/Cast) and gives every
+  material a PBR shader (node group "FAE Weapon") built from Saluki's textures:
+  - `_mat_info/<material>.txt` says which image is which: semantic 47 = albedo (alpha = metal
+    mask), 48 = packed NOG (R gloss, G normal X, B occlusion, A normal Y), 61/71 = camo masks.
+  - Without `_mat_info`, it falls back to Saluki's slot order (the slot after `albedo` is NOG).
+  - The group has sliders for metal, gloss, occlusion and normal strength, plus "Flip Normal Y".
+
+## Blender add-on
+1. Install the Cast add-on.
+2. `python tools/package_addon.py` builds `dist/furious_auto_exporter-<version>.zip`.
+3. Blender > Edit > Preferences > Get Extensions > ⌄ > Install from Disk, pick the zip.
+4. File > Import > FAE Weapon (.cast), or the **FAE** tab in the 3D view sidebar (N).
+   "Rebuild Shaders" redoes the shaders of the selected objects.
 
 ## Try it (Windows, Python 3.10+)
 ```
@@ -56,8 +73,8 @@ python tools/wiki_names.py data/mw7_names.json
 
 ## Roadmap
 1. Name database + Cordycep control
-2. Weapon/attachment picker, Saluki semi-automatic export, automatic .cast merge  ← now
-3. Blender add-on (import, shader, camos) with a live link from the launcher
+2. Weapon/attachment picker, Saluki semi-automatic export, automatic .cast merge
+3. Blender add-on (import, shader, camos) with a live link from the launcher  ← now
 4. Skins and characters
 5. Optional: own exporter
 
@@ -67,4 +84,5 @@ Python 3 + PySide6 for the GUI (packaged as an .exe with PyInstaller).
 ## Credits
 - [Cordycep](https://github.com/Scobalula/Cordycep) by Scobalula, maintained by dest1yo
 - [Saluki](https://github.com/echo000/saluki-releases) by echo000 and dest1yo
+- [Cast](https://github.com/dtzxporter/Cast) by DTZxPorter
 - [cod-name-db](https://github.com/echo000/cod-name-db) by echo000
