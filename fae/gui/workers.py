@@ -41,6 +41,8 @@ class CordycepJob(QThread):
     def __init__(self, cfg, parent=None):
         super().__init__(parent)
         self.cfg, self.session, self._stop = cfg, None, False
+        self.own = False          # False when another Cordycep was already open
+        self.loaded_weapons = set()
 
     def run(self):
         self.state.emit("Loading game files...", "wait")
@@ -58,11 +60,24 @@ class CordycepJob(QThread):
             self.state.emit("Game files: failed, click to retry", "bad")
             self.line.emit(str(exc))
             return
+        self.own = True
         self.state.emit("Game files loaded", "ok")
         while not self._stop and self.session.running:
             time.sleep(0.5)
         if not self._stop:
             self.state.emit("Cordycep closed, click to load again", "bad")
+
+    def load_weapon(self, codename):
+        """Weapon models live in their own fastfiles (mp_aw_att_rex_wm_..._<short>_...).
+        Returns the pattern used, or None when we don't own a Cordycep to send it to."""
+        short = weapon_short_name(codename)
+        if short in self.loaded_weapons:
+            return f"*{short}*"
+        if not (self.own and self.session and self.session.running):
+            return None
+        self.session.load_wildcard(f"*{short}*")
+        self.loaded_weapons.add(short)
+        return f"*{short}*"
 
     def stop(self):
         self._stop = True
@@ -87,6 +102,11 @@ class LinkWatcher(QThread):
                 time.sleep(0.1)
 
 
+def weapon_short_name(codename):
+    """ar_mike4 -> mike4, sm_spier9 -> spier9 (fastfiles use the name without the class)."""
+    return codename.split("_", 1)[1] if "_" in codename else codename
+
+
 def pick_files(found, weapon, chosen):
     """Keeps the newest export of each chosen part (LOD0 when there are LODs)."""
     code = weapon["codename"]
@@ -101,10 +121,18 @@ def pick_files(found, weapon, chosen):
     return out or list(found)
 
 
-def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe):
+def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None):
     """1 game files  2 Saluki export  3 merge  4 Blender."""
     query = weapon["viewmodel_prefix"]
     export_dir = cfg.saluki_export_dir
+    short = weapon_short_name(weapon["codename"])
+    job.step(0, "Loading the weapon's game files")
+    already = cordycep is not None and short in cordycep.loaded_weapons
+    pattern = cordycep.load_weapon(weapon["codename"]) if cordycep else None
+    if pattern is None:
+        job.say(f"The launcher can't reach Cordycep. In your Cordycep window type: loadwc *{short}*")
+    elif not already:
+        job.say(f"Loaded the {short} files. If Saluki was already open, press Load Game in it again.")
     job.step(1, "Waiting for your export in Saluki")
     saluki.copy_to_clipboard(query)
     before = saluki.snapshot(export_dir)

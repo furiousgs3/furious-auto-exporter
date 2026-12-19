@@ -204,7 +204,7 @@ class MainWindow(QMainWindow):
             self.detail.add_log("Note: the game files are not loaded yet; Saluki needs them.")
         self.detail.set_busy(True)
         self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
-        self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe), self)
+        self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe, self.cordycep), self)
         self.job.message.connect(self.detail.add_log)
         self.job.stepped.connect(lambda i, t: (self.detail.set_step(i), self.detail.add_log(t + "...")))
         self.job.done.connect(self.export_done)
