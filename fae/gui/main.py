@@ -75,6 +75,7 @@ class MainWindow(QMainWindow):
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
         self.detail.set_step(0, loaded=False)
         self.load_pictures()
+        self.update_addon()
 
         self.camos = CamosPage()
         self.stack.addWidget(self.camos)
@@ -237,6 +238,16 @@ class MainWindow(QMainWindow):
     def pick_weapon(self, w):
         self.weapon = w
         self.detail.show_weapon(w, self.weapons.picture_of(w["codename"]))
+
+    def update_addon(self):
+        exe = self.cfg.blender_exe
+
+        def work(job):
+            e = exe or (blender.find_blenders() or [(None, None)])[0][0]
+            return blender.update_addon_if_old(e) if e else ""
+        self._addon_job = Job(work, self)
+        self._addon_job.done.connect(lambda msg: msg and self.detail.add_log(msg))
+        self._addon_job.start()
 
     # -- weapon pictures ------------------------------------------------------------------
     def load_pictures(self):

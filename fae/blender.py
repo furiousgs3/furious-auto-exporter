@@ -138,3 +138,33 @@ def open_with_model(exe, cast_path, camo=None):
             f"    print('FAE:', link._run(json.loads({json.dumps(msg)!r})))\n"
             "bpy.app.timers.register(_fae_go, first_interval=1.0)\n")
     return subprocess.Popen([exe, "--python-expr", expr])
+
+
+def _vtuple(s):
+    return tuple(int(x) for x in re.findall(r"\d+", s or "")[:3])
+
+
+def installed_addon_version(exe):
+    """Version of the add-on installed in this Blender's user extensions, or ''."""
+    v = version_of(exe)
+    if not v:
+        return ""
+    base = os.environ.get("APPDATA") or os.path.expanduser("~/.config")
+    manifest = Path(base) / "Blender Foundation" / "Blender" / f"{v[0]}.{v[1]}" / "extensions" / \
+        "user_default" / "furious_auto_exporter" / "blender_manifest.toml"
+    if not manifest.is_file():
+        return ""
+    m = re.search(r'^version = "(.+)"', manifest.read_text(encoding="utf-8"), re.M)
+    return m.group(1) if m else ""
+
+
+def update_addon_if_old(exe):
+    """Installs the bundled add-on when the one in Blender is older. Returns a message or ''."""
+    z = bundled_zip()
+    m = re.search(r"furious_auto_exporter-(.+)\.zip$", z.name)
+    bundled = m.group(1) if m else addon_version()
+    have = installed_addon_version(exe)
+    if not have or _vtuple(have) >= _vtuple(bundled):
+        return ""          # not installed (setup does that) or already current
+    ok, out = install_addon(exe, z)
+    return f"Updated the Blender add-on {have} -> {bundled}" if ok else f"Add-on update failed: {out[-200:]}"
