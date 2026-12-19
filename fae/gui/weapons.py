@@ -164,19 +164,44 @@ class DetailPanel(QWidget):
         self.combos = {}
         slots = sorted((s for s in w["attachments"] if s != "other"),
                        key=lambda s: SLOT_ORDER.index(s) if s in SLOT_ORDER else 99)
+        # Conversion kits: a receiver variant like rec_5x28 brings its own parts (mag_5x28,
+        # ubgrp_5x28...). Those parts only fit that receiver, so they are offered only with it.
+        recs = w["attachments"].get("receiver", [])
+        self.kits = {r.split("_", 1)[1] for r in recs if "_" in r}
         for row, slot in enumerate(slots):
-            parts = w["attachments"][slot]
             cb = QComboBox()
-            if slot != "receiver":
-                cb.addItem(NO_PART, "")
-            for p in parts:
-                cb.addItem(p, p)
-            cb.setCurrentIndex(1 if slot != "receiver" and parts else 0)
             self.combos[slot] = cb
             self.slots.addWidget(label(SLOT_NAMES.get(slot, slot.title()), "muted"), row, 0)
             self.slots.addWidget(cb, row, 1)
+        if "receiver" in self.combos:
+            cb = self.combos["receiver"]
+            for p in recs:
+                cb.addItem(p, p)
+            cb.currentIndexChanged.connect(lambda _i: self._fill_parts())
+        self._fill_parts()
         self.go.setEnabled(not self._busy)
         self.only.setEnabled(not self._busy)
+
+    def _kit_of(self, part):
+        return next((k for k in self.kits if part.endswith("_" + k)), None)
+
+    def _fill_parts(self):
+        """Fills every slot but the receiver with the parts that fit the chosen receiver."""
+        rec = self.combos["receiver"].currentData() if "receiver" in self.combos else ""
+        kit = self._kit_of(rec or "")
+        for slot, cb in self.combos.items():
+            if slot == "receiver":
+                continue
+            parts = [p for p in self.weapon["attachments"][slot] if self._kit_of(p) in (None, kit)]
+            cb.blockSignals(True)
+            cb.clear()
+            cb.addItem(NO_PART, "")
+            for p in parts:
+                cb.addItem(p, p)
+            kit_parts = [p for p in parts if kit and self._kit_of(p) == kit]
+            pick = kit_parts[0] if kit_parts else next((p for p in parts if self._kit_of(p) is None), None)
+            cb.setCurrentIndex(parts.index(pick) + 1 if pick else 0)
+            cb.blockSignals(False)
 
     def chosen(self):
         return {s: cb.currentData() for s, cb in self.combos.items() if cb.currentData()}
