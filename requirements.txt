@@ -1,0 +1,2 @@
+# Standard library only for now (Python 3.10+).
+# The GUI (PySide6) will be added in the next stage.

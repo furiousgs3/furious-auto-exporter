@@ -1,0 +1,1756 @@
+{
+  "game": "mw7 (MW4 / 2026)",
+  "source": "github.com/echo000/cod-name-db",
+  "weapons": {
+    "ar_akilo": {
+      "codename": "ar_akilo",
+      "name": "Kastov 762",
+      "class": "Assault Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_emp",
+          "bar_emp_sight",
+          "bar_hvy",
+          "bar_lgt",
+          "bar_lgt_short",
+          "bar_long",
+          "bar_short",
+          "bar_short_irons",
+          "bar_sil",
+          "barrel",
+          "barrel_brkn"
+        ],
+        "mag": [
+          "drum_545s",
+          "drum_762s",
+          "mag",
+          "mag_545s",
+          "mag_brkn",
+          "mag_lrg545s",
+          "mag_lrg762s"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_b",
+          "pgrip_skel"
+        ],
+        "receiver": [
+          "rec",
+          "rec_545s",
+          "rec_apex"
+        ],
+        "stock": [
+          "stock",
+          "stock_ass",
+          "stock_hvy",
+          "stock_hvy_ass",
+          "stock_lgt",
+          "stock_lgt_tac",
+          "stock_no",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [
+        "v04",
+        "v07"
+      ],
+      "viewmodel_prefix": "att_rex_vm_ar_akilo_",
+      "wiki_candidates": [
+        "Kastov 762"
+      ]
+    },
+    "ar_kilo2": {
+      "codename": "ar_kilo2",
+      "name": "Han 86",
+      "class": "Assault Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_hvylng",
+          "bar_hvylng_irons",
+          "bar_lgt",
+          "bar_lng",
+          "bar_sht",
+          "bar_sil",
+          "barrel",
+          "barrel_brkn"
+        ],
+        "mag": [
+          "mag",
+          "mag_brkn",
+          "mag_drum",
+          "mag_lrg"
+        ],
+        "optic": [
+          "scope_20mm"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_20mm",
+          "rec_brkn"
+        ],
+        "stock": [
+          "stock",
+          "stock_ass",
+          "stock_ass_sp",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [
+        "v04",
+        "v07",
+        "v10",
+        "v13"
+      ],
+      "viewmodel_prefix": "att_rex_vm_ar_kilo2_",
+      "wiki_candidates": [
+        "Han 86"
+      ]
+    },
+    "ar_kilo437": {
+      "codename": "ar_kilo437",
+      "name": "Axion",
+      "class": "Assault Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_short",
+          "barhvy",
+          "barlng",
+          "barrel",
+          "barsil"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ske",
+          "pgrip_snp"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_chainsaw",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac",
+          "stock_tac_lgt"
+        ]
+      },
+      "blueprints": [
+        "v07",
+        "v08",
+        "v11",
+        "v12"
+      ],
+      "viewmodel_prefix": "att_rex_vm_ar_kilo437_",
+      "wiki_candidates": [
+        "Axion"
+      ]
+    },
+    "ar_mike4": {
+      "codename": "ar_mike4",
+      "name": "M4A1",
+      "class": "Assault Rifle",
+      "attachments": {
+        "barrel": [
+          "barhvy",
+          "barhvyshort",
+          "barlgt",
+          "barlgtshort",
+          "barlng",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "mag_5x28",
+          "xmag"
+        ],
+        "optic": [
+          "irons_5x28"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_ass",
+          "pgrip_ske",
+          "pgrip_snp"
+        ],
+        "receiver": [
+          "rec",
+          "rec_5x28"
+        ],
+        "stock": [
+          "stock",
+          "stock_5x28",
+          "stock_ass",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "ubgrp_5x28"
+        ]
+      },
+      "blueprints": [
+        "v09",
+        "v10",
+        "v11",
+        "v12",
+        "v13",
+        "v14",
+        "v16",
+        "v22"
+      ],
+      "viewmodel_prefix": "att_rex_vm_ar_mike4_",
+      "wiki_candidates": [
+        "M4A1"
+      ]
+    },
+    "ar_xar1": {
+      "codename": "ar_xar1",
+      "name": "Hyeon Burst",
+      "class": "Assault Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ske",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_apex"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_ar_xar1_",
+      "wiki_candidates": [
+        "Hyeon Burst"
+      ]
+    },
+    "br_asierra12": {
+      "codename": "br_asierra12",
+      "name": "Oden",
+      "class": "Battle Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_bip",
+          "bar_hvylng",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "muzzle": [
+          "comp"
+        ],
+        "optic": [
+          "scope"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "comb",
+          "comb_erg",
+          "comb_tac",
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_br_asierra12_",
+      "wiki_candidates": [
+        "Oden"
+      ]
+    },
+    "br_ngsierra": {
+      "codename": "br_ngsierra",
+      "name": "Cronen Squall",
+      "class": "Battle Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_hvylng",
+          "bar_lgt",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "xmag"
+        ],
+        "muzzle": [
+          "brake",
+          "sil"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "comb_ergo",
+          "comb_hvy",
+          "comb_tac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_br_ngsierra_",
+      "wiki_candidates": [
+        "Cronen Squall"
+      ]
+    },
+    "br_uxray": {
+      "codename": "br_uxray",
+      "name": "Patriot XMR",
+      "class": "Battle Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_apex",
+          "bar_hvylng",
+          "bar_lgt",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_skel"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_br_uxray_",
+      "wiki_candidates": [
+        "Patriot XMR"
+      ]
+    },
+    "dm_findia": {
+      "codename": "dm_findia",
+      "name": "Oris 8.6",
+      "class": "Marksman Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_bip",
+          "bar_lng",
+          "bar_sht",
+          "bar_sil",
+          "barrel"
+        ],
+        "bolt": [
+          "bolt",
+          "bolt_hvy",
+          "bolt_lgt"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "optic": [
+          "scope"
+        ],
+        "other": [
+          "knives"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_skel"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [
+        "v02",
+        "v04"
+      ],
+      "viewmodel_prefix": "att_rex_vm_dm_findia_",
+      "wiki_candidates": [
+        "Oris 8.6"
+      ]
+    },
+    "dm_golf28": {
+      "codename": "dm_golf28",
+      "name": "MR-28",
+      "class": "Marksman Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_short",
+          "bar_sil",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_ske",
+          "pgrip_snp",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_apex"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ],
+        "trigger": [
+          "trig_hvy",
+          "trig_lgt"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_dm_golf28_",
+      "wiki_candidates": [
+        "MR-28"
+      ]
+    },
+    "dm_moscar": {
+      "codename": "dm_moscar",
+      "name": "Mosin-Nagant",
+      "class": "Marksman Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_bull",
+          "bar_lgt",
+          "bar_lng",
+          "bar_short",
+          "barrel"
+        ],
+        "bolt": [
+          "bolt",
+          "bolt_hvy",
+          "bolt_lgt"
+        ],
+        "mag": [
+          "mag",
+          "mag_lrg762r"
+        ],
+        "muzzle": [
+          "comp",
+          "sil_hvy",
+          "sil_lgt",
+          "sil_tac"
+        ],
+        "optic": [
+          "scope",
+          "scope_brkn01",
+          "scope_brkn02",
+          "scope_brkn03",
+          "scope_brkn04",
+          "scope_brkn05"
+        ],
+        "other": [
+          "bayonet",
+          "scout_scope"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_ass",
+          "stock_no",
+          "stock_no_lgt",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [
+        "v06",
+        "v07"
+      ],
+      "viewmodel_prefix": "att_rex_vm_dm_moscar_",
+      "wiki_candidates": [
+        "Mosin-Nagant"
+      ]
+    },
+    "la_golf94": {
+      "codename": "la_golf94",
+      "name": "PM-40 Anvil",
+      "class": "Launcher",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_la_golf94_",
+      "wiki_candidates": [
+        "PM-40 Anvil"
+      ]
+    },
+    "la_gromeo": {
+      "codename": "la_gromeo",
+      "name": "PILA",
+      "class": "Launcher",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_la_gromeo_",
+      "wiki_candidates": [
+        "PILA"
+      ]
+    },
+    "la_juliet": {
+      "codename": "la_juliet",
+      "name": "FGM-148 Javelin",
+      "class": "Launcher",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_la_juliet_",
+      "wiki_candidates": [
+        "FGM-148 Javelin"
+      ]
+    },
+    "la_rpapa8": {
+      "codename": "la_rpapa8",
+      "name": "RPG",
+      "class": "Launcher",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_la_rpapa8_",
+      "wiki_candidates": [
+        "RPG"
+      ]
+    },
+    "lm_railgun": {
+      "codename": "lm_railgun",
+      "name": null,
+      "class": "LMG",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_lm_railgun_",
+      "wiki_candidates": []
+    },
+    "lm_recho": {
+      "codename": "lm_recho",
+      "name": "APOC-338",
+      "class": "LMG",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xsmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_ass",
+          "pgrip_snp",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "bipod",
+          "bipod_hvy"
+        ]
+      },
+      "blueprints": [
+        "v02",
+        "v04"
+      ],
+      "viewmodel_prefix": "att_rex_vm_lm_recho_",
+      "wiki_candidates": [
+        "APOC-338"
+      ]
+    },
+    "lm_sierrax": {
+      "codename": "lm_sierrax",
+      "name": "FiNN LMG",
+      "class": "LMG",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_hvylng",
+          "bar_lgt",
+          "bar_lng",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "muzzle": [
+          "flash",
+          "sil"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_ass",
+          "pgrip_ske",
+          "pgrip_snp"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_saw"
+        ]
+      },
+      "blueprints": [
+        "v02",
+        "v03",
+        "v06",
+        "v07"
+      ],
+      "viewmodel_prefix": "att_rex_vm_lm_sierrax_",
+      "wiki_candidates": [
+        "FiNN LMG"
+      ]
+    },
+    "lm_tango73": {
+      "codename": "lm_tango73",
+      "name": "Type 73",
+      "class": "LMG",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_long",
+          "bar_short",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "smag_apex",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_topload"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_no",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_lm_tango73_",
+      "wiki_candidates": [
+        "Type 73"
+      ]
+    },
+    "me_fist": {
+      "codename": "me_fist",
+      "name": null,
+      "class": "Melee",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_me_fist_",
+      "wiki_candidates": []
+    },
+    "me_knife_tac02": {
+      "codename": "me_knife_tac02",
+      "name": null,
+      "class": "Melee",
+      "attachments": {
+        "other": [
+          "v0"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_me_knife_tac02_",
+      "wiki_candidates": []
+    },
+    "me_knife_tac05": {
+      "codename": "me_knife_tac05",
+      "name": null,
+      "class": "Melee",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_me_knife_tac05_",
+      "wiki_candidates": []
+    },
+    "me_knife_tac_a": {
+      "codename": "me_knife_tac_a",
+      "name": null,
+      "class": "Melee",
+      "attachments": {},
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_me_knife_tac_a_",
+      "wiki_candidates": []
+    },
+    "pi_decho": {
+      "codename": "pi_decho",
+      "name": "Desert Eagle",
+      "class": "Pistol",
+      "attachments": {
+        "barrel": [
+          "bar_hvy_lng",
+          "bar_lng",
+          "bar_sht",
+          "bar_stk",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "xmag"
+        ],
+        "muzzle": [
+          "comp_bal",
+          "comp_hoz",
+          "comp_vert",
+          "flash",
+          "sil_hvy",
+          "sil_lgt",
+          "sil_tac"
+        ],
+        "other": [
+          "breach"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_stk",
+          "pgrip_stk_irons",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "trigger": [
+          "trig_hair",
+          "trig_hvy",
+          "trig_lgt",
+          "trigger"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_pi_decho_",
+      "wiki_candidates": [
+        "Desert Eagle"
+      ]
+    },
+    "pi_hotel45": {
+      "codename": "pi_hotel45",
+      "name": "Krait P68",
+      "class": "Pistol",
+      "attachments": {
+        "barrel": [
+          "barhvy",
+          "barlight",
+          "barlong",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "xmag",
+          "xmag_lrg"
+        ],
+        "muzzle": [
+          "compbal",
+          "comphoz",
+          "compvert",
+          "flash"
+        ],
+        "other": [
+          "breacher",
+          "knife"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_fmagwell",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "trigger": [
+          "trig_hvy",
+          "trig_lgt",
+          "trigger"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_pi_hotel45_",
+      "wiki_candidates": [
+        "Krait P68"
+      ]
+    },
+    "pi_kilo5": {
+      "codename": "pi_kilo5",
+      "name": "Sang 9mm",
+      "class": "Pistol",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_hvy_irons",
+          "bar_lgt",
+          "bar_long",
+          "barrel"
+        ],
+        "laser": [
+          "laser_ads",
+          "laser_hip"
+        ],
+        "mag": [
+          "mag",
+          "xmag",
+          "xmag_lrg"
+        ],
+        "muzzle": [
+          "flashlgt"
+        ],
+        "other": [
+          "akimbo"
+        ],
+        "pgrip": [
+          "pgrip"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "trigger": [
+          "trig",
+          "trig_hair",
+          "trig_hvy",
+          "trig_lgt"
+        ],
+        "underbarrel": [
+          "grip_aim",
+          "grip_ass",
+          "grip_tac",
+          "ubsh"
+        ]
+      },
+      "blueprints": [
+        "v02",
+        "v03",
+        "v04"
+      ],
+      "viewmodel_prefix": "att_rex_vm_pi_kilo5_",
+      "wiki_candidates": [
+        "Sang 9mm"
+      ]
+    },
+    "pi_swhiskey": {
+      "codename": "pi_swhiskey",
+      "name": null,
+      "class": "Pistol",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_short",
+          "barrel"
+        ],
+        "mag": [
+          "mag"
+        ],
+        "muzzle": [
+          "comp_bal",
+          "comp_hoz",
+          "comp_vert",
+          "flash"
+        ],
+        "other": [
+          "breach",
+          "cyl_hvy",
+          "cyl_lgt",
+          "cylinder",
+          "hammer",
+          "hammer_fan"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "trigger": [
+          "trig",
+          "trig_hair",
+          "trig_hvy",
+          "trig_lgt"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_pi_swhiskey_",
+      "wiki_candidates": []
+    },
+    "sh_bmike3": {
+      "codename": "sh_bmike3",
+      "name": "Rezi 12",
+      "class": "Shotgun",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_hvylng",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "bolt": [
+          "bolt",
+          "bolt_hvy",
+          "bolt_lgt",
+          "bolt_quad"
+        ],
+        "handguard": [
+          "guard",
+          "guard_apex",
+          "guard_hvy",
+          "guard_lgt",
+          "guard_tac"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_skel",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_apex"
+        ],
+        "stock": [
+          "comb_ammo",
+          "comb_ergo",
+          "comb_hvy",
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [
+        "v02",
+        "v03",
+        "v05"
+      ],
+      "viewmodel_prefix": "att_rex_vm_sh_bmike3_",
+      "wiki_candidates": [
+        "Rezi 12"
+      ]
+    },
+    "sh_xsh1": {
+      "codename": "sh_xsh1",
+      "name": "Warlord (weapon)",
+      "class": "Shotgun",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_lng",
+          "barrel"
+        ],
+        "bolt": [
+          "bolt",
+          "bolt_hvy",
+          "bolt_lgt"
+        ],
+        "laser": [
+          "laser"
+        ],
+        "muzzle": [
+          "choke",
+          "comp_bal",
+          "comp_hoz",
+          "flash",
+          "sil_hvy",
+          "sil_lgt",
+          "sil_tac"
+        ],
+        "other": [
+          "breach"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_alt"
+        ],
+        "stock": [
+          "stock",
+          "stock_ass",
+          "stock_lgt",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_sh_xsh1_",
+      "wiki_candidates": [
+        "Warlord (weapon)"
+      ]
+    },
+    "sm_mpapa7": {
+      "codename": "sm_mpapa7",
+      "name": null,
+      "class": "SMG",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_lng",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "smag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_apex"
+        ],
+        "stock": [
+          "stock",
+          "stock_apex",
+          "stock_hvy",
+          "stock_hvy_sht",
+          "stock_lgt",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_sm_mpapa7_",
+      "wiki_candidates": []
+    },
+    "sm_pmike63": {
+      "codename": "sm_pmike63",
+      "name": "PM63",
+      "class": "SMG",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_hvy_irons",
+          "bar_lgt",
+          "bar_lng",
+          "barrel"
+        ],
+        "handguard": [
+          "guard"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_sm_pmike63_",
+      "wiki_candidates": [
+        "PM63"
+      ]
+    },
+    "sm_psierra41": {
+      "codename": "sm_psierra41",
+      "name": null,
+      "class": "SMG",
+      "attachments": {
+        "barrel": [
+          "bar_apex",
+          "bar_apex_irons",
+          "bar_hvy",
+          "bar_hvy_lng",
+          "bar_lgt",
+          "bar_sil",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xsmag",
+          "xsmag_brkn"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "ubgl"
+        ]
+      },
+      "blueprints": [
+        "v05",
+        "v06",
+        "v09",
+        "v10",
+        "v12"
+      ],
+      "viewmodel_prefix": "att_rex_vm_sm_psierra41_",
+      "wiki_candidates": []
+    },
+    "sm_spier9": {
+      "codename": "sm_spier9",
+      "name": "ISO Nightshade",
+      "class": "SMG",
+      "attachments": {
+        "barrel": [
+          "bar_lgt",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "drummag",
+          "mag",
+          "xmag"
+        ],
+        "optic": [
+          "holo"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stock_ass",
+          "stock_hvy",
+          "stock_no",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [
+        "v02",
+        "v04",
+        "v06",
+        "v08",
+        "v11"
+      ],
+      "viewmodel_prefix": "att_rex_vm_sm_spier9_",
+      "wiki_candidates": [
+        "ISO Nightshade"
+      ]
+    },
+    "sm_xsm1": {
+      "codename": "sm_xsm1",
+      "name": "X-58 Nyx",
+      "class": "SMG",
+      "attachments": {
+        "barrel": [
+          "bar_hvy",
+          "bar_lgt",
+          "bar_lng",
+          "bar_sht",
+          "barrel"
+        ],
+        "mag": [
+          "mag",
+          "xmag"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "receiver": [
+          "rec",
+          "rec_apex"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_no",
+          "stock_tac"
+        ]
+      },
+      "blueprints": [
+        "v04",
+        "v05",
+        "v06"
+      ],
+      "viewmodel_prefix": "att_rex_vm_sm_xsm1_",
+      "wiki_candidates": [
+        "X-58 Nyx"
+      ]
+    },
+    "sn_limax": {
+      "codename": "sn_limax",
+      "name": "Lynx (weapon)",
+      "class": "Sniper Rifle",
+      "attachments": {
+        "barrel": [
+          "barhvy",
+          "barlgt",
+          "barlng",
+          "barrel",
+          "barsht"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "optic": [
+          "scope"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgripaim",
+          "pgripass",
+          "pgripske"
+        ],
+        "receiver": [
+          "rec",
+          "rec_apex"
+        ],
+        "stock": [
+          "stock",
+          "stockhvy",
+          "stocklgt",
+          "stocktac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [
+        "v04",
+        "v05",
+        "v06",
+        "v07",
+        "v09",
+        "v11"
+      ],
+      "viewmodel_prefix": "att_rex_vm_sn_limax_",
+      "wiki_candidates": [
+        "Lynx (weapon)"
+      ]
+    },
+    "sn_sierra100": {
+      "codename": "sn_sierra100",
+      "name": "Astaroth .57",
+      "class": "Sniper Rifle",
+      "attachments": {
+        "barrel": [
+          "barhvy",
+          "barlong",
+          "barrel",
+          "barshort"
+        ],
+        "mag": [
+          "mag",
+          "xmag"
+        ],
+        "muzzle": [
+          "suppressor"
+        ],
+        "optic": [
+          "scope"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgripass",
+          "pgripsn"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "stock",
+          "stockass",
+          "stockhvy",
+          "stocktac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_sn_sierra100_",
+      "wiki_candidates": [
+        "Astaroth .57"
+      ]
+    },
+    "sn_svictor98": {
+      "codename": "sn_svictor98",
+      "name": "KG-7 Vulcan",
+      "class": "Sniper Rifle",
+      "attachments": {
+        "barrel": [
+          "bar_apex",
+          "bar_bull",
+          "bar_lgt",
+          "bar_long",
+          "bar_short",
+          "barrel"
+        ],
+        "bolt": [
+          "bolt",
+          "bolt_hvy",
+          "bolt_lgt"
+        ],
+        "mag": [
+          "mag",
+          "smag",
+          "xmag"
+        ],
+        "muzzle": [
+          "sil"
+        ],
+        "optic": [
+          "rearsight"
+        ],
+        "other": [
+          "quiver"
+        ],
+        "receiver": [
+          "rec"
+        ],
+        "stock": [
+          "comb",
+          "comb_ergo",
+          "comb_hvy",
+          "comb_tac",
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "bipod"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_sn_svictor98_",
+      "wiki_candidates": [
+        "KG-7 Vulcan"
+      ]
+    }
+  },
+  "camos": [
+    "camo_base_a_01",
+    "camo_base_a_02",
+    "camo_base_a_03",
+    "camo_base_a_04",
+    "camo_base_a_05",
+    "camo_base_a_06",
+    "camo_base_a_07",
+    "camo_base_a_08",
+    "camo_base_a_09",
+    "camo_base_a_10",
+    "camo_base_b_01",
+    "camo_base_b_02",
+    "camo_base_b_03",
+    "camo_base_b_04",
+    "camo_base_b_05",
+    "camo_base_b_06",
+    "camo_base_b_07",
+    "camo_base_b_08",
+    "camo_base_b_09",
+    "camo_base_b_10",
+    "camo_base_c_01",
+    "camo_base_c_02",
+    "camo_base_c_03",
+    "camo_base_c_04",
+    "camo_base_c_05",
+    "camo_base_c_06",
+    "camo_base_c_07",
+    "camo_base_c_08",
+    "camo_base_c_09",
+    "camo_base_c_10",
+    "camo_base_d_01",
+    "camo_base_d_02",
+    "camo_base_d_03",
+    "camo_base_d_04",
+    "camo_base_d_05",
+    "camo_base_d_06",
+    "camo_base_d_07",
+    "camo_base_d_08",
+    "camo_base_d_09",
+    "camo_base_d_10",
+    "camo_base_e_01",
+    "camo_base_e_02",
+    "camo_base_e_03",
+    "camo_base_e_04",
+    "camo_base_e_05",
+    "camo_base_e_06",
+    "camo_base_e_07",
+    "camo_base_e_08",
+    "camo_base_e_09",
+    "camo_base_e_10",
+    "camo_base_f_01",
+    "camo_base_f_02",
+    "camo_base_f_03",
+    "camo_base_f_04",
+    "camo_base_f_05",
+    "camo_base_f_06",
+    "camo_base_f_07",
+    "camo_base_f_08",
+    "camo_base_f_09",
+    "camo_base_f_10",
+    "camo_base_g_01",
+    "camo_base_g_02",
+    "camo_base_g_03",
+    "camo_base_g_04",
+    "camo_base_g_05",
+    "camo_base_g_06",
+    "camo_base_g_07",
+    "camo_base_g_08",
+    "camo_base_g_09",
+    "camo_base_g_10",
+    "camo_base_h_01",
+    "camo_base_h_02",
+    "camo_base_h_03",
+    "camo_base_h_04",
+    "camo_base_h_05",
+    "camo_base_h_06",
+    "camo_base_h_07",
+    "camo_base_h_08",
+    "camo_base_h_09",
+    "camo_base_h_10",
+    "camo_base_i_01",
+    "camo_base_i_02",
+    "camo_base_i_03",
+    "camo_base_i_04",
+    "camo_base_i_05",
+    "camo_base_i_06",
+    "camo_base_i_07",
+    "camo_base_i_08",
+    "camo_base_i_09",
+    "camo_base_i_10",
+    "camo_base_j_01",
+    "camo_base_j_02",
+    "camo_base_j_03",
+    "camo_base_j_04",
+    "camo_base_j_05",
+    "camo_base_j_06",
+    "camo_base_j_07",
+    "camo_base_j_08",
+    "camo_base_j_09",
+    "camo_base_j_10",
+    "camo_base_k_01",
+    "camo_base_k_02",
+    "camo_base_k_03",
+    "camo_base_k_04",
+    "camo_base_k_05",
+    "camo_base_k_06",
+    "camo_base_k_07",
+    "camo_base_k_08",
+    "camo_base_k_09",
+    "camo_base_k_10",
+    "camo_base_l_01",
+    "camo_base_l_02",
+    "camo_base_l_03",
+    "camo_base_l_04",
+    "camo_base_l_05",
+    "camo_base_l_06",
+    "camo_base_l_07",
+    "camo_base_l_08",
+    "camo_base_l_09",
+    "camo_base_l_10",
+    "camo_base_m_01",
+    "camo_base_m_02",
+    "camo_base_m_03",
+    "camo_base_m_04",
+    "camo_base_m_05",
+    "camo_base_m_06",
+    "camo_base_m_07",
+    "camo_base_m_08",
+    "camo_base_m_09",
+    "camo_base_m_10"
+  ],
+  "operators": {
+    "beta": [
+      "1_1"
+    ],
+    "blackwell": [
+      "1_1",
+      "2_1",
+      "3_1",
+      "4_1"
+    ],
+    "blix": [
+      "1_1",
+      "2_1",
+      "3_1",
+      "3_2",
+      "4_1",
+      "4_2"
+    ],
+    "chow": [
+      "1_1"
+    ],
+    "code": [
+      "1_1",
+      "2_1"
+    ],
+    "ctsfo": [
+      "1_1"
+    ],
+    "dallas": [
+      "1_1",
+      "4_1",
+      "6_1",
+      "6_2"
+    ],
+    "dunn": [
+      "1_1"
+    ],
+    "ghost": [
+      "1_1",
+      "5_1"
+    ],
+    "hector": [
+      "1_1"
+    ],
+    "infected": [
+      "1_1"
+    ],
+    "jae": [
+      "1_1",
+      "3_1"
+    ],
+    "kal": [
+      "1_1",
+      "2_1",
+      "3_1"
+    ],
+    "kofi": [
+      "1_1",
+      "2_1",
+      "2_2",
+      "3_1",
+      "4_1"
+    ],
+    "luca": [
+      "1_1",
+      "3_1",
+      "3_2"
+    ],
+    "minhee": [
+      "1_1",
+      "2_1",
+      "5_1",
+      "5_2"
+    ],
+    "ohji": [
+      "1_1",
+      "3_1",
+      "5_1",
+      "5_2"
+    ],
+    "park": [
+      "1_1",
+      "2_1",
+      "3_1",
+      "4_1",
+      "4_2",
+      "5_1"
+    ],
+    "prestige": [
+      "1_1",
+      "3_1",
+      "3_2",
+      "5_1",
+      "5_2",
+      "7_1",
+      "7_2",
+      "9_1",
+      "9_2"
+    ],
+    "price": [
+      "1_1",
+      "3_1"
+    ],
+    "reece": [
+      "1_1",
+      "2_1",
+      "4_1",
+      "5_1"
+    ],
+    "sas": [
+      "1_1"
+    ],
+    "simone": [
+      "1_1",
+      "2_1",
+      "5_1"
+    ],
+    "uctf": [
+      "1_1"
+    ],
+    "valen": [
+      "1_1",
+      "2_1",
+      "5_1"
+    ],
+    "valeria": [
+      "2_1",
+      "4_1"
+    ],
+    "velikan": [
+      "1_1",
+      "2_1",
+      "3_1",
+      "3_2",
+      "5_1"
+    ],
+    "west": [
+      "1_1"
+    ],
+    "zimo": [
+      "1_1"
+    ]
+  }
+}
