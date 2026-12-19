@@ -31,6 +31,14 @@ def icon(name, color=theme.TEXT2, size=18) -> QIcon:
     return QIcon(pm)
 
 
+def app_icon() -> QIcon:
+    """Window/taskbar icon built from the PNG sizes (Qt's .ico reader skips PNG-packed entries)."""
+    ic = QIcon()
+    for n in (16, 24, 32, 48, 64, 128, 256, 512):
+        ic.addFile(theme.asset("logo", f"mark-{n}.png"), QSize(n, n))
+    return ic
+
+
 def logo_pixmap(size, dpr=2.0) -> QPixmap:
     src = 512 if size * dpr > 128 else 128 if size * dpr > 64 else 64
     pm = QPixmap(theme.asset("logo", f"mark-{src}.png"))

@@ -214,8 +214,10 @@ def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
     saluki.copy_to_clipboard(code)
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)
+    skin = op.get("skin") or ""
+    which = f" for skin {skin.replace('_', ' variant ')}" if skin else ""
     job.hint("In Saluki: press Load Game, paste (Ctrl+V) in the search box:\n"
-             f"{code}\n\nThen export the body (and head) models you want.")
+             f"{code}\n\nThen export only the body and head models{which}.")
     found = saluki.wait_for_new_casts(export_dir, before, expected=1, settle=8.0,
                                       on_found=lambda p: job.say(f"New file: {Path(p).name}"),
                                       should_stop=lambda: job.cancelled)

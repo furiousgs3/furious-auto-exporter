@@ -139,9 +139,13 @@ class CharactersPage(QWidget):
         self.sub = label("", "muted")
         sl.addWidget(self.name)
         sl.addWidget(self.sub)
-        sl.addWidget(label("SKINS IN THE GAME FILES", "lbl"))
-        self.skins = label("", "body", wrap=True)
-        sl.addWidget(self.skins)
+        sl.addWidget(label("SKIN", "lbl"))
+        self.skin_box = QWidget()
+        self.skin_lay = QVBoxLayout(self.skin_box)
+        self.skin_lay.setContentsMargins(0, 0, 0, 0)
+        self.skin_lay.setSpacing(6)
+        self.skin_group = QButtonGroup(self)
+        sl.addWidget(self.skin_box)
         note = label("Beta: character file names in MW4 are not mapped yet. The launcher loads the files "
                      "named after the operator, puts the name on your clipboard for Saluki's search and "
                      "imports whatever you export into Blender.", "muted", wrap=True)
@@ -154,8 +158,8 @@ class CharactersPage(QWidget):
         sl.addWidget(self.log)
         self.go = button("Export and send to Blender", "primary")
         self.only = button("Export only (.cast)")
-        self.go.clicked.connect(lambda: self.op and self.export_clicked.emit(self.op, True))
-        self.only.clicked.connect(lambda: self.op and self.export_clicked.emit(self.op, False))
+        self.go.clicked.connect(lambda: self._export(True))
+        self.only.clicked.connect(lambda: self._export(False))
         sl.addWidget(self.go)
         sl.addWidget(self.only)
         outer.addWidget(side)
@@ -166,8 +170,21 @@ class CharactersPage(QWidget):
         self.op = op
         self.name.setText(op["name"])
         self.sub.setText(f"Operator  ·  {op['codename']}")
-        self.skins.setText("\n".join(skin_label(s) for s in op["skins"]))
+        for b in self.skin_group.buttons():
+            self.skin_group.removeButton(b)
+            b.deleteLater()
+        for i, sk in enumerate(op["skins"]):
+            b = button(skin_label(sk), "chip", checkable=True)
+            b.setProperty("skin", sk)
+            b.setChecked(i == 0)
+            self.skin_group.addButton(b)
+            self.skin_lay.addWidget(b)
         self.set_busy(False)
+
+    def _export(self, send):
+        if self.op:
+            b = self.skin_group.checkedButton()
+            self.export_clicked.emit(dict(self.op, skin=b.property("skin") if b else ""), send)
 
     def set_busy(self, busy):
         ok = bool(self.op) and not busy

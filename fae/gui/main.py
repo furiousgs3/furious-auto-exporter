@@ -1,12 +1,12 @@
 """Main window: header with status, sidebar, Weapons and Setup screens."""
-import os, sys
+import os, re, sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QUrl
 from PySide6.QtGui import QIcon, QDesktopServices
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget,
                                QButtonGroup, QLabel)
 from . import theme
-from .widgets import StatusPill, button, label, logo_pixmap, icon
+from .widgets import StatusPill, button, label, logo_pixmap, icon, app_icon
 from .weapons import WeaponsPage, DetailPanel
 from .setup import SetupPage
 from .camos import CamosPage
@@ -40,7 +40,7 @@ class MainWindow(QMainWindow):
         self.first_run = not Config.exists()
         self.cordycep, self.job, self.weapon = None, None, None
         self.setWindowTitle("Furious Auto Exporter")
-        self.setWindowIcon(QIcon(theme.asset("logo", "fae.ico")))
+        self.setWindowIcon(app_icon())
         self.resize(1440, 900)
         self.setMinimumSize(1100, 700)
 
@@ -82,7 +82,7 @@ class MainWindow(QMainWindow):
         self.camos.use_camo.connect(self.use_camo)
         self.camos.open_folder.connect(lambda: QDesktopServices.openUrl(
             QUrl.fromLocalFile(str(self.cfg.saluki_export_dir / "camos"))))
-        self.camos.load(self.cfg.saluki_export_dir / "camos")
+        self._camos_loaded = False
 
         self.characters = CharactersPage()
         self.stack.addWidget(self.characters)
@@ -151,7 +151,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons["weapons"].setIcon(icon("weapons", theme.EMBER))
         self.nav_buttons["weapons"].clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.nav_buttons["characters"].clicked.connect(lambda: self.stack.setCurrentWidget(self.characters))
-        self.nav_buttons["camos"].clicked.connect(lambda: self.stack.setCurrentWidget(self.camos))
+        self.nav_buttons["camos"].clicked.connect(self.open_camos)
         self.nav_buttons["settings"].clicked.connect(self.open_setup)
         self.nav_buttons["exports"].clicked.connect(self.open_exports)
         l.addStretch()
@@ -181,12 +181,18 @@ class MainWindow(QMainWindow):
         self.nav_buttons["weapons"].setChecked(True)
         self.stack.setCurrentIndex(0)
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
-        self.camos.load(self.cfg.saluki_export_dir / "camos")
+        self._camos_loaded = False
         if self.first_run:
             self.first_run = False
             self.weapons.select_first()
         if not (self.cordycep and self.cordycep.isRunning()):
             self.load_game()
+
+    def open_camos(self):
+        if not self._camos_loaded:
+            self._camos_loaded = True
+            self.camos.load(self.cfg.saluki_export_dir / "camos")
+        self.stack.setCurrentWidget(self.camos)
 
     def use_camo(self, codename):
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
@@ -209,7 +215,7 @@ class MainWindow(QMainWindow):
         self.cordycep = CordycepJob(self.cfg, self)
         self.cordycep.state.connect(self.game_state)
         self.cordycep.line.connect(self._cordycep_line)
-        self.overlay.start("Loading game files", "Cordycep is loading the common files. This takes about a minute.")
+        # No blocking overlay here: you can browse while the files load (exports wait for them).
         self.cordycep.start()
 
     def _cordycep_line(self, t):
@@ -217,6 +223,9 @@ class MainWindow(QMainWindow):
         if not t:
             return
         self.detail.add_log("cordycep> " + t)
+        m = re.search(r"Loading: \S+ \((\d+)/(\d+)\)", t)
+        if m and not getattr(self, "game_loaded", False):
+            self.pill_game.set(f"Loading game files {m.group(1)}/{m.group(2)}", COLORS["wait"])
         if self.overlay.isVisible():
             self.overlay.set_status(t.split("]", 1)[-1].strip())
 
@@ -263,7 +272,7 @@ class MainWindow(QMainWindow):
 
     def _icons_found(self, found):
         for c in self.weapons.cards:
-            if c.picture.isNull() and c.weapon["codename"] in found:
+            if c.weapon["codename"] in found:     # the game's icon wins: same style for every weapon
                 c.set_picture(found[c.weapon["codename"]])
         if self.weapon:
             self.detail.hero.set_picture(self.weapons.picture_of(self.weapon["codename"]))
@@ -285,6 +294,8 @@ class MainWindow(QMainWindow):
         t.start()
 
     def _picture_ready(self, code, path):
+        if code in thumbs.game_icons():
+            return
         card = self.weapons.set_picture(code, path)
         if self.weapon and self.weapon["codename"] == code and card:
             self.detail.hero.set_picture(card.picture)
@@ -372,6 +383,7 @@ def run():
     app = QApplication.instance() or QApplication(sys.argv)
     theme.load_fonts()
     app.setStyleSheet(theme.QSS)
+    app.setWindowIcon(app_icon())
     w = MainWindow()
     w.show()
     dark_title_bar(w)

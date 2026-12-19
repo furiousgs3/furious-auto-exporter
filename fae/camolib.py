@@ -103,24 +103,18 @@ def preview_dir():
     return d
 
 
-def make_previews(root, size=160, on_one=None, should_stop=lambda: False):
-    """Writes small previews for every camo (skips ones already made). Needs Qt (QImage)."""
+def preview(root, name, size=160):
+    """Path of a small cached preview for one camo (made on first use), or None."""
     from PySide6.QtGui import QImage
     from PySide6.QtCore import Qt
-    out = {}
-    for name in list_camos(root):
-        if should_stop():
-            break
-        dst = preview_dir() / f"{name}.png"
-        if not dst.is_file():
-            src = color_texture(root, name)
-            if not src:
-                continue
-            img = QImage(src)
-            if img.isNull():
-                continue
-            img.scaled(size, size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation).save(str(dst))
-        out[name] = str(dst)
-        if on_one:
-            on_one(name, str(dst))
-    return out
+    dst = preview_dir() / f"{name}.png"
+    if dst.is_file():
+        return str(dst)
+    src = color_texture(root, name)
+    if not src:
+        return None
+    img = QImage(src)
+    if img.isNull():
+        return None
+    img.scaled(size, size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation).save(str(dst))
+    return str(dst)

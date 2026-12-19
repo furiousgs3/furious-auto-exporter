@@ -1,6 +1,6 @@
 """Camos screen: every camo you exported with Saluki, with previews, search and your own names."""
 from PySide6.QtCore import Qt, Signal, QSize, QThread, QRectF
-from PySide6.QtGui import QPainter, QPixmap, QColor, QPen, QFont, QPainterPath
+from PySide6.QtGui import QPainter, QPixmap, QColor, QPen, QFont, QPainterPath, QImage
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
                                QButtonGroup, QSizePolicy)
 from . import theme
@@ -12,14 +12,20 @@ CAMO_H = 196
 
 
 class PreviewThread(QThread):
-    one = Signal(str, str)
+    """Reads each camo's flags and preview off the UI thread (the camos folder can be slow)."""
+    one = Signal(str, QImage, bool)
 
-    def __init__(self, root, parent=None):
+    def __init__(self, root, names, parent=None):
         super().__init__(parent)
-        self.root = root
+        self.root, self.names = root, names
 
     def run(self):
-        camolib.make_previews(self.root, on_one=self.one.emit, should_stop=self.isInterruptionRequested)
+        for name in self.names:
+            if self.isInterruptionRequested():
+                return
+            special = camolib.is_special(self.root, name)
+            path = camolib.preview(self.root, name)
+            self.one.emit(name, QImage(path) if path else QImage(), special)
 
 
 class CamoCard(QPushButton):
@@ -42,8 +48,8 @@ class CamoCard(QPushButton):
         self.setToolTip(self.codename)
         self.update()
 
-    def set_picture(self, path):
-        self.picture = QPixmap(path)
+    def set_picture(self, img):
+        self.picture = QPixmap.fromImage(img) if isinstance(img, QImage) else QPixmap(img)
         self.update()
 
     def sizeHint(self):
@@ -207,16 +213,22 @@ class CamosPage(QWidget):
         for c in self.cards:
             self.group.removeButton(c)
             c.deleteLater()
-        self.cards = [CamoCard(n, camolib.is_special(root, n)) for n in camolib.list_camos(root)]
+        names = camolib.list_camos(root)
+        self.cards = [CamoCard(n, False) for n in names]
         by_name = {c.codename: c for c in self.cards}
         for c in self.cards:
             self.group.addButton(c)
             c.clicked.connect(lambda _=False, c=c: self.select(c))
-            cached = camolib.preview_dir() / f"{c.codename}.png"
-            if cached.is_file():
-                c.set_picture(str(cached))
-        self.thread = PreviewThread(root, self)
-        self.thread.one.connect(lambda n, p: n in by_name and by_name[n].picture.isNull() and by_name[n].set_picture(p))
+
+        def got(n, img, special):
+            c = by_name.get(n)
+            if c:
+                c.special = special
+                if not img.isNull():
+                    c.set_picture(img)
+        self.thread = PreviewThread(root, names, self)
+        self.thread.one.connect(got)
+        self.thread.finished.connect(self.refresh)   # the Animated filter needs the flags
         self.thread.start()
         self.refresh()
 

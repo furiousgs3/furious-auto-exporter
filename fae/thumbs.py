@@ -24,16 +24,21 @@ def index_icons(export_dir) -> dict:
     global _icon_index
     found = {}
     root = Path(export_dir)
+    skip = {"models", "camos", "merged", "_mat_info", "_images", "sounds", "animations"}
     if root.is_dir():
         pat = re.compile(r"ui_rex_icon_wpn_(?!color_bp_)([a-z0-9]+_[a-z0-9]+?)(?:_v\d+)?\.(png|tga|dds)$", re.I)
         for dirpath, dirs, files in os.walk(root):
-            dirs[:] = [d for d in dirs if d not in ("_mat_info",)]
+            dirs[:] = [d for d in dirs if d.lower() not in skip]
             for f in files:
                 m = pat.search(f)
                 if m and f.lower().endswith(".png"):
                     found.setdefault(m.group(1).lower(), os.path.join(dirpath, f))
     _icon_index = found
     return found
+
+
+def game_icons() -> dict:
+    return _icon_index or {}
 
 
 def picture_for(codename, export_dir=None):
