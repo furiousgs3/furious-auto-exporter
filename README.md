@@ -9,13 +9,23 @@ Free, with optional donations.
 - Stage 2 (done): attachment picker + automatic .cast merge.
 - Stage 3 (in progress): Blender add-on. Own .cast importer + PBR shader work, and the
   launcher installs the add-on by itself. Camos work. The live link is next.
+- Launcher window (PySide6): Weapons, Camos and Characters (beta) screens.
+  - Weapon cards show a picture: after each export, Blender renders a side view in the
+    background (`thumbnail.py` in the add-on, saved to `%APPDATA%\FuriousAutoExporter\thumbs`).
+    If you export the game's own weapon icons (`ui_rex_icon_wpn_` in Saluki), those are used too.
+  - Attachment names are readable (`fae/partnames.py`: barhvy -> Heavy Barrel). Conversion-kit
+    parts (`*_5x28`...) are only offered with their receiver.
+  - Camos: previews from each camo's color texture, filters (animated, named), your own names
+    (`camo_names.json` in the launcher folder, also read by the Blender add-on) and "Use on weapon".
+  - Characters (beta): loads `*<operator>*` with Cordycep and imports what you export from Saluki.
+    MW4 character model names are not mapped yet.
 
 - `data/mw7_names.json`: 37 MW4 weapons with codename, class, attachments per slot and
   blueprints, plus 130 camos and 29 operators (codenames only for now).
   - Parts come from the UI icon names `ui_rex_icon_att_<weapon>_<part>_v0` in
     [cod-name-db](https://github.com/echo000/cod-name-db).
-  - Real names come from the Call of Duty fandom wiki (31 of 37). Still missing: lm_railgun,
-    pi_swhiskey, sm_mpapa7, sm_psierra41 and the melee weapons.
+  - Real names come from the Call of Duty fandom wiki. Still missing: lm_railgun and some melee
+    weapons (they have no parts to export and are hidden).
 - `fae/cordycep.py`: starts `Cordycep.CLI.exe`, sends commands and waits for each one to finish.
 - `fae/saluki.py`: opens Saluki, copies the search text and watches the export folder.
 - `fae/castfile.py`: reads and writes .cast files (byte-exact round trip), written from the
