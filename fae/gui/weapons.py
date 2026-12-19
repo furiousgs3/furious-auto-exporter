@@ -9,6 +9,7 @@ from PySide6.QtCore import QRectF
 from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle, gun_outline, draw_picture
 from ..names import _norm, matches
 from ..partnames import pretty
+from .. import camolib
 
 SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
               "optic": "Optic", "muzzle": "Muzzle", "underbarrel": "Underbarrel", "handguard": "Handguard",
@@ -207,7 +208,8 @@ class DetailPanel(QWidget):
         self.camo.addItem("No camo", "")
         names = sorted(p.name for p in Path(folder).iterdir() if p.is_dir()) if Path(folder).is_dir() else []
         for n in names:
-            self.camo.addItem(n, n)
+            self.camo.addItem(camolib.pretty(n), n)
+            self.camo.setItemData(self.camo.count() - 1, n, Qt.ToolTipRole)
         i = self.camo.findData(cur)
         self.camo.setCurrentIndex(max(i, 0))
 

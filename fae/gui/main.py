@@ -9,6 +9,7 @@ from . import theme
 from .widgets import StatusPill, button, label, logo_pixmap, icon
 from .weapons import WeaponsPage, DetailPanel
 from .setup import SetupPage
+from .camos import CamosPage
 from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow
 from ..config import Config
@@ -74,6 +75,13 @@ class MainWindow(QMainWindow):
         self.detail.set_step(0, loaded=False)
         self.load_pictures()
 
+        self.camos = CamosPage()
+        self.stack.addWidget(self.camos)
+        self.camos.use_camo.connect(self.use_camo)
+        self.camos.open_folder.connect(lambda: QDesktopServices.openUrl(
+            QUrl.fromLocalFile(str(self.cfg.saluki_export_dir / "camos"))))
+        self.camos.load(self.cfg.saluki_export_dir / "camos")
+
         self.setup = None
         self.link = LinkWatcher(self)
         self.link.changed.connect(self.link_changed)
@@ -125,8 +133,8 @@ class MainWindow(QMainWindow):
         self.nav_buttons = {}
         for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
                           ("exports", "Exports"), ("settings", "Settings")):
-            b = button(text, "nav", key, checkable=key in ("weapons", "settings"))
-            if key in ("camos", "characters"):
+            b = button(text, "nav", key, checkable=key in ("weapons", "camos", "characters", "settings"))
+            if key in ("characters",):
                 b.setText(f"{text}    ·  soon")
                 b.setEnabled(False)
             self.nav.addButton(b)
@@ -135,6 +143,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons["weapons"].setChecked(True)
         self.nav_buttons["weapons"].setIcon(icon("weapons", theme.EMBER))
         self.nav_buttons["weapons"].clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.nav_buttons["camos"].clicked.connect(lambda: self.stack.setCurrentWidget(self.camos))
         self.nav_buttons["settings"].clicked.connect(self.open_setup)
         self.nav_buttons["exports"].clicked.connect(self.open_exports)
         l.addStretch()
@@ -164,11 +173,20 @@ class MainWindow(QMainWindow):
         self.nav_buttons["weapons"].setChecked(True)
         self.stack.setCurrentIndex(0)
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
+        self.camos.load(self.cfg.saluki_export_dir / "camos")
         if self.first_run:
             self.first_run = False
             self.weapons.select_first()
         if not (self.cordycep and self.cordycep.isRunning()):
             self.load_game()
+
+    def use_camo(self, codename):
+        self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
+        i = self.detail.camo.findData(codename)
+        if i >= 0:
+            self.detail.camo.setCurrentIndex(i)
+        self.nav_buttons["weapons"].setChecked(True)
+        self.stack.setCurrentIndex(0)
 
     def open_exports(self):
         folder = self.cfg.saluki_export_dir / "merged"
@@ -298,6 +316,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, e):
         self.link.requestInterruption()
+        self.camos.stop()
         if self.cordycep:
             self.cordycep.stop()
             self.cordycep.wait(15000)
