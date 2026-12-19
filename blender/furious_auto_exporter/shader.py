@@ -1,7 +1,15 @@
-"""Node group "FAE Weapon" and per-material shader setup."""
+"""Node groups "FAE Weapon" / "FAE Camo UV" and per-material shader setup.
+
+MW4 packs gloss, normal and occlusion in one "NOG" texture: R = gloss, G = normal X,
+B = occlusion, A = normal Y. Camos use the same packing. A weapon material has two camo
+masks (lbm1, lbm2); a camo has one albedo + NOG per mask. Camos use the second UV map.
+"""
 import bpy
 
 GROUP = "FAE Weapon"
+UV_GROUP = "FAE Camo UV"
+GROUP_VERSION = 2
+CAMO_UV_MAP = "map2"
 
 
 def _socket(group, name, in_out, kind, default=None, lo=None, hi=None):
@@ -15,76 +23,180 @@ def _socket(group, name, in_out, kind, default=None, lo=None, hi=None):
     return s
 
 
-def weapon_group():
-    g = bpy.data.node_groups.get(GROUP)
-    if g:
-        return g
-    g = bpy.data.node_groups.new(GROUP, "ShaderNodeTree")
-    _socket(g, "Albedo", "INPUT", "NodeSocketColor", (0.2, 0.2, 0.2, 1))
-    _socket(g, "Albedo Alpha", "INPUT", "NodeSocketFloat", 0.0, 0, 1)
-    _socket(g, "NOG", "INPUT", "NodeSocketColor", (1, 0.5, 1, 1))
-    _socket(g, "NOG Alpha", "INPUT", "NodeSocketFloat", 0.5, 0, 1)
-    _socket(g, "Metal From Alpha", "INPUT", "NodeSocketFloat", 1.0, 0, 1)
-    _socket(g, "Gloss Strength", "INPUT", "NodeSocketFloat", 1.0, 0, 2)
-    _socket(g, "AO Strength", "INPUT", "NodeSocketFloat", 1.0, 0, 1)
-    _socket(g, "Normal Strength", "INPUT", "NodeSocketFloat", 1.0, 0, 5)
-    _socket(g, "Flip Normal Y", "INPUT", "NodeSocketFloat", 1.0, 0, 1)
-    _socket(g, "BSDF", "OUTPUT", "NodeSocketShader")
-    n, l = g.nodes, g.links
+class _Builder:
+    def __init__(self, tree):
+        self.n, self.l = tree.nodes, tree.links
 
-    gi = n.new("NodeGroupInput"); gi.location = (-1200, 0)
-    go = n.new("NodeGroupOutput"); go.location = (600, 0)
-    bsdf = n.new("ShaderNodeBsdfPrincipled"); bsdf.location = (300, 0)
-    l.new(bsdf.outputs["BSDF"], go.inputs["BSDF"])
+    def link(self, a, b):
+        self.l.new(a, b)
 
-    def math(op, a=None, b=None, loc=(0, 0), clamp=False):
-        m = n.new("ShaderNodeMath"); m.operation = op; m.location = loc; m.use_clamp = clamp
-        for i, v in enumerate((a, b)):
+    def math(self, op, a=None, b=None, c=None, clamp=False, loc=(0, 0)):
+        m = self.n.new("ShaderNodeMath"); m.operation = op; m.use_clamp = clamp; m.location = loc
+        for i, v in enumerate((a, b, c)):
             if v is None:
                 continue
             if isinstance(v, (int, float)):
                 m.inputs[i].default_value = v
             else:
-                l.new(v, m.inputs[i])
+                self.link(v, m.inputs[i])
         return m.outputs[0]
 
-    sep = n.new("ShaderNodeSeparateColor"); sep.location = (-1000, -200)
-    l.new(gi.outputs["NOG"], sep.inputs["Color"])
-    gloss, nx, ao = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    def mix(self, a, b, fac, kind="FLOAT", loc=(0, 0)):
+        m = self.n.new("ShaderNodeMix"); m.data_type = kind; m.location = loc
+        # Mix node sockets: 0 Factor, 2/3 float A/B, 6/7 color A/B; outputs 0 float, 2 color
+        ia, ib, out = (2, 3, 0) if kind == "FLOAT" else (6, 7, 2)
+        for sock, v in ((m.inputs[0], fac), (m.inputs[ia], a), (m.inputs[ib], b)):
+            if isinstance(v, (int, float)):
+                sock.default_value = v if sock.type == "VALUE" else (v, v, v, 1)
+            else:
+                self.link(v, sock)
+        return m.outputs[out]
 
-    # Base color x ambient occlusion
-    ao_mix = math("MULTIPLY_ADD", ao, gi.outputs["AO Strength"], (-800, 300))  # ao*s + (1-s)
-    one_minus_s = math("SUBTRACT", 1.0, gi.outputs["AO Strength"], (-1000, 400))
-    l.new(one_minus_s, ao_mix.node.inputs[2])
-    mul = n.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.location = (-600, 300)
-    mul.inputs["Factor"].default_value = 1.0
-    l.new(gi.outputs["Albedo"], mul.inputs["A"])
-    l.new(ao_mix, mul.inputs["B"])
-    l.new(mul.outputs["Result"], bsdf.inputs["Base Color"])
+    def separate(self, color, loc=(0, 0)):
+        s = self.n.new("ShaderNodeSeparateColor"); s.location = loc
+        self.link(color, s.inputs["Color"])
+        return s.outputs
 
-    # Metal from albedo alpha
-    l.new(math("MULTIPLY", gi.outputs["Albedo Alpha"], gi.outputs["Metal From Alpha"], (-600, 100)), bsdf.inputs["Metallic"])
 
-    # Roughness = 1 - gloss * strength
-    l.new(math("SUBTRACT", 1.0, math("MULTIPLY", gloss, gi.outputs["Gloss Strength"], (-800, 0)), (-600, 0), True),
-          bsdf.inputs["Roughness"])
+def weapon_group():
+    g = bpy.data.node_groups.get(GROUP)
+    if g and g.get("fae_version") == GROUP_VERSION:
+        return g
+    if g:  # older layout: keep it for materials that still use it, build a fresh one
+        g.name = GROUP + " (old)"
+    g = bpy.data.node_groups.new(GROUP, "ShaderNodeTree")
+    g["fae_version"] = GROUP_VERSION
+    C, F = "NodeSocketColor", "NodeSocketFloat"
+    _socket(g, "Albedo", "INPUT", C, (0.2, 0.2, 0.2, 1))
+    _socket(g, "Albedo Alpha", "INPUT", F, 0.0, 0, 1)
+    _socket(g, "NOG", "INPUT", C, (1, 0.5, 1, 1))
+    _socket(g, "NOG Alpha", "INPUT", F, 0.5, 0, 1)
+    _socket(g, "Metal From Alpha", "INPUT", F, 1.0, 0, 1)
+    _socket(g, "Gloss Strength", "INPUT", F, 1.0, 0, 2)
+    _socket(g, "AO Strength", "INPUT", F, 1.0, 0, 1)
+    _socket(g, "Normal Strength", "INPUT", F, 1.0, 0, 5)
+    _socket(g, "Flip Normal Y", "INPUT", F, 1.0, 0, 1)
+    _socket(g, "Camo Amount", "INPUT", F, 0.0, 0, 1)
+    _socket(g, "Mask 1", "INPUT", F, 0.0, 0, 1)
+    _socket(g, "Mask 2", "INPUT", F, 0.0, 0, 1)
+    for i in (1, 2):
+        _socket(g, f"Camo {i} Color", "INPUT", C, (0.5, 0.5, 0.5, 1))
+        _socket(g, f"Camo {i} NOG", "INPUT", C, (0.5, 0.5, 1, 1))
+        _socket(g, f"Camo {i} NOG Alpha", "INPUT", F, 0.5, 0, 1)
+    _socket(g, "BSDF", "OUTPUT", "NodeSocketShader")
 
-    # Normal: X = G, Y = A (optionally flipped), Z rebuilt
-    x = math("MULTIPLY_ADD", nx, 2.0, (-900, -300)); x.node.inputs[2].default_value = -1.0
-    y0 = math("MULTIPLY_ADD", gi.outputs["NOG Alpha"], 2.0, (-900, -450)); y0.node.inputs[2].default_value = -1.0
-    flip = math("MULTIPLY_ADD", gi.outputs["Flip Normal Y"], -2.0, (-900, -600)); flip.node.inputs[2].default_value = 1.0
-    y = math("MULTIPLY", y0, flip, (-750, -450))
-    z = math("SQRT", math("MAXIMUM", math("SUBTRACT", math("SUBTRACT", 1.0, math("POWER", x, 2.0, (-700, -300)), (-550, -300)),
-                                          math("POWER", y, 2.0, (-600, -450)), (-400, -350)), 0.0, (-300, -350)), None, (-200, -350))
-    comb = n.new("ShaderNodeCombineXYZ"); comb.location = (-100, -400)
-    l.new(math("MULTIPLY_ADD", x, 0.5, (-300, -250)), comb.inputs["X"]); comb.inputs["X"].links[0].from_node.inputs[2].default_value = 0.5
-    l.new(math("MULTIPLY_ADD", y, 0.5, (-300, -500)), comb.inputs["Y"]); comb.inputs["Y"].links[0].from_node.inputs[2].default_value = 0.5
-    l.new(math("MULTIPLY_ADD", z, 0.5, (-100, -300)), comb.inputs["Z"]); comb.inputs["Z"].links[0].from_node.inputs[2].default_value = 0.5
-    nm = n.new("ShaderNodeNormalMap"); nm.location = (100, -400)
-    l.new(gi.outputs["Normal Strength"], nm.inputs["Strength"])
-    l.new(comb.outputs["Vector"], nm.inputs["Color"])
-    l.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    b = _Builder(g)
+    gi = b.n.new("NodeGroupInput"); gi.location = (-1800, 0)
+    go = b.n.new("NodeGroupOutput"); go.location = (800, 0)
+    bsdf = b.n.new("ShaderNodeBsdfPrincipled"); bsdf.location = (500, 0)
+    b.link(bsdf.outputs["BSDF"], go.inputs["BSDF"])
+    I = gi.outputs
+
+    m1 = b.math("MULTIPLY", I["Mask 1"], I["Camo Amount"], loc=(-1500, 600))
+    m2 = b.math("MULTIPLY", I["Mask 2"], I["Camo Amount"], loc=(-1500, 450))
+    cover = b.math("ADD", m1, m2, clamp=True, loc=(-1300, 500))
+
+    w = b.separate(I["NOG"], (-1500, -100))
+    c1 = b.separate(I["Camo 1 NOG"], (-1500, -300))
+    c2 = b.separate(I["Camo 2 NOG"], (-1500, -500))
+
+    # Base color: weapon albedo, replaced by camo 1 / camo 2 where their masks are
+    col = b.mix(I["Albedo"], I["Camo 1 Color"], m1, "RGBA", (-1100, 400))
+    col = b.mix(col, I["Camo 2 Color"], m2, "RGBA", (-900, 400))
+    # Occlusion: weapon AO x camo AO under the masks, blended by AO Strength
+    cao = b.mix(1.0, c1[2], m1, loc=(-1100, 200))
+    cao = b.mix(cao, c2[2], m2, loc=(-900, 200))
+    ao = b.math("MULTIPLY", w[2], cao, loc=(-700, 200))
+    ao = b.math("MULTIPLY_ADD", ao, I["AO Strength"], b.math("SUBTRACT", 1.0, I["AO Strength"], loc=(-700, 300)),
+                loc=(-500, 200))
+    base = b.n.new("ShaderNodeMix"); base.data_type = "RGBA"; base.blend_type = "MULTIPLY"; base.location = (-300, 350)
+    base.inputs["Factor"].default_value = 1.0
+    b.link(col, base.inputs["A"]); b.link(ao, base.inputs["B"])
+    b.link(base.outputs["Result"], bsdf.inputs["Base Color"])
+
+    # Metal comes from the weapon albedo alpha; camo paint is not metal
+    metal = b.math("MULTIPLY", I["Albedo Alpha"], I["Metal From Alpha"], loc=(-700, 50))
+    metal = b.math("MULTIPLY", metal, b.math("SUBTRACT", 1.0, cover, loc=(-700, -20)), loc=(-500, 50))
+    b.link(metal, bsdf.inputs["Metallic"])
+
+    # Gloss: weapon gloss, replaced by camo gloss under the masks
+    gloss = b.mix(w[0], c1[0], m1, loc=(-1100, -100))
+    gloss = b.mix(gloss, c2[0], m2, loc=(-900, -100))
+    rough = b.math("SUBTRACT", 1.0, b.math("MULTIPLY", gloss, I["Gloss Strength"], loc=(-700, -100)),
+                   clamp=True, loc=(-500, -100))
+    b.link(rough, bsdf.inputs["Roughness"])
+
+    # Normal: weapon detail + masked camo detail (x/y added), z rebuilt
+    yflip = b.math("MULTIPLY_ADD", I["Flip Normal Y"], -2.0, 1.0, loc=(-1300, -900))
+
+    def xy(gx, ay, y0):
+        x = b.math("MULTIPLY_ADD", gx, 2.0, -1.0, loc=(-1300, y0))
+        y = b.math("MULTIPLY", b.math("MULTIPLY_ADD", ay, 2.0, -1.0, loc=(-1300, y0 - 60)), yflip, loc=(-1150, y0 - 60))
+        return x, y
+
+    wx, wy = xy(w[1], I["NOG Alpha"], -650)
+    ax, ay = xy(c1[1], I["Camo 1 NOG Alpha"], -800)
+    bx, by = xy(c2[1], I["Camo 2 NOG Alpha"], -950)
+    nx = b.math("ADD", wx, b.math("ADD", b.math("MULTIPLY", ax, m1, loc=(-1000, -800)),
+                                  b.math("MULTIPLY", bx, m2, loc=(-1000, -950)), loc=(-850, -850)), loc=(-700, -700))
+    ny = b.math("ADD", wy, b.math("ADD", b.math("MULTIPLY", ay, m1, loc=(-1000, -860)),
+                                  b.math("MULTIPLY", by, m2, loc=(-1000, -1010)), loc=(-850, -950)), loc=(-700, -800))
+    vec = b.n.new("ShaderNodeCombineXYZ"); vec.location = (-550, -750)
+    b.link(nx, vec.inputs["X"]); b.link(ny, vec.inputs["Y"])
+    vec.inputs["Z"].default_value = 0.0
+    xy_len2 = b.n.new("ShaderNodeVectorMath"); xy_len2.operation = "DOT_PRODUCT"; xy_len2.location = (-400, -850)
+    b.link(vec.outputs[0], xy_len2.inputs[0]); b.link(vec.outputs[0], xy_len2.inputs[1])
+    nz = b.math("SQRT", b.math("MAXIMUM", b.math("SUBTRACT", 1.0, xy_len2.outputs["Value"], loc=(-250, -850)), 0.0,
+                                loc=(-100, -850)), loc=(50, -850))
+    comb = b.n.new("ShaderNodeCombineXYZ"); comb.location = (50, -700)
+    b.link(nx, comb.inputs["X"]); b.link(ny, comb.inputs["Y"]); b.link(nz, comb.inputs["Z"])
+    enc = b.n.new("ShaderNodeVectorMath"); enc.operation = "MULTIPLY_ADD"; enc.location = (200, -700)
+    b.link(comb.outputs[0], enc.inputs[0])
+    enc.inputs[1].default_value = (0.5, 0.5, 0.5); enc.inputs[2].default_value = (0.5, 0.5, 0.5)
+    nm = b.n.new("ShaderNodeNormalMap"); nm.location = (350, -600)
+    b.link(I["Normal Strength"], nm.inputs["Strength"])
+    b.link(enc.outputs[0], nm.inputs["Color"])
+    b.link(nm.outputs["Normal"], bsdf.inputs["Normal"])
     return g
+
+
+CAMO_CONTROLS = (("Scale", 1.0), ("Rotation", 0.0), ("Offset X", 0.0), ("Offset Y", 0.0))
+
+
+def camo_uv_group():
+    """Shared camo mapping: changing its values moves the camo on every material at once."""
+    g = bpy.data.node_groups.get(UV_GROUP)
+    if g:
+        return g
+    g = bpy.data.node_groups.new(UV_GROUP, "ShaderNodeTree")
+    _socket(g, "Vector", "OUTPUT", "NodeSocketVector")
+    b = _Builder(g)
+    uv = b.n.new("ShaderNodeUVMap"); uv.uv_map = CAMO_UV_MAP; uv.location = (-600, 0)
+    vals = {}
+    for i, (name, default) in enumerate(CAMO_CONTROLS):
+        v = b.n.new("ShaderNodeValue"); v.name = v.label = name; v.location = (-600, -150 - i * 90)
+        v.outputs[0].default_value = default
+        vals[name] = v.outputs[0]
+    mp = b.n.new("ShaderNodeMapping"); mp.location = (-200, 0)
+    b.link(uv.outputs["UV"], mp.inputs["Vector"])
+    loc = b.n.new("ShaderNodeCombineXYZ"); loc.location = (-400, -150)
+    b.link(vals["Offset X"], loc.inputs["X"]); b.link(vals["Offset Y"], loc.inputs["Y"])
+    b.link(loc.outputs[0], mp.inputs["Location"])
+    rot = b.n.new("ShaderNodeCombineXYZ"); rot.location = (-400, -300)
+    b.link(b.math("RADIANS", vals["Rotation"], loc=(-500, -320)), rot.inputs["Z"])
+    b.link(rot.outputs[0], mp.inputs["Rotation"])
+    sc = b.n.new("ShaderNodeCombineXYZ"); sc.location = (-400, -450)
+    b.link(vals["Scale"], sc.inputs["X"]); b.link(vals["Scale"], sc.inputs["Y"]); sc.inputs["Z"].default_value = 1
+    b.link(sc.outputs[0], mp.inputs["Scale"])
+    go = b.n.new("NodeGroupOutput"); go.location = (0, 0)
+    b.link(mp.outputs["Vector"], go.inputs["Vector"])
+    return g
+
+
+def camo_controls():
+    """{name: socket} of the shared camo mapping values, for the UI."""
+    g = camo_uv_group()
+    return {name: g.nodes[name].outputs[0] for name, _ in CAMO_CONTROLS}
 
 
 def _image(path, non_color):
@@ -98,6 +210,19 @@ def _image(path, non_color):
     return img
 
 
+def _tex(nt, img, label, loc):
+    tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = loc
+    tex.image = img; tex.label = tex.name = label
+    return tex
+
+
+def fae_group_node(mat):
+    if not mat or not mat.use_nodes:
+        return None
+    return next((n for n in mat.node_tree.nodes if n.type == "GROUP" and n.node_tree
+                 and n.node_tree.name.startswith(GROUP)), None)
+
+
 def build_material(mat, textures):
     """Rebuilds `mat` with the FAE Weapon group fed by the given texture paths."""
     mat.use_nodes = True
@@ -107,21 +232,58 @@ def build_material(mat, textures):
     grp = nt.nodes.new("ShaderNodeGroup"); grp.node_tree = weapon_group(); grp.location = (100, 0)
     grp.label = "FAE Weapon"
     nt.links.new(grp.outputs["BSDF"], out.inputs["Surface"])
-    y = 200
+    y = 300
     for key, sock, non_color in (("albedo", "Albedo", False), ("nog", "NOG", True)):
-        if key not in textures:
-            continue
-        img = _image(textures[key], non_color)
+        img = _image(textures[key], non_color) if key in textures else None
         if img is None:
             continue
-        tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-400, y); y -= 300
-        tex.image = img
-        tex.label = key
+        tex = _tex(nt, img, key, (-400, y)); y -= 300
         nt.links.new(tex.outputs["Color"], grp.inputs[sock])
         nt.links.new(tex.outputs["Alpha"], grp.inputs[sock + " Alpha"])
-    for key in ("lbm1", "lbm2"):
+    for key, sock in (("lbm1", "Mask 1"), ("lbm2", "Mask 2")):
         img = _image(textures[key], True) if key in textures else None
-        if img is not None:  # loaded now so camos can use them later
-            tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (-400, y); y -= 300
-            tex.image = img; tex.label = key
+        if img is not None:
+            tex = _tex(nt, img, key, (-400, y)); y -= 300
+            nt.links.new(tex.outputs["Color"], grp.inputs[sock])
     return mat
+
+
+def apply_camo(mat, camo):
+    """camo: {"color1", "nog1", "color2", "nog2"} -> paths. Returns True if the material takes camos."""
+    grp = fae_group_node(mat)
+    if grp is None or "Camo Amount" not in grp.inputs:
+        return False
+    nt = mat.node_tree
+    if not any(n.type == "TEX_IMAGE" and n.label in ("lbm1", "lbm2") for n in nt.nodes):
+        return False
+    for n in [n for n in nt.nodes if n.label.startswith("camo") or n.label == "Camo UV"]:
+        nt.nodes.remove(n)
+    uv = nt.nodes.new("ShaderNodeGroup"); uv.node_tree = camo_uv_group(); uv.label = "Camo UV"
+    uv.location = (-1000, -900)
+    y = -900
+    for i in (1, 2):
+        for kind, non_color in (("color", False), ("nog", True)):
+            path = camo.get(f"{kind}{i}")
+            img = _image(path, non_color) if path else None
+            if img is None:
+                continue
+            tex = _tex(nt, img, f"camo {kind}{i}", (-700, y)); y -= 280
+            nt.links.new(uv.outputs["Vector"], tex.inputs["Vector"])
+            if kind == "color":
+                nt.links.new(tex.outputs["Color"], grp.inputs[f"Camo {i} Color"])
+            else:
+                nt.links.new(tex.outputs["Color"], grp.inputs[f"Camo {i} NOG"])
+                nt.links.new(tex.outputs["Alpha"], grp.inputs[f"Camo {i} NOG Alpha"])
+    grp.inputs["Camo Amount"].default_value = 1.0
+    return True
+
+
+def remove_camo(mat):
+    grp = fae_group_node(mat)
+    if grp is None or "Camo Amount" not in grp.inputs:
+        return False
+    nt = mat.node_tree
+    for n in [n for n in nt.nodes if n.label.startswith("camo") or n.label == "Camo UV"]:
+        nt.nodes.remove(n)
+    grp.inputs["Camo Amount"].default_value = 0.0
+    return True

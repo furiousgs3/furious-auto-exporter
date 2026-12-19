@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "furious_auto_exporter"
-version = "0.2.0"
+version = "0.3.0"
 name = "Furious Auto Exporter"
 tagline = "Import MW4 models (.cast) with ready-made shaders"
 maintainer = "furiousgs3"

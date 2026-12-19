@@ -8,7 +8,7 @@ Free, with optional donations.
 - Stage 1 (done): name database + Cordycep control.
 - Stage 2 (done): attachment picker + automatic .cast merge.
 - Stage 3 (in progress): Blender add-on. Own .cast importer + PBR shader work, and the
-  launcher installs the add-on by itself. Camos and the live link are next.
+  launcher installs the add-on by itself. Camos work. The live link is next.
 
 - `data/mw7_names.json`: 37 MW4 weapons with codename, class, attachments per slot and
   blueprints, plus 130 camos and 29 operators (codenames only for now).
@@ -33,6 +33,11 @@ Free, with optional donations.
     mask), 48 = packed NOG (R gloss, G normal X, B occlusion, A normal Y), 61/71 = camo masks.
   - Without `_mat_info`, it falls back to Saluki's slot order (the slot after `albedo` is NOG).
   - The group has sliders for metal, gloss, occlusion and normal strength, plus "Flip Normal Y".
+  - Camos: Saluki exports them to `exported_files\<game>\camos\<camo>\` with `<camo>.txt`
+    (semantic 0/1 = color for mask 1/2, 7/8 = packed NOG for mask 1/2). The weapon's lbm1/lbm2
+    masks choose where each layer goes; camos use the second UV map. "Apply Camo" in the FAE
+    panel opens a searchable list (the camos folder is found next to `models`), and the shared
+    "FAE Camo UV" group holds scale / rotation / offset for the whole weapon.
 
 - `fae/blender.py`: finds Blender installs (Program Files, Steam, the .blend file association,
   PATH) and installs the add-on with `blender --command extension install-file`.
