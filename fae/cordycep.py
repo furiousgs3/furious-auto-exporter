@@ -83,6 +83,13 @@ class CordycepSession:
                     raise CordycepError(f"Cordycep exited (code {self.proc.returncode}); check Log.txt")
                 continue
             if chunk is None:
+                # output closed: the process is gone (code 0 = another Cordycep is already open)
+                try:
+                    code = self.proc.wait(timeout=5)
+                except Exception:
+                    code = None
+                if code is not None:
+                    raise CordycepError(f"Cordycep exited (code {code}); check Log.txt")
                 raise CordycepError("Cordycep exited before finishing; check Log.txt")
             chunk = ANSI.sub(b"", chunk)
             buf += chunk
