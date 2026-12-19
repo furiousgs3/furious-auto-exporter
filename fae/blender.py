@@ -118,3 +118,20 @@ def install_addon(exe, zip_path=None):
     except (OSError, subprocess.SubprocessError) as exc:
         return False, str(exc)
     return res.returncode == 0, (res.stdout + res.stderr).strip()
+
+
+ADDON_MODULE = "bl_ext.user_default.furious_auto_exporter"
+
+
+def open_with_model(exe, cast_path, camo=None):
+    """Starts a new Blender that imports the model (and camo) through the add-on once it is ready.
+    Used when no linked Blender is running."""
+    msg = {"cmd": "import", "path": str(cast_path)}
+    if camo:
+        msg["camo"] = camo
+    expr = ("import bpy, importlib, json\n"
+            "def _fae_go():\n"
+            f"    link = importlib.import_module({ADDON_MODULE + '.link'!r})\n"
+            f"    print('FAE:', link._run(json.loads({json.dumps(msg)!r})))\n"
+            "bpy.app.timers.register(_fae_go, first_interval=1.0)\n")
+    return subprocess.Popen([exe, "--python-expr", expr])

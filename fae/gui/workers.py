@@ -1,0 +1,144 @@
+"""Background jobs so the window never freezes."""
+import time, traceback
+from pathlib import Path
+from PySide6.QtCore import QThread, Signal
+
+from .. import link, saluki, blender
+from ..cordycep import CordycepSession, CordycepError
+from ..merge import merge_parts
+
+
+class Job(QThread):
+    """Runs fn(job) in a thread. fn can call job.say(text) and job.step(i, text)."""
+    message = Signal(str)
+    stepped = Signal(int, str)
+    done = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, fn, parent=None):
+        super().__init__(parent)
+        self.fn, self.cancelled = fn, False
+
+    def say(self, text):
+        self.message.emit(text)
+
+    def step(self, i, text):
+        self.stepped.emit(i, text)
+
+    def run(self):
+        try:
+            self.done.emit(self.fn(self))
+        except Exception as exc:  # shown to the user, details in the log
+            self.message.emit(traceback.format_exc())
+            self.failed.emit(str(exc) or exc.__class__.__name__)
+
+
+class CordycepJob(QThread):
+    """Starts Cordycep with the game's common files and keeps it open until stop()."""
+    state = Signal(str, str)      # text, color key: wait / ok / bad
+    line = Signal(str)
+
+    def __init__(self, cfg, parent=None):
+        super().__init__(parent)
+        self.cfg, self.session, self._stop = cfg, None, False
+
+    def run(self):
+        self.state.emit("Loading game files...", "wait")
+        self.session = CordycepSession(self.cfg.cordycep_dir, on_output=self.line.emit)
+        try:
+            self.session.start(self.cfg.handler, self.cfg.game_dir, self.cfg.locale_prefix)
+            for pat in self.cfg.extra_load_patterns:
+                self.session.load_wildcard(pat)
+        except CordycepError as exc:
+            if "code 0" in str(exc):
+                # Cordycep only runs once: another copy is already open and Saluki can use it.
+                self.state.emit("Using the Cordycep that is already open", "ok")
+                self.line.emit("Another Cordycep is already running; the launcher will use that one.")
+                return
+            self.state.emit("Game files: failed, click to retry", "bad")
+            self.line.emit(str(exc))
+            return
+        self.state.emit("Game files loaded", "ok")
+        while not self._stop and self.session.running:
+            time.sleep(0.5)
+        if not self._stop:
+            self.state.emit("Cordycep closed, click to load again", "bad")
+
+    def stop(self):
+        self._stop = True
+        if self.session:
+            self.session.close()
+
+
+class LinkWatcher(QThread):
+    """Pings the add-on inside Blender every few seconds."""
+    changed = Signal(object)   # Blender version string or None
+
+    def run(self):
+        last = "start"
+        while not self.isInterruptionRequested():
+            v = link.ping()
+            if v != last:
+                self.changed.emit(v)
+                last = v
+            for _ in range(30):
+                if self.isInterruptionRequested():
+                    return
+                time.sleep(0.1)
+
+
+def pick_files(found, weapon, chosen):
+    """Keeps the newest export of each chosen part (LOD0 when there are LODs)."""
+    code = weapon["codename"]
+    out = []
+    for slot, part in chosen.items():
+        tag = f"_{code}_{part}_"
+        hits = [f for f in found if tag in Path(f).name.lower() + "_" or tag in (Path(f).parent.name.lower() + "_")]
+        lod0 = [f for f in hits if "lod0" in Path(f).name.lower()]
+        hits = lod0 or hits
+        if hits:
+            out.append(max(hits, key=lambda f: Path(f).stat().st_mtime))
+    return out or list(found)
+
+
+def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe):
+    """1 game files  2 Saluki export  3 merge  4 Blender."""
+    query = weapon["viewmodel_prefix"]
+    export_dir = cfg.saluki_export_dir
+    job.step(1, "Waiting for your export in Saluki")
+    saluki.copy_to_clipboard(query)
+    before = saluki.snapshot(export_dir)
+    saluki.open_saluki(cfg.saluki_exe)
+    job.say(f"Saluki is opening. Paste (Ctrl+V) in its search box: {query}")
+    job.say("Export these parts: " + ", ".join(f"{s} = {p}" for s, p in chosen.items()))
+    found = saluki.wait_for_new_casts(export_dir, before, expected=len(chosen),
+                                      on_found=lambda p: job.say(f"New file: {Path(p).name}"))
+    if not found:
+        raise RuntimeError("No .cast files arrived from Saluki")
+    files = pick_files(found, weapon, chosen)
+    job.step(2, "Merging parts")
+    name = (weapon.get("name") or weapon["codename"]).replace(" ", "_")
+    out = Path(export_dir) / "merged" / f"{name}_merged.cast"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    rep = merge_parts([str(f) for f in files], out)
+    job.say(f"Merged {len(rep['attached'])} parts into {out}")
+    for part, tag in rep["skipped"]:
+        job.say(f"Warning: {part} had no {tag} to attach to, left at the origin")
+    if not send:
+        job.step(4, "Done")
+        return {"path": str(out)}
+    job.step(3, "Sending to Blender")
+    if link.ping():
+        reply = link.send_model(out, camo)
+        if not reply.get("ok"):
+            raise RuntimeError(reply.get("error", "Blender refused the model"))
+        job.say(f"Blender imported it ({reply.get('shaders', 0)} shaders"
+                + (f", camo on {reply.get('camo_materials')} materials" if camo else "") + ")")
+    else:
+        exe = blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
+        if not exe:
+            raise RuntimeError("No Blender found. Pick one in Settings.")
+        blender.open_with_model(exe, out, camo)
+        job.say("Opening Blender with the model...")
+    job.step(4, "Done")
+    return {"path": str(out)}

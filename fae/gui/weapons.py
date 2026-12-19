@@ -1,0 +1,202 @@
+"""Weapons screen: search, class filters, weapon grid and the detail panel."""
+from pathlib import Path
+from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QComboBox,
+                               QButtonGroup, QPlainTextEdit, QLabel, QGridLayout)
+from . import theme
+from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle
+from ..names import _norm
+
+SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
+              "optic": "Optic", "muzzle": "Muzzle", "underbarrel": "Underbarrel", "handguard": "Handguard",
+              "bolt": "Bolt", "laser": "Laser", "trigger": "Trigger"}
+SLOT_ORDER = list(SLOT_NAMES)
+CLASSES = {"All": "All", "Assault Rifle": "Assault", "SMG": "SMG", "Battle Rifle": "Battle", "LMG": "LMG",
+           "Marksman Rifle": "Marksman", "Sniper Rifle": "Sniper", "Shotgun": "Shotgun", "Pistol": "Pistol"}
+NO_PART = "None"
+
+
+def display_name(w):
+    n = w.get("name") or ""
+    return n.replace(" (weapon)", "") or w["codename"]
+
+
+class WeaponsPage(QWidget):
+    selected = Signal(object)
+
+    def __init__(self, names):
+        super().__init__()
+        # only weapons with parts to export; named ones first
+        self.weapons = sorted((dict(w, name=display_name(w)) for w in names.weapons.values() if w["attachments"]),
+                              key=lambda w: (not names.weapons[w["codename"]].get("name"), w["class"], w["name"]))
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(24, 24, 24, 0)
+        lay.setSpacing(14)
+        lay.addWidget(label("FIND A WEAPON", "lbl"))
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Search by in-game name or codename (Nightshade, spier9)")
+        self.search.addAction(icon("search", theme.MUTED), QLineEdit.LeadingPosition)
+        self.search.textChanged.connect(self.refresh)
+        lay.addWidget(self.search)
+
+        chips = QHBoxLayout()
+        chips.setSpacing(8)
+        self.chip_group = QButtonGroup(self)
+        present = {w["class"] for w in self.weapons}
+        for c, short in CLASSES.items():
+            if c != "All" and c not in present:
+                continue
+            b = button(short, "chip", checkable=True)
+            b.setProperty("cls", c)
+            b.setChecked(c == "All")
+            self.chip_group.addButton(b)
+            chips.addWidget(b)
+        chips.addStretch()
+        self.chip_group.buttonClicked.connect(lambda _b: self.refresh())
+        lay.addLayout(chips)
+
+        self.grid = FlowGrid()
+        self.cards = [WeaponCard(w) for w in self.weapons]
+        self.card_group = QButtonGroup(self)
+        for c in self.cards:
+            self.card_group.addButton(c)
+            c.clicked.connect(lambda _=False, c=c: self.selected.emit(c.weapon))
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        holder = QWidget()
+        hl = QVBoxLayout(holder)
+        hl.setContentsMargins(0, 0, 4, 24)
+        hl.addWidget(self.grid)
+        hl.addStretch()
+        scroll.setWidget(holder)
+        lay.addWidget(scroll, 1)
+        self.empty = label("No weapon matches that search.", "muted")
+        self.empty.hide()
+        lay.addWidget(self.empty)
+        self.refresh()
+
+    def refresh(self):
+        q = _norm(self.search.text().strip())
+        cls = self.chip_group.checkedButton().property("cls") if self.chip_group.checkedButton() else "All"
+        shown = [c for c in self.cards
+                 if (cls == "All" or c.weapon["class"] == cls)
+                 and (not q or q in _norm(c.weapon["codename"]) or q in _norm(c.weapon["name"]))]
+        self.grid.set_items(shown)
+        self.empty.setVisible(not shown)
+
+    def select_first(self):
+        if self.cards:
+            self.cards[0].setChecked(True)
+            self.selected.emit(self.cards[0].weapon)
+
+
+class DetailPanel(QWidget):
+    export_clicked = Signal(dict, str, bool)   # chosen parts, camo, send to Blender
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("detail")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setFixedWidth(400)
+        self.weapon, self.combos = None, {}
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(24, 24, 24, 24)
+        lay.setSpacing(12)
+        self.name = title("Pick a weapon", 26)
+        self.sub = label("", "muted")
+        lay.addWidget(self.name)
+        lay.addWidget(self.sub)
+        lay.addSpacing(6)
+        lay.addWidget(label("ATTACHMENTS", "lbl"))
+        self.slots = QGridLayout()
+        self.slots.setHorizontalSpacing(12)
+        self.slots.setVerticalSpacing(6)
+        self.slots.setColumnStretch(1, 1)
+        lay.addLayout(self.slots)
+        lay.addSpacing(6)
+        lay.addWidget(label("CAMO", "lbl"))
+        self.camo = QComboBox()
+        self.camo.setToolTip("Camos you exported with Saluki (camos folder). Applied in Blender.")
+        lay.addWidget(self.camo)
+        lay.addStretch()
+
+        steps = QHBoxLayout()
+        self.step_labels = []
+        for t in ("1 Load", "2 Export in Saluki", "3 Merge", "4 Blender"):
+            l = label(t, "muted")
+            self.step_labels.append(l)
+            steps.addWidget(l)
+            steps.addStretch()
+        steps.takeAt(steps.count() - 1)
+        lay.addLayout(steps)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setFixedHeight(110)
+        self.log.setPlaceholderText("Progress shows up here.")
+        lay.addWidget(self.log)
+        self.go = button("Export and send to Blender", "primary")
+        self.only = button("Export only (.cast)")
+        self.go.clicked.connect(lambda: self._export(True))
+        self.only.clicked.connect(lambda: self._export(False))
+        lay.addWidget(self.go)
+        lay.addWidget(self.only)
+        self.set_busy(False)
+        self.go.setEnabled(False)
+        self.only.setEnabled(False)
+
+    def set_camos(self, folder):
+        cur = self.camo.currentData()
+        self.camo.clear()
+        self.camo.addItem("No camo", "")
+        names = sorted(p.name for p in Path(folder).iterdir() if p.is_dir()) if Path(folder).is_dir() else []
+        for n in names:
+            self.camo.addItem(n, n)
+        i = self.camo.findData(cur)
+        self.camo.setCurrentIndex(max(i, 0))
+
+    def show_weapon(self, w):
+        self.weapon = w
+        self.name.setText(w["name"])
+        self.sub.setText(f"{w['class']}  ·  {w['codename']}")
+        while self.slots.count():
+            it = self.slots.takeAt(0)
+            it.widget() and it.widget().deleteLater()
+        self.combos = {}
+        slots = sorted((s for s in w["attachments"] if s != "other"),
+                       key=lambda s: SLOT_ORDER.index(s) if s in SLOT_ORDER else 99)
+        for row, slot in enumerate(slots):
+            parts = w["attachments"][slot]
+            cb = QComboBox()
+            if slot != "receiver":
+                cb.addItem(NO_PART, "")
+            for p in parts:
+                cb.addItem(p, p)
+            cb.setCurrentIndex(1 if slot != "receiver" and parts else 0)
+            self.combos[slot] = cb
+            self.slots.addWidget(label(SLOT_NAMES.get(slot, slot.title()), "muted"), row, 0)
+            self.slots.addWidget(cb, row, 1)
+        self.go.setEnabled(not self._busy)
+        self.only.setEnabled(not self._busy)
+
+    def chosen(self):
+        return {s: cb.currentData() for s, cb in self.combos.items() if cb.currentData()}
+
+    def _export(self, send):
+        if self.weapon:
+            self.export_clicked.emit(self.chosen(), self.camo.currentData() or "", send)
+
+    def set_busy(self, busy):
+        self._busy = busy
+        ok = bool(self.weapon) and not busy
+        self.go.setEnabled(ok)
+        self.only.setEnabled(ok)
+        self.go.setText("Working..." if busy else "Export and send to Blender")
+
+    def set_step(self, i, loaded=True):
+        """i = current step (0..4). Steps before it turn green, the current one amber."""
+        for n, l in enumerate(self.step_labels):
+            color = theme.OK if n < i or (n == 0 and loaded) else theme.WAIT if n == i else theme.MUTED
+            l.setStyleSheet(f"color: {color}; font-size: 12px;")
+
+    def add_log(self, text):
+        self.log.appendPlainText(text)

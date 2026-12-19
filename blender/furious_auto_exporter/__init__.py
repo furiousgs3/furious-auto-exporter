@@ -7,7 +7,7 @@ import os
 import bpy
 from bpy.props import EnumProperty, StringProperty
 from bpy_extras.io_utils import ImportHelper
-from . import camos, castfile, importer, materials, shader
+from . import camos, castfile, importer, link, materials, shader
 
 
 def apply_shaders(cast_path, mats):
@@ -197,6 +197,20 @@ class FAE_OT_rename_camo(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class FAE_OT_toggle_link(bpy.types.Operator):
+    """Start or stop the live link that lets the launcher send models to this Blender"""
+    bl_idname = "fae.toggle_link"
+    bl_label = "Launcher Link"
+
+    def execute(self, context):
+        if link.running():
+            link.stop()
+        elif not link.start():
+            self.report({"WARNING"}, f"Port {link.PORT} is busy (another Blender has the link)")
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
 class FAE_PT_panel(bpy.types.Panel):
     bl_label = "Furious Auto Exporter"
     bl_idname = "FAE_PT_panel"
@@ -206,6 +220,9 @@ class FAE_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         col = self.layout.column(align=True)
+        on = link.running()
+        col.operator(FAE_OT_toggle_link.bl_idname, icon="LINKED" if on else "UNLINKED",
+                     text="Launcher link: on" if on else "Launcher link: off", depress=on)
         col.operator(FAE_OT_import_weapon.bl_idname, icon="IMPORT")
         col.operator(FAE_OT_rebuild_shaders.bl_idname, icon="SHADING_TEXTURE")
 
@@ -239,7 +256,7 @@ def menu_import(self, context):
     self.layout.operator(FAE_OT_import_weapon.bl_idname, text="Furious Auto Exporter (.cast)")
 
 
-CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_PT_panel)
+CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_OT_toggle_link, FAE_PT_panel)
 
 
 def register():
@@ -253,9 +270,11 @@ def register():
     bpy.types.Scene.fae_camo_pick = EnumProperty(name="Camo", items=_pick_enum, update=_pick_update,
                                                  description="Click a camo to apply it")
     bpy.types.TOPBAR_MT_file_import.append(menu_import)
+    link.start()
 
 
 def unregister():
+    link.stop()
     bpy.types.TOPBAR_MT_file_import.remove(menu_import)
     del bpy.types.Scene.fae_camo_dir
     del bpy.types.Scene.fae_last_camo

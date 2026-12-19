@@ -1,4 +1,7 @@
-"""Test command line (the GUI comes later).
+"""Command line. With no command it opens the launcher window.
+
+  python -m fae                      # launcher window
+  python -m fae send model.cast      # send a model to the linked Blender
 
   python -m fae search nightshade
   python -m fae cordycep             # start Cordycep and load the common files
@@ -137,7 +140,12 @@ def cmd_blender(a, cfg):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="fae", description="Furious Auto Exporter")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    sub = p.add_subparsers(dest="cmd")
+    g = sub.add_parser("gui", help="open the launcher window (default)")
+    g.set_defaults(f=lambda a, cfg: sys.exit(__import__("fae.gui.main", fromlist=["run"]).run()))
+    sd = sub.add_parser("send", help="send a .cast to the Blender that has the add-on open")
+    sd.add_argument("path"); sd.add_argument("--camo")
+    sd.set_defaults(f=lambda a, cfg: print(__import__("fae.link", fromlist=["send_model"]).send_model(a.path, a.camo)))
     b = sub.add_parser("search", help="find a weapon by real name or codename")
     b.add_argument("text", nargs="+"); b.set_defaults(f=cmd_search)
     c = sub.add_parser("cordycep", help="start Cordycep and load the common files")
@@ -159,6 +167,8 @@ def main(argv=None):
     bl.add_argument("--out", help="zip: output folder (default dist)")
     bl.set_defaults(f=cmd_blender)
     a = p.parse_args(argv)
+    if not a.cmd:
+        a = p.parse_args(["gui"])
     a.f(a, Config.load())
 
 if __name__ == "__main__":

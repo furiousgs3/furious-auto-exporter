@@ -1,0 +1,49 @@
+name: Build Windows launcher
+
+on:
+  push:
+    branches: [main, "launcher-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install PySide6 pyinstaller
+      - name: Tests
+        run: python -m unittest discover -s tests -t .
+      - name: Add-on zip
+        run: python -m fae blender zip --out build/addon
+      - name: PyInstaller
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --windowed --name FuriousAutoExporter \
+            --icon assets/logo/fae.ico \
+            --add-data "assets;assets" --add-data "data;data" --add-data "build/addon;addon" \
+            --collect-submodules fae \
+            FuriousAutoExporter.pyw
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist/FuriousAutoExporter -DestinationPath FuriousAutoExporter-win64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FuriousAutoExporter-win64
+          path: FuriousAutoExporter-win64.zip
+      - name: Pre-release for this branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_REF_NAME//\//-}"
+          gh release delete "$tag" --yes --cleanup-tag || true
+          gh release create "$tag" FuriousAutoExporter-win64.zip --prerelease \
+            --target "$GITHUB_SHA" --title "Test build ($GITHUB_REF_NAME)" \
+            --notes "Automatic build of $GITHUB_SHA. Unzip and run FuriousAutoExporter.exe."

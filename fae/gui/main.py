@@ -1,0 +1,250 @@
+"""Main window: header with status, sidebar, Weapons and Setup screens."""
+import os, sys
+from pathlib import Path
+from PySide6.QtCore import Qt, QSize, QUrl
+from PySide6.QtGui import QIcon, QDesktopServices
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget,
+                               QButtonGroup, QLabel)
+from . import theme
+from .widgets import StatusPill, button, label, logo_pixmap, icon
+from .weapons import WeaponsPage, DetailPanel
+from .setup import SetupPage
+from .workers import Job, CordycepJob, LinkWatcher, export_flow
+from ..config import Config
+from ..names import NameDB
+
+VERSION = "0.1.0"
+DONATE_URL = ""          # set when the donation page exists
+COLORS = {"ok": theme.OK, "wait": theme.WAIT, "bad": theme.BAD, "off": theme.MUTED}
+
+
+def dark_title_bar(win):
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        v = ctypes.c_int(1)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(int(win.winId()), 20, ctypes.byref(v), ctypes.sizeof(v))
+    except Exception:
+        pass
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.cfg = Config.load()
+        self.first_run = not Config.exists()
+        self.cordycep, self.job, self.weapon = None, None, None
+        self.setWindowTitle("Furious Auto Exporter")
+        self.setWindowIcon(QIcon(theme.asset("logo", "fae.ico")))
+        self.resize(1440, 900)
+        self.setMinimumSize(1100, 700)
+
+        root = QWidget()
+        root.setObjectName("ground")
+        rl = QVBoxLayout(root)
+        rl.setContentsMargins(0, 0, 0, 0)
+        rl.setSpacing(0)
+        rl.addWidget(self._header())
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        body.addWidget(self._sidebar())
+        self.stack = QStackedWidget()
+        body.addWidget(self.stack, 1)
+        rl.addLayout(body, 1)
+        self.setCentralWidget(root)
+
+        # Weapons screen = list + detail panel
+        self.weapons = WeaponsPage(NameDB())
+        self.detail = DetailPanel()
+        wpage = QWidget()
+        wl = QHBoxLayout(wpage)
+        wl.setContentsMargins(0, 0, 0, 0)
+        wl.setSpacing(0)
+        wl.addWidget(self.weapons, 1)
+        wl.addWidget(self.detail)
+        self.stack.addWidget(wpage)
+        self.weapons.selected.connect(self.pick_weapon)
+        self.detail.export_clicked.connect(self.export)
+        self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
+        self.detail.set_step(0, loaded=False)
+
+        self.setup = None
+        self.link = LinkWatcher(self)
+        self.link.changed.connect(self.link_changed)
+        self.link.start()
+        if self.first_run:
+            self.open_setup()
+        else:
+            self.weapons.select_first()
+            self.load_game()
+
+    # -- layout pieces ------------------------------------------------------------
+    def _header(self):
+        h = QWidget()
+        h.setObjectName("header")
+        h.setAttribute(Qt.WA_StyledBackground, True)
+        h.setFixedHeight(56)
+        l = QHBoxLayout(h)
+        l.setContentsMargins(20, 0, 20, 0)
+        l.setSpacing(10)
+        logo = QLabel()
+        logo.setPixmap(logo_pixmap(28))
+        l.addWidget(logo)
+        word = QLabel(f'<span style="font-family:\'Space Grotesk\'; font-weight:700; font-size:16px;">FURIOUS</span>'
+                      f'&nbsp;<span style="font-family:\'Space Grotesk\'; font-size:12px; color:{theme.EMBER_TEXT}; '
+                      f'letter-spacing:2px;">AUTO EXPORTER</span>')
+        l.addWidget(word)
+        l.addStretch()
+        self.pill_game = StatusPill("Game files not loaded")
+        self.pill_game.setToolTip("Click to load (or reload) the game files with Cordycep")
+        self.pill_game.clicked.connect(self.load_game)
+        self.pill_saluki = StatusPill("Saluki · idle")
+        self.pill_saluki.clicked.connect(self.open_exports)
+        self.pill_saluki.setToolTip("Open the export folder")
+        self.pill_blender = StatusPill("Blender · not linked")
+        self.pill_blender.setToolTip("Open Blender with the Furious Auto Exporter add-on to link it")
+        for p in (self.pill_game, self.pill_saluki, self.pill_blender):
+            l.addWidget(p)
+        return h
+
+    def _sidebar(self):
+        s = QWidget()
+        s.setObjectName("sidebar")
+        s.setAttribute(Qt.WA_StyledBackground, True)
+        s.setFixedWidth(220)
+        l = QVBoxLayout(s)
+        l.setContentsMargins(12, 16, 12, 16)
+        l.setSpacing(4)
+        self.nav = QButtonGroup(self)
+        self.nav_buttons = {}
+        for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
+                          ("exports", "Exports"), ("settings", "Settings")):
+            b = button(text, "nav", key, checkable=key in ("weapons", "settings"))
+            if key in ("camos", "characters"):
+                b.setText(f"{text}    ·  soon")
+                b.setEnabled(False)
+            self.nav.addButton(b)
+            self.nav_buttons[key] = b
+            l.addWidget(b)
+        self.nav_buttons["weapons"].setChecked(True)
+        self.nav_buttons["weapons"].setIcon(icon("weapons", theme.EMBER))
+        self.nav_buttons["weapons"].clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.nav_buttons["settings"].clicked.connect(self.open_setup)
+        self.nav_buttons["exports"].clicked.connect(self.open_exports)
+        l.addStretch()
+        if DONATE_URL:
+            d = button("Support the project", "donate")
+            d.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(DONATE_URL)))
+            l.addWidget(d)
+        v = label(f"v{VERSION} · free and open source", "muted")
+        v.setAlignment(Qt.AlignCenter)
+        l.addWidget(v)
+        return s
+
+    # -- screens ------------------------------------------------------------------------
+    def open_setup(self):
+        if self.setup is None:
+            self.setup = SetupPage(self.cfg)
+            self.setup.finished.connect(self.setup_done)
+            self.stack.addWidget(self.setup)
+        self.setup.back.setVisible(not self.first_run)
+        self.nav_buttons["settings"].setChecked(True)
+        self.stack.setCurrentWidget(self.setup)
+
+    def setup_done(self):
+        self.setup.apply()
+        self.nav_buttons["weapons"].setChecked(True)
+        self.stack.setCurrentIndex(0)
+        self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
+        if self.first_run:
+            self.first_run = False
+            self.weapons.select_first()
+        if not (self.cordycep and self.cordycep.isRunning()):
+            self.load_game()
+
+    def open_exports(self):
+        folder = self.cfg.saluki_export_dir / "merged"
+        if not folder.is_dir():
+            folder = self.cfg.saluki_export_dir
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+
+    # -- status ---------------------------------------------------------------------------
+    def load_game(self):
+        if self.cordycep and self.cordycep.isRunning():
+            return
+        self.cordycep = CordycepJob(self.cfg, self)
+        self.cordycep.state.connect(self.game_state)
+        self.cordycep.line.connect(lambda t: t.strip() and self.detail.add_log("cordycep> " + t.strip()))
+        self.cordycep.start()
+
+    def game_state(self, text, kind):
+        self.pill_game.set(text, COLORS[kind])
+        self.game_loaded = kind == "ok"
+        if not self.job:
+            self.detail.set_step(0, loaded=self.game_loaded)
+
+    def link_changed(self, version):
+        if version:
+            self.pill_blender.set(f"Blender {version} · linked", theme.OK)
+        else:
+            self.pill_blender.set("Blender · not linked", theme.MUTED)
+
+    # -- export -----------------------------------------------------------------------------
+    def pick_weapon(self, w):
+        self.weapon = w
+        self.detail.show_weapon(w)
+
+    def export(self, chosen, camo, send):
+        if self.job:
+            return
+        w = self.weapon
+        self.detail.log.clear()
+        if not getattr(self, "game_loaded", False):
+            self.detail.add_log("Note: the game files are not loaded yet; Saluki needs them.")
+        self.detail.set_busy(True)
+        self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
+        self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe), self)
+        self.job.message.connect(self.detail.add_log)
+        self.job.stepped.connect(lambda i, t: (self.detail.set_step(i), self.detail.add_log(t + "...")))
+        self.job.done.connect(self.export_done)
+        self.job.failed.connect(self.export_failed)
+        self.job.start()
+
+    def export_done(self, res):
+        self.detail.add_log("Done: " + res["path"])
+        self.pill_saluki.set("Saluki · exported", theme.OK)
+        self._end_job()
+
+    def export_failed(self, msg):
+        self.detail.add_log("Failed: " + msg)
+        self.pill_saluki.set("Saluki · export failed", theme.BAD)
+        self._end_job()
+
+    def _end_job(self):
+        self.job = None
+        self.detail.set_busy(False)
+
+    def closeEvent(self, e):
+        self.link.requestInterruption()
+        if self.cordycep:
+            self.cordycep.stop()
+            self.cordycep.wait(15000)
+        self.link.wait(2000)
+        super().closeEvent(e)
+
+
+def run():
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Furious.AutoExporter")
+        except Exception:
+            pass
+    app = QApplication.instance() or QApplication(sys.argv)
+    theme.load_fonts()
+    app.setStyleSheet(theme.QSS)
+    w = MainWindow()
+    w.show()
+    dark_title_bar(w)
+    return app.exec()

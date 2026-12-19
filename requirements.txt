@@ -1,2 +1,5 @@
-# Standard library only for now (Python 3.10+).
-# The GUI (PySide6) will be added in the next stage.
+# The command line uses only the standard library (Python 3.10+).
+# The launcher window needs:
+PySide6>=6.6
+# Building the Windows .exe also needs:
+# pyinstaller>=6.0
