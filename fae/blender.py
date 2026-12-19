@@ -3,7 +3,7 @@
 The add-on ships with the launcher (addon/furious_auto_exporter-<version>.zip). When running
 from source, the zip is built from blender/furious_auto_exporter.
 """
-import glob, os, re, subprocess, sys, zipfile
+import glob, json, os, re, subprocess, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
