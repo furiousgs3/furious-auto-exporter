@@ -1,5 +1,5 @@
 """Background jobs so the window never freezes."""
-import time, traceback
+import threading, time, traceback
 from pathlib import Path
 from PySide6.QtCore import QThread, Signal
 
@@ -43,6 +43,7 @@ class CordycepJob(QThread):
         self.cfg, self.session, self._stop = cfg, None, False
         self.own = False          # False when another Cordycep was already open
         self.loaded_weapons = set()
+        self.ready = threading.Event()   # set once the common files finished (or failed)
 
     def run(self):
         self.state.emit("Loading game files...", "wait")
@@ -56,11 +57,14 @@ class CordycepJob(QThread):
                 # Cordycep only runs once: another copy is already open and Saluki can use it.
                 self.state.emit("Using the Cordycep that is already open", "ok")
                 self.line.emit("Another Cordycep is already running; the launcher will use that one.")
+                self.ready.set()
                 return
             self.state.emit("Game files: failed, click to retry", "bad")
             self.line.emit(str(exc))
+            self.ready.set()
             return
         self.own = True
+        self.ready.set()
         self.state.emit("Game files loaded", "ok")
         while not self._stop and self.session.running:
             time.sleep(0.5)
@@ -73,6 +77,7 @@ class CordycepJob(QThread):
         short = weapon_short_name(codename)
         if short in self.loaded_weapons:
             return f"*{short}*"
+        self.ready.wait(1800)    # the common files may still be loading
         if not (self.own and self.session and self.session.running):
             return None
         self.session.load_wildcard(f"*{short}*")
@@ -127,6 +132,8 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     export_dir = cfg.saluki_export_dir
     short = weapon_short_name(weapon["codename"])
     job.step(0, "Loading the weapon's game files")
+    if cordycep is not None and not cordycep.ready.is_set():
+        job.say("Waiting for the common game files to finish loading...")
     already = cordycep is not None and short in cordycep.loaded_weapons
     pattern = cordycep.load_weapon(weapon["codename"]) if cordycep else None
     if pattern is None:
