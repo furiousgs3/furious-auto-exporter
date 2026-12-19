@@ -131,6 +131,9 @@ def open_with_model(exe, cast_path, camo=None):
         msg["camo"] = camo
     expr = ("import bpy, importlib, json\n"
             "def _fae_go():\n"
+            "    cube = bpy.data.objects.get('Cube')\n"
+            "    if cube and not bpy.data.filepath:\n"
+            "        bpy.data.objects.remove(cube)  # the startup file's default cube\n"
             f"    link = importlib.import_module({ADDON_MODULE + '.link'!r})\n"
             f"    print('FAE:', link._run(json.loads({json.dumps(msg)!r})))\n"
             "bpy.app.timers.register(_fae_go, first_interval=1.0)\n")

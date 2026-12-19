@@ -174,7 +174,18 @@ def import_cast(context, path):
             for m in model.of(Id.MATERIAL):
                 mats[m.hash] = _material(m, textures)
                 built += 1 if textures.get(m.get("n")) else 0
-            for mesh in model.of(Id.MESH):
-                _mesh(mesh, mats, arm_obj, bone_names, col)
+            objs = [_mesh(mesh, mats, arm_obj, bone_names, col) for mesh in model.of(Id.MESH)]
+            _rest_on_floor(arm_obj, [o for o in objs if o])
             collections.append(col)
     return collections, built
+
+
+def _rest_on_floor(arm_obj, objs):
+    """Lifts the weapon so its lowest point sits on the floor. Parts hanging below z = 0
+    (magazine, grip, stock) otherwise look see-through because the floor grid draws over them."""
+    if arm_obj is None or not objs:
+        return
+    bpy.context.view_layer.update()
+    low = min((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box)
+    if low < 0:
+        arm_obj.location.z -= low
