@@ -3,8 +3,11 @@
   python -m fae search nightshade
   python -m fae cordycep             # start Cordycep and load the common files
   python -m fae prepare nightshade   # Cordycep + open Saluki with the search copied, wait for the .cast files
+  python -m fae pick nightshade      # choose one part per slot (prints what to export in Saluki)
+  python -m fae merge <folder>       # merge every exported part in a folder into one .cast
 """
 import argparse, sys
+from pathlib import Path
 from .config import Config
 from .names import NameDB
 
@@ -32,6 +35,61 @@ def cmd_cordycep(a, cfg):
     input("Cordycep is loaded. Press Enter to close it...")
     s.close()
 
+def pick_parts(w):
+    """Asks for one part per slot. Returns {slot: part} (receiver first)."""
+    chosen = {}
+    slots = sorted(w["attachments"], key=lambda s: (s != "receiver", s))
+    for slot in slots:
+        options = w["attachments"][slot]
+        if slot == "other":
+            continue
+        if len(options) == 1:
+            chosen[slot] = options[0]
+            continue
+        print(f"\n{slot}:")
+        print("   0) none")
+        for i, part in enumerate(options, 1):
+            print(f"  {i:2}) {part}")
+        while True:
+            ans = input(f"  pick {slot} [1]: ").strip() or "1"
+            if ans.isdigit() and 0 <= int(ans) <= len(options):
+                break
+        if int(ans):
+            chosen[slot] = options[int(ans) - 1]
+    return chosen
+
+def cmd_pick(a, cfg):
+    w = NameDB().get(" ".join(a.weapon))
+    if not w:
+        sys.exit("Weapon not found (or more than one match). Try: python -m fae search <text>")
+    chosen = pick_parts(w)
+    print(f"\nExport these models in Saluki ({w.get('name')}):")
+    for slot, part in chosen.items():
+        print(f"  {slot:12} att_rex_vm_{w['codename']}_{part}_v...")
+    return chosen
+
+def merge_files(files, out=None):
+    from .merge import merge_parts
+    files = [str(f) for f in files]
+    if out is None:
+        rec = next((f for f in files if "_rec" in Path(f).name), files[0])
+        out = Path(rec).parent.parent / (Path(rec).parent.name.replace("_rec", "") + "_merged.cast")
+    rep = merge_parts(files, out)
+    print(f"\nMerged {len(rep['attached'])} parts -> {out}")
+    print(f"  {rep['meshes']} meshes, {rep['bones']} bones, {rep['materials']} materials")
+    for name, tag in rep["skipped"]:
+        print(f"  WARNING: {name} has no tag to plug into ({tag}); left at the origin")
+    return out
+
+def cmd_merge(a, cfg):
+    folder = Path(a.folder)
+    files = [f for f in folder.rglob("*.cast") if not f.name.endswith("_merged.cast")]
+    if a.lod0:
+        files = [f for f in files if "LOD0" in f.name] or files
+    if not files:
+        sys.exit(f"No .cast files in {folder}")
+    merge_files(files, Path(a.out) if a.out else folder / (folder.name.replace(" ", "_") + "_merged.cast"))
+
 def cmd_prepare(a, cfg):
     from . import saluki
     w = NameDB().get(" ".join(a.weapon))
@@ -48,6 +106,8 @@ def cmd_prepare(a, cfg):
         files = saluki.wait_for_new_casts(cfg.saluki_export_dir, before, expected=a.parts,
                                           on_found=lambda p: print("  new:", p))
         print(f"\nDone: {len(files)} .cast files exported.")
+        if files and not a.no_merge:
+            merge_files(files)
     finally:
         s.close()
 
@@ -61,7 +121,14 @@ def main(argv=None):
     r = sub.add_parser("prepare", help="load Cordycep, open Saluki and collect the exported parts")
     r.add_argument("weapon", nargs="+")
     r.add_argument("--parts", type=int, default=5, help="how many .cast files to wait for (default 5)")
+    r.add_argument("--no-merge", action="store_true", help="do not merge the parts at the end")
     r.set_defaults(f=cmd_prepare)
+    k = sub.add_parser("pick", help="choose one part per slot for a weapon")
+    k.add_argument("weapon", nargs="+"); k.set_defaults(f=cmd_pick)
+    m = sub.add_parser("merge", help="merge exported parts into one .cast")
+    m.add_argument("folder"); m.add_argument("--out")
+    m.add_argument("--all-lods", dest="lod0", action="store_false", help="also use LOD1+ files")
+    m.set_defaults(f=cmd_merge)
     a = p.parse_args(argv)
     a.f(a, Config.load())
 

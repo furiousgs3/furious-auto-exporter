@@ -5,7 +5,8 @@ Cordycep, export with Saluki and auto-merge attachments. Inspired by FortnitePor
 Free, with optional donations.
 
 ## Status
-Stage 1 (in progress): name database + Cordycep control.
+- Stage 1 (done): name database + Cordycep control.
+- Stage 2 (in progress): attachment picker + automatic .cast merge.
 
 - `data/mw7_names.json`: 37 MW4 weapons with codename, class, attachments per slot and
   blueprints, plus 130 camos and 29 operators (codenames only for now).
@@ -15,13 +16,21 @@ Stage 1 (in progress): name database + Cordycep control.
     pi_swhiskey, sm_mpapa7, sm_psierra41 and the melee weapons.
 - `fae/cordycep.py`: starts `Cordycep.CLI.exe`, sends commands and waits for each one to finish.
 - `fae/saluki.py`: opens Saluki, copies the search text and watches the export folder.
+- `fae/castfile.py`: reads and writes .cast files (byte-exact round trip), written from the
+  [Cast spec](https://github.com/dtzxporter/Cast).
+- `fae/merge.py`: merges exported parts into one model. Each part's root bone is the tag it
+  plugs into (`tag_barrel_attach`, `tag_mag_attach`...), so the part is moved to that tag on the
+  receiver, its bones join one skeleton, skin weights are remapped, shared materials are
+  reused and texture paths are rewritten relative to the merged file.
 
 ## Try it (Windows, Python 3.10+)
 ```
 python -m fae search nightshade      # real name -> codename -> parts
 python -m fae cordycep               # start Cordycep and load the common files
 python -m fae prepare nightshade     # Cordycep + Saluki with the search copied,
-                                     # then waits for the 5 exported .cast files
+                                     # waits for the 5 exported .cast files and merges them
+python -m fae pick nightshade        # choose one part per slot
+python -m fae merge "<export folder>\Iso Nightshade"   # merge parts already exported
 ```
 Paths (game, Cordycep, Saluki) are stored in `%APPDATA%\FuriousAutoExporter\config.json`.
 
@@ -46,8 +55,8 @@ python tools/wiki_names.py data/mw7_names.json
    in Saluki if its authors add one.
 
 ## Roadmap
-1. Name database + Cordycep control  ← now
-2. Weapon/attachment picker, Saluki semi-automatic export, automatic .cast merge
+1. Name database + Cordycep control
+2. Weapon/attachment picker, Saluki semi-automatic export, automatic .cast merge  ← now
 3. Blender add-on (import, shader, camos) with a live link from the launcher
 4. Skins and characters
 5. Optional: own exporter
