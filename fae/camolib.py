@@ -89,10 +89,12 @@ def pretty(name):
         if name.startswith(p):
             name = name[len(p):]
             break
-    for suffix in ("_mp", "_sp", "_dmz", "_br"):
+    tag = ""
+    for suffix, label in (("_mp", ""), ("_sp", " (Campaign)"), ("_dmz", " (DMZ)"), ("_wz", " (WZ)"), ("_br", " (BR)")):
         if name.endswith(suffix):
-            name = name[:-len(suffix)]
-    return name.replace("_", " ").title()
+            name, tag = name[:-len(suffix)], label
+            break
+    return name.replace("_", " ").title() + tag
 
 
 def preview_dir():
