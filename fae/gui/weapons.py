@@ -262,8 +262,11 @@ class DetailPanel(QWidget):
         self.bp.blockSignals(True)
         self.bp.clear()
         self.bp.addItem("Base weapon (pick the parts)", "")
-        for v in bps:
-            self.bp.addItem(f"Blueprint {v[1:].lstrip('0') or '0'}", v)
+        named = w.get("blueprint_names") or {}
+        order = sorted(bps, key=lambda v: (v not in named, (named.get(v) or {}).get("name", ""), int(v[1:])))
+        for v in order:
+            nm = named.get(v)
+            self.bp.addItem(f"{nm['name']}  ·  {nm['rarity']}" if nm else f"Blueprint {v[1:].lstrip('0') or '0'}", v)
             ic = thumbs.blueprint_icon(w["codename"], v)
             if ic:
                 self.bp.setItemIcon(self.bp.count() - 1, QIcon(ic))

@@ -14,10 +14,14 @@ OP_H = 190
 SKIN_W, SKIN_H = 104, 150
 
 
-def skin_picture(op_code, skin):
+RARITY = {"Base": "#8A9099", "Rare": "#4C8DFF", "Epic": "#A55CFF", "Legendary": "#FFB02E",
+          "Ultra": "#FF5A1F", "BlackCell": "#E8E8E8"}
+
+
+def skin_picture(key, small=False):
     """Game icon of the skin, else a render made after you exported it, else None."""
-    own = thumbs.char_thumb(op_code, skin)
-    return thumbs.skin_icon(op_code, skin) or (str(own) if own.is_file() else None)
+    own = thumbs.char_thumb(key)
+    return thumbs.skin_icon(key, small) or (str(own) if own.is_file() else None)
 
 
 def silhouette(p, r, color):
@@ -43,14 +47,19 @@ def operators():
     ops = []
     for code, info in data.get("characters", {}).items():
         ops.append({"codename": code, "name": SPECIAL.get(code, info.get("name") or code.title()),
-                    "skins": info["skins"], "skin_names": info.get("skin_names") or {}})
+                    "skins": info["skins"], "named": "wiki" in info})
     # story operators first, then Milsim, then the CDL team kits
-    group = lambda o: 2 if o["codename"].startswith("cdl_") else 1 if o["codename"].startswith("milsim_") else 0
+    group = lambda o: 2 if o["codename"].startswith("cdl_") else 0 if o["named"] else 1
     return sorted(ops, key=lambda o: (group(o), o["name"].lower()))
 
 
-def skin_label(s):
-    """1_1 -> Skin 1, 3_2 -> Skin 3 · variant 2, male_home -> Male Home."""
+def skin_label(key, info=None):
+    """The skin's real name, else 1_1 -> Skin 1, 3_2 -> Skin 3 · variant 2, male_home -> Male Home."""
+    info = info or {}
+    if info.get("name"):
+        return info["name"]
+    op = info.get("model_op")
+    s = key[len(op) + 1:] if op and key.startswith(op + "_") else key
     a, _, b = s.partition("_")
     if not a.isdigit():
         return s.replace("_", " ").title()
@@ -74,7 +83,7 @@ class OperatorCard(QPushButton):
         self.load_picture()
 
     def load_picture(self):
-        path = next((pth for sk in self.op["skins"] if (pth := skin_picture(self.op["codename"], sk))), None)
+        path = next((pth for sk in self.op["skins"] if (pth := skin_picture(sk, small=True))), None)
         self.picture = QPixmap(path) if path else QPixmap()
         self.update()
 
@@ -121,20 +130,20 @@ class OperatorCard(QPushButton):
 
 class SkinTile(QPushButton):
     """A skin: its picture (or a bust drawing) and its name."""
-    def __init__(self, op_code, skin, text):
+    def __init__(self, skin, info):
         super().__init__()
-        self.op_code, self.skin, self.text = op_code, skin, text
+        self.skin, self.info, self.text = skin, info, skin_label(skin, info)
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
         self.setProperty("kind", "card")
         self.setStyleSheet(f"min-height: {SKIN_H}px; max-height: {SKIN_H}px; min-width: {SKIN_W}px; max-width: {SKIN_W}px;")
         self.setFixedSize(SKIN_W, SKIN_H)
         self.setProperty("skin", skin)
-        self.setToolTip(text)
+        self.setToolTip(f"{self.text}  ·  {info.get('rarity', '')}\n{skin}".replace("  ·  \n", "\n"))
         self.load_picture()
 
     def load_picture(self):
-        path = skin_picture(self.op_code, self.skin)
+        path = skin_picture(self.skin)
         self.picture = QPixmap(path) if path else QPixmap()
         self.update()
 
@@ -152,6 +161,11 @@ class SkinTile(QPushButton):
         else:
             silhouette(p, art.adjusted(art.width() * 0.18, 8, -art.width() * 0.18, 0),
                        "#5A3424" if on else "#2E323A")
+        rc = RARITY.get(self.info.get("rarity"))
+        if rc:
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(rc))
+            p.drawRoundedRect(QRectF(r.width() / 2 - 14, r.height() - 33, 28, 3), 1.5, 1.5)
         f = QFont("Inter")
         f.setPixelSize(11)
         p.setFont(f)
@@ -222,8 +236,7 @@ class CharactersPage(QWidget):
         skins_scroll.setFrameShape(QScrollArea.NoFrame)
         skins_scroll.setWidget(self.skin_box)
         skins_scroll.setMinimumHeight(SKIN_H + 4)
-        skins_scroll.setMaximumHeight(SKIN_H * 2 + 12)
-        sl.addWidget(skins_scroll)
+        sl.addWidget(skins_scroll, 1)
         sl.addWidget(label("INCLUDE", "lbl"))
         self.with_head = QCheckBox("Head")
         self.with_head.setChecked(True)
@@ -236,7 +249,6 @@ class CharactersPage(QWidget):
         self.skin_group.buttonToggled.connect(lambda *_: self._show_models())
         self.with_head.toggled.connect(lambda *_: self._show_models())
         self.with_arms.toggled.connect(lambda *_: self._show_models())
-        sl.addStretch()
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setFixedHeight(84)
@@ -259,9 +271,8 @@ class CharactersPage(QWidget):
         for b in self.skin_group.buttons():
             self.skin_group.removeButton(b)
             b.deleteLater()
-        names = op.get("skin_names") or {}
-        for i, sk in enumerate(op["skins"]):
-            b = SkinTile(op["codename"], sk, names.get(sk) or skin_label(sk))
+        for i, (sk, info) in enumerate(op["skins"].items()):
+            b = SkinTile(sk, info)
             b.setChecked(i == 0)
             self.skin_group.addButton(b)
             self.skin_lay.addWidget(b, i // 3, i % 3)
@@ -288,7 +299,9 @@ class CharactersPage(QWidget):
     def _export(self, send):
         if self.op:
             sk, models = self.picked()
-            self.export_clicked.emit(dict(self.op, skin=sk, models=models), send)
+            info = self.op["skins"].get(sk, {})
+            self.export_clicked.emit(dict(self.op, skin=sk, models=models, model_op=info.get("model_op"),
+                                          skin_name=skin_label(sk, info)), send)
 
     def set_busy(self, busy):
         ok = bool(self.op) and not busy

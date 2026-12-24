@@ -58,20 +58,21 @@ def icon(*keys):
     return None
 
 
-def skin_icon(op_code, skin, short=None):
-    """Icon of an operator skin: op_<operator>_<skin> (the icon may use a short operator code)."""
-    names = [f"op_{op_code}_{skin}"] + ([f"op_{short}_{skin}"] if short else [])
-    return icon(*names)
+def skin_icon(key, small=False):
+    """Icon of a skin (key = its game code, blackwell_2_1): ui_rex_icon_op_<key>_mid is the bust,
+    _sm the small square one, the plain one the full body."""
+    order = ("_sm", "_mid", "") if small else ("_mid", "", "_sm")
+    return icon(*[f"op_{key}{x}" for x in order])
 
 
 def blueprint_icon(codename, version):
     return icon(f"wpn_bp_{codename}_{version}", f"wpn_color_bp_{codename}_{version}")
 
 
-def char_thumb(op_code, skin) -> Path:
+def char_thumb(key) -> Path:
     d = thumbs_dir() / "characters"
     d.mkdir(parents=True, exist_ok=True)
-    return d / f"{op_code}_{skin}.png"
+    return d / f"{key}.png"
 
 
 def picture_for(codename, export_dir=None):

@@ -216,11 +216,11 @@ def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
     code = op["codename"]
     models = op.get("models") or []
     job.step(0, "Loading the operator's game files")
-    pattern = f"*{code}*"
+    pattern = f"*{op.get('model_op') or code}*"
     if not (cordycep and cordycep.load_pattern(pattern)):
         job.say(f"The launcher can't reach Cordycep. In your Cordycep window type: loadwc {pattern}")
     job.step(1, "Waiting for your export in Saluki")
-    query = models[0] if len(models) == 1 else code
+    query = models[0] if len(models) == 1 else (op.get("skin") or code)
     saluki.copy_to_clipboard(query)
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)

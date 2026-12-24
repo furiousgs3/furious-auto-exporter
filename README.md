@@ -19,6 +19,10 @@ Free, with optional donations.
     (`camo_names.json` in the launcher folder, also read by the Blender add-on) and "Use on weapon".
   - Blueprints: pick one and every slot gets that blueprint's part (`blueprint_parts` in the data).
     The Saluki hint lists the exact model names to export.
+  - Real skin and blueprint names with rarity come from the fandom wiki (`tools/wiki_skins.py`);
+    skins are grouped by the operator who wears them (Blackwell's "Cold Turkey" uses the milsim_us_sf model).
+    Pictures: the game's icons (`ui_rex_icon_op_*`, `ui_rex_icon_wpn_*`, `ui_rex_icon_att_*`) exported from
+    Saluki, or a render Blender makes after you export a skin.
   - Characters: 74 operators and 186 skins. Pick a skin; the launcher lists its body, head and
     (optionally) first-person arms, loads `*<operator>*` with Cordycep and imports them into Blender.
   - Cordycep: the newest `Cordycep-x.y.z` folder next to the configured one or next to Saluki is used.

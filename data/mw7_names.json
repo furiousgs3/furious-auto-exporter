@@ -117,6 +117,24 @@
           "receiver": "rec_v0",
           "stock": "stock_lgt_v0"
         }
+      },
+      "blueprint_names": {
+        "v03": {
+          "name": "Guardian Best",
+          "rarity": "Legendary"
+        },
+        "v08": {
+          "name": "Guardian Best BlackCell",
+          "rarity": "BlackCell"
+        },
+        "v07": {
+          "name": "Peppy Runner",
+          "rarity": "Legendary"
+        },
+        "v04": {
+          "name": "Voltspine",
+          "rarity": "Ultra"
+        }
       }
     },
     "ar_kilo2": {
@@ -232,6 +250,28 @@
           "pgrip": "pgrip_v0",
           "receiver": "rec_v0",
           "stock": "stock_v0"
+        }
+      },
+      "blueprint_names": {
+        "v10": {
+          "name": "Beta Forged",
+          "rarity": "Epic"
+        },
+        "v11": {
+          "name": "Competitive Spirit",
+          "rarity": "Rare"
+        },
+        "v04": {
+          "name": "Master Renegade",
+          "rarity": "Base"
+        },
+        "v13": {
+          "name": "Perfect End",
+          "rarity": "Epic"
+        },
+        "v07": {
+          "name": "Verdigris",
+          "rarity": "Legendary"
         }
       }
     },
@@ -350,6 +390,32 @@
           "pgrip": "pgrip_v0",
           "receiver": "rec_v0",
           "stock": "stock_tac_lgt_v0"
+        }
+      },
+      "blueprint_names": {
+        "v08": {
+          "name": "Burning Circuity",
+          "rarity": "Base"
+        },
+        "v11": {
+          "name": "Ghosts Legend",
+          "rarity": "Base"
+        },
+        "v12": {
+          "name": "Ghosts Legend Prime",
+          "rarity": "Base"
+        },
+        "v07": {
+          "name": "Green Light",
+          "rarity": "Epic"
+        },
+        "v06": {
+          "name": "Prime Echo",
+          "rarity": "Legendary"
+        },
+        "v09": {
+          "name": "Prime Echo BlackCell",
+          "rarity": "BlackCell"
         }
       }
     },
@@ -549,6 +615,44 @@
           "receiver": "rec_5x28_v07",
           "stock": "stock_lgt_v07"
         }
+      },
+      "blueprint_names": {
+        "v11": {
+          "name": "141",
+          "rarity": "Base"
+        },
+        "v12": {
+          "name": "141 Prime",
+          "rarity": "Base"
+        },
+        "v09": {
+          "name": "Black Rite",
+          "rarity": "Legendary"
+        },
+        "v25": {
+          "name": "Exitium",
+          "rarity": "BlackCell"
+        },
+        "v16": {
+          "name": "F.N.G.",
+          "rarity": "Epic"
+        },
+        "v10": {
+          "name": "Forged Resolve",
+          "rarity": "Legendary"
+        },
+        "v22": {
+          "name": "Inner Circuit",
+          "rarity": "Epic"
+        },
+        "v24": {
+          "name": "Occultus",
+          "rarity": "BlackCell"
+        },
+        "v07": {
+          "name": "Perimeter Lance",
+          "rarity": "BlackCell"
+        }
       }
     },
     "ar_xar1": {
@@ -656,6 +760,36 @@
           "receiver": "rec_v0",
           "stock": "stock_hvy_v0"
         }
+      },
+      "blueprint_names": {
+        "v07": {
+          "name": "Aurum",
+          "rarity": "Legendary"
+        },
+        "v08": {
+          "name": "Blue Viper",
+          "rarity": "Epic"
+        },
+        "v06": {
+          "name": "Glaive",
+          "rarity": "Legendary"
+        },
+        "v05": {
+          "name": "Mordina Final",
+          "rarity": "Ultra"
+        },
+        "v03": {
+          "name": "Saja Fire",
+          "rarity": "Legendary"
+        },
+        "v10": {
+          "name": "Squad Work",
+          "rarity": "Epic"
+        },
+        "v01": {
+          "name": "Unmasker",
+          "rarity": "Ultra"
+        }
       }
     },
     "br_asierra12": {
@@ -721,6 +855,12 @@
           "optic": "scope_v04",
           "receiver": "rec_v0",
           "stock": "stock_lgt_v0"
+        }
+      },
+      "blueprint_names": {
+        "v03": {
+          "name": "Final Rest",
+          "rarity": "Legendary"
         }
       }
     },
@@ -809,6 +949,16 @@
           "pgrip": "pgrip_tac_v0",
           "receiver": "rec_v08"
         }
+      },
+      "blueprint_names": {
+        "v05": {
+          "name": "Marked Ops",
+          "rarity": "Legendary"
+        },
+        "v04": {
+          "name": "Siegefire",
+          "rarity": "Epic"
+        }
       }
     },
     "br_uxray": {
@@ -896,6 +1046,24 @@
           "receiver": "rec_v06",
           "stock": "stock_v0",
           "underbarrel": "bipod_v0"
+        }
+      },
+      "blueprint_names": {
+        "v05": {
+          "name": "Demon Watch",
+          "rarity": "Epic"
+        },
+        "v06": {
+          "name": "Direct Action",
+          "rarity": "Legendary"
+        },
+        "v04": {
+          "name": "Malachite",
+          "rarity": "Legendary"
+        },
+        "v02": {
+          "name": "Regalis",
+          "rarity": "Ultra"
         }
       }
     },
@@ -993,6 +1161,20 @@
           "stock": "stock_v0",
           "underbarrel": "bipod_v0"
         }
+      },
+      "blueprint_names": {
+        "v03": {
+          "name": "Final Say",
+          "rarity": "Epic"
+        },
+        "v04": {
+          "name": "Hajin Hunter",
+          "rarity": "Base"
+        },
+        "v02": {
+          "name": "Volt-Edge",
+          "rarity": "Ultra"
+        }
       }
     },
     "dm_golf28": {
@@ -1081,6 +1263,20 @@
           "pgrip": "pgrip_v0",
           "receiver": "rec_v0",
           "stock": "stock_hvy_v10"
+        }
+      },
+      "blueprint_names": {
+        "v02": {
+          "name": "Dirty Work",
+          "rarity": "Legendary"
+        },
+        "v10": {
+          "name": "Northern Protector",
+          "rarity": "Epic"
+        },
+        "v08": {
+          "name": "Priceless",
+          "rarity": "Legendary"
         }
       }
     },
@@ -1174,6 +1370,24 @@
           "receiver": "rec_v0",
           "stock": "stock_v0"
         }
+      },
+      "blueprint_names": {
+        "v04": {
+          "name": "Bellum",
+          "rarity": "Ultra"
+        },
+        "v05": {
+          "name": "Bellum BlackCell",
+          "rarity": "BlackCell"
+        },
+        "v06": {
+          "name": "The Vet",
+          "rarity": "Base"
+        },
+        "v07": {
+          "name": "The Vet Prime",
+          "rarity": "Base"
+        }
       }
     },
     "la_golf94": {
@@ -1245,6 +1459,12 @@
       "blueprint_parts": {
         "v01": {
           "receiver": "rec_v0"
+        }
+      },
+      "blueprint_names": {
+        "v01": {
+          "name": "Inner (Un)Peace",
+          "rarity": "Legendary"
         }
       }
     },
@@ -1344,6 +1564,20 @@
           "receiver": "rec_v0",
           "stock": "stock_hvy_v0"
         }
+      },
+      "blueprint_names": {
+        "v06": {
+          "name": "Brass Tax",
+          "rarity": "Legendary"
+        },
+        "v04": {
+          "name": "Keep Playing",
+          "rarity": "TBA"
+        },
+        "v02": {
+          "name": "Unplugger",
+          "rarity": "Legendary"
+        }
       }
     },
     "lm_sierrax": {
@@ -1441,6 +1675,28 @@
           "receiver": "rec_v0",
           "stock": "stock_v0"
         }
+      },
+      "blueprint_names": {
+        "v03": {
+          "name": "Auric",
+          "rarity": "Legendary"
+        },
+        "v04": {
+          "name": "Fortune's Favor",
+          "rarity": "Legendary"
+        },
+        "v02": {
+          "name": "Show Stopper",
+          "rarity": "Legendary"
+        },
+        "v06": {
+          "name": "Terminal",
+          "rarity": "Base"
+        },
+        "v07": {
+          "name": "Torn Up",
+          "rarity": "Base"
+        }
       }
     },
     "lm_tango73": {
@@ -1514,6 +1770,20 @@
           "pgrip": "pgrip_ass_v0",
           "receiver": "rec_topload_v0",
           "stock": "stock_v0"
+        }
+      },
+      "blueprint_names": {
+        "v02": {
+          "name": "Cobweb",
+          "rarity": "Epic"
+        },
+        "v01": {
+          "name": "Mire Hunter",
+          "rarity": "Legendary"
+        },
+        "v03": {
+          "name": "Soulmark",
+          "rarity": "Legendary"
         }
       }
     },
@@ -1649,6 +1919,16 @@
           "receiver": "rec_v0",
           "trigger": "trigger_v0"
         }
+      },
+      "blueprint_names": {
+        "v01": {
+          "name": "Fabled Beast",
+          "rarity": "Epic"
+        },
+        "v03": {
+          "name": "War Sword",
+          "rarity": "Legendary"
+        }
       }
     },
     "pi_hotel45": {
@@ -1709,6 +1989,12 @@
           "pgrip": "pgrip_ass_v0",
           "receiver": "rec_v0",
           "trigger": "trigger_v0"
+        }
+      },
+      "blueprint_names": {
+        "v01": {
+          "name": "Vibora Negra",
+          "rarity": "Legendary"
         }
       }
     },
@@ -1798,6 +2084,24 @@
           "receiver": "rec_v0",
           "trigger": "trig_hair_v0",
           "underbarrel": "grip_aim_v0"
+        }
+      },
+      "blueprint_names": {
+        "v02": {
+          "name": "Boksu",
+          "rarity": "Base"
+        },
+        "v04": {
+          "name": "Boksu Prime",
+          "rarity": "Base"
+        },
+        "v01": {
+          "name": "Cold Resin",
+          "rarity": "Epic"
+        },
+        "v03": {
+          "name": "Nightglass",
+          "rarity": "Legendary"
         }
       }
     },
@@ -1962,6 +2266,24 @@
           "receiver": "rec_v0",
           "stock": "stock_tac_v0"
         }
+      },
+      "blueprint_names": {
+        "v04": {
+          "name": "Arachnivox",
+          "rarity": "Epic"
+        },
+        "v02": {
+          "name": "Shattered Code",
+          "rarity": "Ultra"
+        },
+        "v03": {
+          "name": "Still Standing",
+          "rarity": "Legendary"
+        },
+        "v05": {
+          "name": "Widow's Kiss",
+          "rarity": "Legendary"
+        }
       }
     },
     "sh_xsh1": {
@@ -2047,6 +2369,12 @@
           "pgrip": "pgrip_tac_v0",
           "receiver": "rec_v04",
           "stock": "stock_tac_v0"
+        }
+      },
+      "blueprint_names": {
+        "v01": {
+          "name": "Devil's Due",
+          "rarity": "Legendary"
         }
       }
     },
@@ -2143,6 +2471,16 @@
           "pgrip": "pgrip_v0",
           "receiver": "rec_v0",
           "stock": "stock_lgt_v0"
+        }
+      },
+      "blueprint_names": {
+        "v08": {
+          "name": "Dark Essence",
+          "rarity": "Legendary"
+        },
+        "v12": {
+          "name": "DRC Prototype",
+          "rarity": "Epic"
         }
       }
     },
@@ -2256,6 +2594,16 @@
           "receiver": "rec_v0",
           "stock": "stock_tac_v0"
         }
+      },
+      "blueprint_names": {
+        "v05": {
+          "name": "Pointman",
+          "rarity": "Epic"
+        },
+        "v03": {
+          "name": "Second Helping",
+          "rarity": "Legendary"
+        }
       }
     },
     "sm_psierra41": {
@@ -2357,6 +2705,32 @@
           "receiver": "rec_v12",
           "stock": "stock_tac_v12",
           "underbarrel": "ubgl_v0"
+        }
+      },
+      "blueprint_names": {
+        "v09": {
+          "name": "Calm Resolve",
+          "rarity": "Base"
+        },
+        "v12": {
+          "name": "Dragonbane",
+          "rarity": "Ultra"
+        },
+        "v06": {
+          "name": "Ira Prima",
+          "rarity": "Epic"
+        },
+        "v07": {
+          "name": "Snakeskin",
+          "rarity": "Rare"
+        },
+        "v10": {
+          "name": "Trench Fiend",
+          "rarity": "Base"
+        },
+        "v05": {
+          "name": "Status Invisible",
+          "rarity": "Epic"
         }
       }
     },
@@ -2478,6 +2852,28 @@
           "receiver": "rec_v0",
           "stock": "stock_tac_v0"
         }
+      },
+      "blueprint_names": {
+        "v02": {
+          "name": "Absolution",
+          "rarity": "Ultra"
+        },
+        "v08": {
+          "name": "Coilfang",
+          "rarity": "Legendary"
+        },
+        "v06": {
+          "name": "Priced Out",
+          "rarity": "Legendary"
+        },
+        "v05": {
+          "name": "Ruin Fang",
+          "rarity": "Legendary"
+        },
+        "v07": {
+          "name": "Ruin Fang BlackCell",
+          "rarity": "BlackCell"
+        }
       }
     },
     "sm_xsm1": {
@@ -2552,6 +2948,20 @@
           "pgrip": "pgrip_ass_v0",
           "receiver": "rec_v08",
           "stock": "stock_v08"
+        }
+      },
+      "blueprint_names": {
+        "v05": {
+          "name": "Collector",
+          "rarity": "Legendary"
+        },
+        "v06": {
+          "name": "Grave Saint",
+          "rarity": "Epic"
+        },
+        "v04": {
+          "name": "Wayward",
+          "rarity": "Ultra"
         }
       }
     },
@@ -2671,6 +3081,32 @@
           "receiver": "rec_v0",
           "stock": "stocktac_v0"
         }
+      },
+      "blueprint_names": {
+        "v04": {
+          "name": "Canned",
+          "rarity": "Epic"
+        },
+        "v11": {
+          "name": "Code Blurple",
+          "rarity": "Epic"
+        },
+        "v06": {
+          "name": "Counter Stand",
+          "rarity": "Legendary"
+        },
+        "v07": {
+          "name": "Infernum",
+          "rarity": "Legendary"
+        },
+        "v09": {
+          "name": "Unserialized",
+          "rarity": "Base"
+        },
+        "v08": {
+          "name": "Vengeance",
+          "rarity": "Rare"
+        }
       }
     },
     "sn_sierra100": {
@@ -2743,6 +3179,12 @@
           "receiver": "rec_v03",
           "stock": "stocktac_v03",
           "underbarrel": "bipod_v0"
+        }
+      },
+      "blueprint_names": {
+        "v01": {
+          "name": "Special Delivery",
+          "rarity": "Legendary"
         }
       }
     },
@@ -2833,6 +3275,20 @@
           "mag": "mag_v0",
           "receiver": "rec_v06",
           "stock": "stock_tac_v06"
+        }
+      },
+      "blueprint_names": {
+        "v03": {
+          "name": "Highkeep",
+          "rarity": "Legendary"
+        },
+        "v04": {
+          "name": "Highkeep BlackCell",
+          "rarity": "BlackCell"
+        },
+        "v02": {
+          "name": "Low Profile",
+          "rarity": "Legendary"
         }
       }
     }
@@ -3113,1298 +3569,1655 @@
     ]
   },
   "characters": {
-    "beta": {
-      "name": "Beta",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_beta_1_1",
-          "head": "rex_head_mp_beta_1_1",
-          "arms": "rex_vm_arms_mp_beta_1_1"
-        }
-      }
-    },
     "blackwell": {
       "name": "Blackwell",
+      "wiki": "Blackwell",
       "skins": {
-        "1_1": {
+        "blackwell_1_1": {
           "body": "rex_body_mp_blackwell_1_1",
           "head": "rex_head_mp_blackwell_base",
-          "arms": "rex_vm_arms_mp_blackwell_1_1"
+          "arms": "rex_vm_arms_mp_blackwell_1_1",
+          "name": "Blackwell",
+          "rarity": "Base",
+          "model_op": "blackwell"
         },
-        "2_1": {
+        "milsim_us_sf_2_1": {
+          "body": "rex_body_mp_milsim_us_sf_2_1",
+          "head": "rex_head_mp_milsim_us_sf_2_1",
+          "arms": "rex_vm_arms_mp_milsim_us_sf_2_1",
+          "name": "Cold Turkey",
+          "rarity": "Legendary",
+          "model_op": "milsim_us_sf"
+        },
+        "m_banshee_1_1": {
+          "body": "rex_body_mp_m_banshee_1_1",
+          "head": "rex_head_mp_m_banshee_1_1_base",
+          "arms": "rex_vm_arms_mp_m_banshee_1_1",
+          "name": "Marked",
+          "rarity": "Legendary",
+          "model_op": "m_banshee"
+        },
+        "blackwell_2_1": {
           "body": "rex_body_mp_blackwell_2_1",
           "head": "rex_head_mp_blackwell_2_1_high",
-          "arms": "rex_vm_arms_mp_blackwell_2_1"
+          "arms": "rex_vm_arms_mp_blackwell_2_1",
+          "name": "Ozone",
+          "rarity": "Legendary",
+          "model_op": "blackwell"
         },
-        "4_1": {
+        "blackwell_4_1": {
           "body": "rex_body_mp_blackwell_4_1",
           "head": "rex_head_mp_blackwell_4_1_base",
-          "arms": "rex_vm_arms_mp_blackwell_4_1"
+          "arms": "rex_vm_arms_mp_blackwell_4_1",
+          "name": "Wade Walker",
+          "rarity": "Base",
+          "model_op": "blackwell"
+        },
+        "prestige_7_1": {
+          "body": "rex_body_mp_prestige_7_1",
+          "head": "rex_head_mp_prestige_7_1",
+          "arms": "rex_vm_arms_mp_prestige_7_1",
+          "name": "Warfighter",
+          "rarity": "Base",
+          "model_op": "prestige"
+        },
+        "prestige_7_2": {
+          "body": "rex_body_mp_prestige_7_2",
+          "head": "rex_head_mp_prestige_7_2",
+          "arms": "rex_vm_arms_mp_prestige_7_2",
+          "name": "Warfighter Prime",
+          "rarity": "Base",
+          "model_op": "prestige"
         }
       }
     },
     "blix": {
       "name": "Blix",
+      "wiki": "Blix",
       "skins": {
-        "1_1": {
+        "blix_1_1": {
           "body": "rex_body_mp_blix_1_1",
           "head": "rex_head_mp_blix_1_1",
-          "arms": "rex_vm_arms_mp_blix_1_1"
+          "arms": "rex_vm_arms_mp_blix_1_1",
+          "name": "Blix",
+          "rarity": "Base",
+          "model_op": "blix"
         },
-        "3_1": {
+        "blix_3_1": {
           "body": "rex_body_mp_blix_3_1",
           "head": "rex_head_mp_blix_3_1",
-          "arms": "rex_vm_arms_mp_blix_3_1"
+          "arms": "rex_vm_arms_mp_blix_3_1",
+          "name": "Downpour",
+          "rarity": "Base",
+          "model_op": "blix"
         },
-        "3_2": {
+        "blix_3_2": {
           "body": "rex_body_mp_blix_3_2",
           "head": "rex_head_mp_blix_3_2_base",
-          "arms": "rex_vm_arms_mp_blix_3_2"
+          "arms": "rex_vm_arms_mp_blix_3_2",
+          "name": "Downpour BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "blix"
         },
-        "3_3": {
-          "body": "rex_body_mp_blix_3_3",
-          "head": "rex_head_mp_blix_3_3",
-          "arms": "rex_vm_arms_mp_blix_3_3"
-        },
-        "4_1": {
+        "blix_4_1": {
           "body": "rex_body_mp_blix_4_1",
           "head": "rex_head_mp_blix_4_1",
-          "arms": "rex_vm_arms_mp_blix_4_1"
+          "arms": "rex_vm_arms_mp_blix_4_1",
+          "name": "Vantage",
+          "rarity": "Ultra",
+          "model_op": "blix"
         },
-        "4_2": {
+        "blix_4_2": {
           "body": "rex_body_mp_blix_4_2",
           "head": "rex_head_mp_blix_4_2",
-          "arms": "rex_vm_arms_mp_blix_4_2"
+          "arms": "rex_vm_arms_mp_blix_4_2",
+          "name": "Vantage BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "blix"
+        },
+        "blix_3_3": {
+          "body": "rex_body_mp_blix_3_3",
+          "head": "rex_head_mp_blix_3_3",
+          "arms": "rex_vm_arms_mp_blix_3_3",
+          "model_op": "blix"
+        }
+      }
+    },
+    "chow": {
+      "name": "Chow",
+      "wiki": "Cho \"Chow\" Han",
+      "skins": {
+        "chow_1_1": {
+          "body": "rex_body_mp_chow_1_1",
+          "head": "rex_head_mp_chow_1_1",
+          "arms": "rex_vm_arms_mp_chow_1_1",
+          "name": "Cho",
+          "rarity": "Base",
+          "model_op": "chow"
+        },
+        "chow_3_1": {
+          "body": "rex_body_mp_chow_3_1",
+          "head": "rex_head_mp_chow_3_1",
+          "arms": "rex_vm_arms_mp_chow_3_1",
+          "model_op": "chow"
+        }
+      }
+    },
+    "coffey": {
+      "name": "Coffey",
+      "wiki": "Coffey (Modern Warfare 4)",
+      "skins": {
+        "kofi_1_1": {
+          "body": "rex_body_mp_kofi_1_1",
+          "head": "rex_head_mp_kofi_1_1_high",
+          "arms": "rex_vm_arms_mp_kofi_1_1",
+          "legs": "rex_viewlegs_mp_kofi_1_1",
+          "name": "Coffey",
+          "rarity": "Base",
+          "model_op": "kofi"
+        },
+        "kofi_4_1": {
+          "body": "rex_body_mp_kofi_4_1",
+          "head": "rex_head_mp_kofi_4_1",
+          "arms": "rex_vm_arms_mp_kofi_4_1",
+          "name": "Flyby",
+          "rarity": "Legendary",
+          "model_op": "kofi"
+        },
+        "m_metal_mask_1_1": {
+          "body": "rex_body_mp_m_metal_mask_1_1",
+          "head": "rex_head_mp_m_metal_mask_1_1_base",
+          "arms": "rex_vm_arms_mp_m_metal_mask_1_1",
+          "name": "Hallow",
+          "rarity": "Legendary",
+          "model_op": "m_metal_mask"
+        },
+        "kofi_2_1": {
+          "body": "rex_body_mp_kofi_2_1",
+          "head": "rex_head_mp_kofi_2_1",
+          "arms": "rex_vm_arms_mp_kofi_2_1",
+          "name": "OG Green",
+          "rarity": "Base",
+          "model_op": "kofi"
+        },
+        "kofi_2_2": {
+          "body": "rex_body_mp_kofi_2_2",
+          "head": "rex_head_mp_kofi_2_2",
+          "arms": "rex_vm_arms_mp_kofi_2_2",
+          "name": "Zero Chill",
+          "rarity": "Base",
+          "model_op": "kofi"
+        }
+      }
+    },
+    "com_fst": {
+      "name": "COM FST",
+      "wiki": "COM FST",
+      "skins": {
+        "milsim_fr_army_sniper_1_1": {
+          "body": "rex_body_mp_milsim_fr_army_sniper_1_1",
+          "head": "rex_head_mp_milsim_fr_army_sniper_1_1",
+          "arms": "rex_vm_arms_mp_milsim_fr_army_sniper_1_1",
+          "name": "COM FST",
+          "rarity": "Base",
+          "model_op": "milsim_fr_army_sniper"
+        }
+      }
+    },
+    "ctsfo": {
+      "name": "CTSFO",
+      "wiki": "CTSFO",
+      "skins": {
+        "ctsfo_1_1": {
+          "body": "rex_body_mp_ctsfo_1_1",
+          "head": "rex_head_mp_ctsfo_1_1",
+          "arms": "rex_vm_arms_mp_ctsfo_1_1",
+          "name": "CTSFO",
+          "rarity": "Base",
+          "model_op": "ctsfo"
+        }
+      }
+    },
+    "dallas": {
+      "name": "Dallas",
+      "wiki": "Dallas",
+      "skins": {
+        "dallas_4_1": {
+          "body": "rex_body_mp_dallas_4_1",
+          "head": "rex_head_mp_dallas_4_1_base",
+          "arms": "rex_vm_arms_mp_dallas_4_1",
+          "name": "Catalyst",
+          "rarity": "Legendary",
+          "model_op": "dallas"
+        },
+        "dallas_1_1": {
+          "body": "rex_body_mp_dallas_1_1",
+          "head": "rex_head_mp_dallas_1_1_base",
+          "arms": "rex_vm_arms_mp_dallas_1_1",
+          "name": "Dallas",
+          "rarity": "Base",
+          "model_op": "dallas"
+        },
+        "dallas_6_1": {
+          "body": "rex_body_mp_dallas_6_1",
+          "head": "rex_head_mp_dallas_6_1_base",
+          "arms": "rex_vm_arms_mp_dallas_6_1",
+          "name": "Dour",
+          "rarity": "Legendary",
+          "model_op": "dallas"
+        },
+        "dallas_6_2": {
+          "body": "rex_body_mp_dallas_6_2",
+          "head": "rex_head_mp_dallas_6_2",
+          "arms": "rex_vm_arms_mp_dallas_6_2",
+          "name": "Dour BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "dallas"
+        },
+        "dallas_2_1": {
+          "body": "rex_body_mp_dallas_2_1",
+          "head": "rex_head_mp_dallas_2_1_base",
+          "arms": "rex_vm_arms_mp_dallas_2_1",
+          "model_op": "dallas"
+        },
+        "dallas_6_3": {
+          "body": "rex_body_mp_dallas_6_3",
+          "head": "rex_head_mp_dallas_6_3",
+          "arms": "rex_vm_arms_mp_dallas_6_3",
+          "model_op": "dallas"
+        }
+      }
+    },
+    "german_sf": {
+      "name": "German SF",
+      "wiki": "German SF",
+      "skins": {
+        "milsim_ksk_amphibious_1_1": {
+          "body": "rex_body_mp_milsim_ksk_amphibious_1_1",
+          "arms": "rex_vm_arms_mp_milsim_ksk_amphibious_1_1",
+          "name": "KSK Amphibious",
+          "rarity": "Base",
+          "model_op": "milsim_ksk_amphibious"
+        }
+      }
+    },
+    "gunther": {
+      "name": "Gunther",
+      "wiki": "Gunther",
+      "skins": {
+        "krampus_1_1": {
+          "body": "rex_body_mp_krampus_1_1",
+          "head": "rex_head_mp_krampus_1_1_base",
+          "arms": "rex_vm_arms_mp_krampus_1_1",
+          "legs": "rex_viewlegs_mp_krampus_1_1",
+          "name": "Dread Demon",
+          "rarity": "Ultra",
+          "model_op": "krampus"
+        }
+      }
+    },
+    "hector": {
+      "name": "Hector",
+      "wiki": "Hector",
+      "skins": {
+        "hector_2_1": {
+          "body": "rex_body_mp_hector_2_1",
+          "head": "rex_head_mp_hector_2_1",
+          "arms": "rex_vm_arms_mp_hector_2_1",
+          "name": "Hector",
+          "rarity": "Base",
+          "model_op": "hector"
+        },
+        "hector_3_1": {
+          "body": "rex_body_mp_hector_3_1",
+          "head": "rex_head_mp_hector_3_1",
+          "arms": "rex_vm_arms_mp_hector_3_1",
+          "model_op": "hector"
+        }
+      }
+    },
+    "hunter_killer": {
+      "name": "Hunter Killer",
+      "wiki": "Hunter Killer (operator)",
+      "skins": {
+        "hunter_killer_1_1": {
+          "body": "rex_body_mp_hunter_killer_1_1",
+          "head": "rex_head_mp_hunter_killer_1_1_base",
+          "arms": "rex_vm_arms_mp_hunter_killer_1_1",
+          "name": "Hunter Killer",
+          "rarity": "Base",
+          "model_op": "hunter_killer"
+        }
+      }
+    },
+    "isof_north": {
+      "name": "ISOF North",
+      "wiki": "ISOF North",
+      "skins": {
+        "milsim_us_sf_1_1": {
+          "body": "rex_body_mp_milsim_us_sf_1_1",
+          "head": "rex_head_mp_milsim_us_sf_1_1_base",
+          "arms": "rex_vm_arms_mp_milsim_us_sf_1_1",
+          "name": "Army SF Airborne",
+          "rarity": "Base",
+          "model_op": "milsim_us_sf"
+        },
+        "milsim_us_sf_3_1": {
+          "body": "rex_body_mp_milsim_us_sf_3_1",
+          "head": "rex_head_mp_milsim_us_sf_3_1",
+          "arms": "rex_vm_arms_mp_milsim_us_sf_3_1",
+          "name": "JTF2",
+          "rarity": "Epic",
+          "model_op": "milsim_us_sf"
+        },
+        "milsim_navy_seal_1_1": {
+          "body": "rex_body_mp_milsim_navy_seal_1_1",
+          "head": "rex_head_mp_milsim_navy_seal_1_1",
+          "arms": "rex_vm_arms_mp_milsim_navy_seal_1_1",
+          "name": "Naval Special Warfare Classic",
+          "rarity": "Epic",
+          "model_op": "milsim_navy_seal"
+        },
+        "prestige_5_1": {
+          "body": "rex_body_mp_prestige_5_1",
+          "head": "rex_head_mp_prestige_5_1",
+          "arms": "rex_vm_arms_mp_prestige_5_1",
+          "name": "Razor One",
+          "rarity": "Base",
+          "model_op": "prestige"
+        },
+        "prestige_5_2": {
+          "body": "rex_body_mp_prestige_5_2",
+          "head": "rex_head_mp_prestige_5_2",
+          "arms": "rex_vm_arms_mp_prestige_5_2",
+          "name": "Razor One Prime",
+          "rarity": "Base",
+          "model_op": "prestige"
+        },
+        "prestige_1_1": {
+          "body": "rex_body_mp_prestige_1_1",
+          "head": "rex_head_mp_prestige_1_1_base",
+          "arms": "rex_vm_arms_mp_prestige_1_1",
+          "name": "Sandstorm",
+          "rarity": "Base",
+          "model_op": "prestige"
+        }
+      }
+    },
+    "price": {
+      "name": "Price",
+      "wiki": "John Price (Reboot)",
+      "skins": {
+        "price_3_1": {
+          "body": "rex_body_mp_price_3_1",
+          "head": "rex_head_mp_price_3_1_high",
+          "arms": "rex_vm_arms_mp_price_3_1",
+          "name": "Blackout",
+          "rarity": "Legendary",
+          "model_op": "price"
+        },
+        "price_vault_1_1": {
+          "body": "rex_body_mp_price_vault_1_1",
+          "head": "rex_head_mp_price_vault_1_1_base",
+          "name": "Price",
+          "rarity": "Base",
+          "model_op": "price_vault"
+        }
+      }
+    },
+    "dunn": {
+      "name": "Dunn",
+      "wiki": "Joseph Dunn",
+      "skins": {
+        "dunn_1_1": {
+          "body": "rex_body_mp_dunn_1_1",
+          "head": "rex_head_mp_dunn_1_1_base",
+          "arms": "rex_vm_arms_mp_dunn_1_1",
+          "name": "Dunn",
+          "rarity": "Base",
+          "model_op": "dunn"
+        },
+        "dunn_3_1": {
+          "body": "rex_body_mp_dunn_3_1",
+          "head": "rex_head_mp_dunn_3_1",
+          "arms": "rex_vm_arms_mp_dunn_3_1",
+          "model_op": "dunn"
+        }
+      }
+    },
+    "kal": {
+      "name": "Kal",
+      "wiki": "Kwon \"Kal\" Hae-Soo",
+      "skins": {
+        "kal_3_1": {
+          "body": "rex_body_mp_kal_3_1",
+          "head": "rex_head_mp_kal_3_1",
+          "arms": "rex_vm_arms_mp_kal_3_1",
+          "name": "Chonggak",
+          "rarity": "Ultra",
+          "model_op": "kal"
+        },
+        "kal_1_1": {
+          "body": "rex_body_mp_kal_1_1",
+          "head": "rex_head_mp_kal_1_1",
+          "arms": "rex_vm_arms_mp_kal_1_1",
+          "name": "Kal",
+          "rarity": "Base",
+          "model_op": "kal"
+        },
+        "kal_4_1": {
+          "body": "rex_body_mp_kal_4_1",
+          "head": "rex_head_mp_kal_4_1",
+          "arms": "rex_vm_arms_mp_kal_4_1",
+          "model_op": "kal"
+        }
+      }
+    },
+    "carpenter": {
+      "name": "Carpenter",
+      "wiki": "Kyle Carpenter",
+      "skins": {
+        "code_1_1": {
+          "body": "rex_body_mp_code_1_1",
+          "head": "rex_head_mp_code_1_1",
+          "arms": "rex_vm_arms_mp_code_1_1",
+          "legs": "rex_viewlegs_mp_code_1_1",
+          "name": "Valor",
+          "rarity": "Epic",
+          "model_op": "code"
+        }
+      }
+    },
+    "luca": {
+      "name": "Luca",
+      "wiki": "Luca Marchand",
+      "skins": {
+        "luca_3_1": {
+          "body": "rex_body_mp_luca_3_1",
+          "head": "rex_head_mp_luca_3_1_base",
+          "arms": "rex_vm_arms_mp_luca_3_1",
+          "name": "Feral Bite",
+          "rarity": "Legendary",
+          "model_op": "luca"
+        },
+        "luca_3_2": {
+          "body": "rex_body_mp_luca_3_2",
+          "head": "rex_head_mp_luca_3_2",
+          "arms": "rex_vm_arms_mp_luca_3_2",
+          "name": "Feral Bite BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "luca"
+        },
+        "luca_1_1": {
+          "body": "rex_body_mp_luca_1_1",
+          "head": "rex_head_mp_luca_1_1",
+          "arms": "rex_vm_arms_mp_luca_1_1",
+          "name": "Luca",
+          "rarity": "Base",
+          "model_op": "luca"
+        },
+        "luca_2_1": {
+          "body": "rex_body_mp_luca_2_1",
+          "head": "rex_head_mp_luca_2_1",
+          "arms": "rex_vm_arms_mp_luca_2_1",
+          "model_op": "luca"
+        },
+        "luca_3_3": {
+          "body": "rex_body_mp_luca_3_3",
+          "head": "rex_head_mp_luca_3_3",
+          "arms": "rex_vm_arms_mp_luca_3_3",
+          "model_op": "luca"
+        }
+      }
+    },
+    "mil_sim": {
+      "name": "Mil-Sim",
+      "wiki": "Mil-Sim",
+      "skins": {
+        "milsim_ksk_arctic_1_1": {
+          "body": "rex_body_mp_milsim_ksk_arctic_1_1",
+          "head": "rex_head_mp_milsim_ksk_arctic_1_1",
+          "arms": "rex_vm_arms_mp_milsim_ksk_arctic_1_1",
+          "name": "MilSim KSK Arctic",
+          "rarity": "Base",
+          "model_op": "milsim_ksk_arctic"
+        }
+      }
+    },
+    "min_hee": {
+      "name": "Min-Hee",
+      "wiki": "Min-Hee",
+      "skins": {
+        "minhee_1_1": {
+          "body": "rex_body_mp_minhee_1_1",
+          "head": "rex_head_mp_minhee_1_1_base",
+          "arms": "rex_vm_arms_mp_minhee_1_1",
+          "name": "Hajin Hound",
+          "rarity": "Base",
+          "model_op": "minhee"
+        },
+        "death_mask_1_1": {
+          "body": "rex_body_mp_death_mask_1_1",
+          "head": "rex_head_mp_death_mask_1_1_base",
+          "arms": "rex_vm_arms_mp_death_mask_1_1",
+          "name": "Hourglass",
+          "rarity": "Ultra",
+          "model_op": "death_mask"
+        },
+        "minhee_2_1": {
+          "body": "rex_body_mp_minhee_2_1",
+          "head": "rex_head_mp_minhee_2_1_base",
+          "arms": "rex_vm_arms_mp_minhee_2_1",
+          "name": "Indigo",
+          "rarity": "Legendary",
+          "model_op": "minhee"
+        },
+        "milsim_sk_ct_1_1": {
+          "body": "rex_body_mp_milsim_sk_ct_1_1",
+          "head": "rex_head_mp_milsim_sk_ct_1_1_base",
+          "arms": "rex_vm_arms_mp_milsim_sk_ct_1_1",
+          "name": "Min-Hee",
+          "rarity": "Base",
+          "model_op": "milsim_sk_ct"
+        },
+        "minhee_5_1": {
+          "body": "rex_body_mp_minhee_5_1",
+          "head": "rex_head_mp_minhee_5_1_base",
+          "arms": "rex_vm_arms_mp_minhee_5_1",
+          "name": "Patience",
+          "rarity": "Legendary",
+          "model_op": "minhee"
+        },
+        "minhee_5_2": {
+          "body": "rex_body_mp_minhee_5_2",
+          "head": "rex_head_mp_minhee_5_2",
+          "arms": "rex_vm_arms_mp_minhee_5_2",
+          "name": "Patience BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "minhee"
+        }
+      }
+    },
+    "oh_ji": {
+      "name": "Oh-Ji",
+      "wiki": "Oh-Ji",
+      "skins": {
+        "ohji_5_1": {
+          "body": "rex_body_mp_ohji_5_1",
+          "head": "rex_head_mp_ohji_5_1_base",
+          "arms": "rex_vm_arms_mp_ohji_5_1",
+          "name": "Nocturn",
+          "rarity": "Legendary",
+          "model_op": "ohji"
+        },
+        "ohji_5_2": {
+          "body": "rex_body_mp_ohji_5_2",
+          "head": "rex_head_mp_ohji_5_2",
+          "arms": "rex_vm_arms_mp_ohji_5_2",
+          "name": "Nocturn BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "ohji"
+        }
+      }
+    },
+    "park": {
+      "name": "Park",
+      "wiki": "Park Hyun-Jun",
+      "skins": {
+        "park_4_1": {
+          "body": "rex_body_mp_park_4_1",
+          "head": "rex_head_mp_park_4_1_base",
+          "arms": "rex_vm_arms_mp_park_4_1",
+          "name": "Broker",
+          "rarity": "Legendary",
+          "model_op": "park"
+        },
+        "park_4_2": {
+          "body": "rex_body_mp_park_4_2",
+          "head": "rex_head_mp_park_4_2",
+          "arms": "rex_vm_arms_mp_park_4_2",
+          "name": "Courier",
+          "rarity": "Legendary",
+          "model_op": "park"
+        },
+        "park_3_1": {
+          "body": "rex_body_mp_park_3_1",
+          "head": "rex_head_mp_park_3_1_high",
+          "arms": "rex_vm_arms_mp_park_3_1",
+          "name": "Dedari",
+          "rarity": "Ultra",
+          "model_op": "park"
+        },
+        "park_2_1": {
+          "body": "rex_body_mp_park_2_1",
+          "head": "rex_head_mp_park_2_1",
+          "arms": "rex_vm_arms_mp_park_2_1",
+          "name": "Paragon",
+          "rarity": "Base",
+          "model_op": "park"
+        },
+        "park_1_1": {
+          "body": "rex_body_mp_park_1_1",
+          "arms": "rex_vm_arms_mp_park_1_1",
+          "name": "Park",
+          "rarity": "Base",
+          "model_op": "park"
+        },
+        "m_dark_rituals_1_1": {
+          "body": "rex_body_mp_m_dark_rituals_1_1",
+          "head": "rex_head_mp_m_dark_rituals_1_1",
+          "arms": "rex_vm_arms_mp_m_dark_rituals_1_1",
+          "name": "Shrouded",
+          "rarity": "Ultra",
+          "model_op": "m_dark_rituals"
+        }
+      }
+    },
+    "reece": {
+      "name": "Reece",
+      "wiki": "Reece",
+      "skins": {
+        "snake_1_1": {
+          "body": "rex_body_mp_snake_1_1",
+          "head": "rex_head_mp_snake_1_1_high",
+          "arms": "rex_vm_arms_mp_snake_1_1",
+          "name": "Coiled",
+          "rarity": "Legendary",
+          "model_op": "snake"
+        },
+        "beta_1_1": {
+          "body": "rex_body_mp_beta_1_1",
+          "head": "rex_head_mp_beta_1_1",
+          "arms": "rex_vm_arms_mp_beta_1_1",
+          "name": "Dread Tiger",
+          "rarity": "Epic",
+          "model_op": "beta"
+        },
+        "reece_4_1": {
+          "body": "rex_body_mp_reece_4_1",
+          "head": "rex_head_mp_reece_4_1",
+          "arms": "rex_vm_arms_mp_reece_4_1",
+          "name": "Hunter's Veil",
+          "rarity": "Ultra",
+          "model_op": "reece"
+        },
+        "reece_1_1": {
+          "body": "rex_body_mp_reece_1_1",
+          "head": "rex_head_mp_reece_1_1",
+          "arms": "rex_vm_arms_mp_reece_1_1",
+          "name": "Reece",
+          "rarity": "Base",
+          "model_op": "reece"
+        },
+        "m_tacticool_2_1": {
+          "body": "rex_body_mp_m_tacticool_2_1",
+          "head": "rex_head_mp_m_tacticool_2_1_base",
+          "arms": "rex_vm_arms_mp_m_tacticool_2_1",
+          "name": "Rockslide",
+          "rarity": "Legendary",
+          "model_op": "m_tacticool"
+        },
+        "prestige_9_1": {
+          "body": "rex_body_mp_prestige_9_1",
+          "head": "rex_head_mp_prestige_9_1",
+          "arms": "rex_vm_arms_mp_prestige_9_1",
+          "name": "Sable",
+          "rarity": "Base",
+          "model_op": "prestige"
+        },
+        "prestige_9_2": {
+          "body": "rex_body_mp_prestige_9_2",
+          "head": "rex_head_mp_prestige_9_2",
+          "arms": "rex_vm_arms_mp_prestige_9_2",
+          "name": "Sable Prime",
+          "rarity": "Base",
+          "model_op": "prestige"
+        }
+      }
+    },
+    "west": {
+      "name": "West",
+      "wiki": "Reginald West",
+      "skins": {
+        "west_1_1": {
+          "body": "rex_body_mp_west_1_1",
+          "head": "rex_head_mp_west_1_1_base",
+          "arms": "rex_vm_arms_mp_west_1_1",
+          "name": "West",
+          "rarity": "Base",
+          "model_op": "west"
+        }
+      }
+    },
+    "sas": {
+      "name": "SAS",
+      "wiki": "SAS (operator)",
+      "skins": {
+        "milsim_sas_1_1": {
+          "body": "rex_body_mp_milsim_sas_1_1",
+          "head": "rex_head_mp_milsim_sas_1_1",
+          "arms": "rex_vm_arms_mp_milsim_sas_1_1",
+          "name": "SAS",
+          "rarity": "Base",
+          "model_op": "milsim_sas"
+        },
+        "prestige_3_1": {
+          "body": "rex_body_mp_prestige_3_1",
+          "head": "rex_head_mp_prestige_3_1",
+          "arms": "rex_vm_arms_mp_prestige_3_1",
+          "name": "Watchtower",
+          "rarity": "Base",
+          "model_op": "prestige"
+        },
+        "prestige_3_2": {
+          "body": "rex_body_mp_prestige_3_2",
+          "head": "rex_head_mp_prestige_3_2",
+          "arms": "rex_vm_arms_mp_prestige_3_2",
+          "name": "Watchtower Prime",
+          "rarity": "Base",
+          "model_op": "prestige"
+        }
+      }
+    },
+    "ghost": {
+      "name": "Ghost",
+      "wiki": "Simon \"Ghost\" Riley (Reboot)",
+      "skins": {
+        "ghost_1_1": {
+          "body": "rex_body_mp_ghost_1_1",
+          "head": "rex_head_mp_ghost_1_1",
+          "arms": "rex_vm_arms_mp_ghost_1_1",
+          "name": "Ghost",
+          "rarity": "Base",
+          "model_op": "ghost"
+        },
+        "ghost_5_1": {
+          "body": "rex_body_mp_ghost_5_1",
+          "head": "rex_head_mp_ghost_5_1",
+          "arms": "rex_vm_arms_mp_ghost_5_1",
+          "name": "Golden Wrath",
+          "rarity": "Ultra",
+          "model_op": "ghost"
+        },
+        "ghost_2_1": {
+          "body": "rex_body_mp_ghost_2_1",
+          "head": "rex_head_mp_ghost_2_1",
+          "arms": "rex_vm_arms_mp_ghost_2_1",
+          "model_op": "ghost"
+        }
+      }
+    },
+    "simone": {
+      "name": "Simone",
+      "wiki": "Simone",
+      "skins": {
+        "simone_1_1": {
+          "body": "rex_body_mp_simone_1_1",
+          "head": "rex_head_mp_simone_1_1_base",
+          "arms": "rex_vm_arms_mp_simone_1_1",
+          "name": "Collision",
+          "rarity": "Epic",
+          "model_op": "simone"
+        },
+        "simone_5_1": {
+          "body": "rex_body_mp_simone_5_1",
+          "head": "rex_head_mp_simone_5_1_base",
+          "arms": "rex_vm_arms_mp_simone_5_1",
+          "name": "Scarlet Crown",
+          "rarity": "Ultra",
+          "model_op": "simone"
+        },
+        "simone_1_2": {
+          "body": "rex_body_mp_simone_1_2",
+          "head": "rex_head_mp_simone_1_2",
+          "arms": "rex_vm_arms_mp_simone_1_2",
+          "model_op": "simone"
+        },
+        "simone_2_1": {
+          "body": "rex_body_mp_simone_2_1",
+          "head": "rex_head_mp_simone_base",
+          "arms": "rex_vm_arms_mp_simone_2_1",
+          "model_op": "simone"
+        },
+        "simone_3_1": {
+          "body": "rex_body_mp_simone_3_1",
+          "head": "rex_head_mp_simone_3_1_base",
+          "arms": "rex_vm_arms_mp_simone_3_1",
+          "model_op": "simone"
+        },
+        "simone_4_1": {
+          "body": "rex_body_mp_simone_4_1",
+          "head": "rex_head_mp_simone_4_1_base",
+          "arms": "rex_vm_arms_mp_simone_4_1",
+          "model_op": "simone"
+        }
+      }
+    },
+    "jae": {
+      "name": "Jae",
+      "wiki": "So Jae-Woo",
+      "skins": {
+        "jae_3_1": {
+          "body": "rex_body_mp_jae_3_1",
+          "head": "rex_head_mp_jae_3_1_base",
+          "arms": "rex_vm_arms_mp_jae_3_1",
+          "name": "Cham",
+          "rarity": "Ultra",
+          "model_op": "jae"
+        },
+        "jae_1_1": {
+          "body": "rex_body_mp_jae_1_1",
+          "head": "rex_head_mp_jae_1_1_base",
+          "arms": "rex_vm_arms_mp_jae_1_1",
+          "name": "Jae",
+          "rarity": "Base",
+          "model_op": "jae"
+        },
+        "jae_2_1": {
+          "body": "rex_body_mp_jae_2_1",
+          "head": "rex_head_mp_jae_2_1_high",
+          "arms": "rex_vm_arms_mp_jae_2_1",
+          "model_op": "jae"
+        }
+      }
+    },
+    "south_korean_sf": {
+      "name": "South Korean SF",
+      "wiki": "South Korean SF",
+      "skins": {
+        "milsim_sk_sf_1_1": {
+          "body": "rex_body_mp_milsim_sk_sf_1_1",
+          "head": "rex_head_mp_milsim_sk_sf_1_1",
+          "arms": "rex_vm_arms_mp_milsim_sk_sf_1_1",
+          "name": "South Korean SF",
+          "rarity": "Base",
+          "model_op": "milsim_sk_sf"
+        }
+      }
+    },
+    "uctf": {
+      "name": "UCTF",
+      "wiki": "UCTF",
+      "skins": {
+        "uctf_1_1": {
+          "body": "rex_body_mp_uctf_1_1",
+          "head": "rex_head_mp_uctf_1_1_base",
+          "arms": "rex_vm_arms_mp_uctf_1_1",
+          "legs": "rex_viewlegs_mp_uctf_1_1",
+          "name": "UCTF",
+          "rarity": "Base",
+          "model_op": "uctf"
+        }
+      }
+    },
+    "valen": {
+      "name": "Valen",
+      "wiki": "Valen",
+      "skins": {
+        "valen_5_1": {
+          "body": "rex_body_mp_valen_5_1",
+          "head": "rex_head_mp_valen_5_1_high",
+          "arms": "rex_vm_arms_mp_valen_5_1",
+          "name": "Hildr",
+          "rarity": "Ultra",
+          "model_op": "valen"
+        },
+        "f_ghillie_hair_1_1": {
+          "body": "rex_body_mp_f_ghillie_hair_1_1",
+          "head": "rex_head_mp_f_ghillie_hair_1_1_base",
+          "arms": "rex_vm_arms_mp_f_ghillie_hair_1_1",
+          "name": "Red Eclipse",
+          "rarity": "Epic",
+          "model_op": "f_ghillie_hair"
+        },
+        "valen_1_1": {
+          "body": "rex_body_mp_valen_1_1",
+          "head": "rex_head_mp_valen_1_1_base",
+          "arms": "rex_vm_arms_mp_valen_1_1",
+          "name": "Valen",
+          "rarity": "Base",
+          "model_op": "valen"
+        },
+        "valen_4_1": {
+          "body": "rex_body_mp_valen_4_1",
+          "head": "rex_head_mp_valen_4_1",
+          "arms": "rex_vm_arms_mp_valen_4_1",
+          "model_op": "valen"
+        }
+      }
+    },
+    "valeria": {
+      "name": "Valeria",
+      "wiki": "Valeria Garza",
+      "skins": {
+        "valeria_4_1": {
+          "body": "rex_body_mp_valeria_4_1",
+          "head": "rex_head_mp_valeria_4_1_base",
+          "name": "Santa Muerte",
+          "rarity": "Legendary",
+          "model_op": "valeria"
+        },
+        "valeria_2_1": {
+          "body": "rex_body_mp_valeria_2_1",
+          "head": "rex_head_mp_valeria_2_1",
+          "arms": "rex_vm_arms_mp_valeria_2_1",
+          "name": "Valeria",
+          "rarity": "Base",
+          "model_op": "valeria"
+        }
+      }
+    },
+    "velikan": {
+      "name": "Velikan",
+      "wiki": "Velikan",
+      "skins": {
+        "velikan_2_1": {
+          "body": "rex_body_mp_velikan_2_1",
+          "head": "rex_head_mp_velikan_2_1",
+          "arms": "rex_vm_arms_mp_velikan_2_1",
+          "name": "Ironlock",
+          "rarity": "Ultra",
+          "model_op": "velikan"
+        },
+        "velikan_3_1": {
+          "body": "rex_body_mp_velikan_3_1",
+          "head": "rex_head_mp_velikan_3_1",
+          "arms": "rex_vm_arms_mp_velikan_3_1",
+          "name": "Old Guard",
+          "rarity": "Legendary",
+          "model_op": "velikan"
+        },
+        "velikan_3_2": {
+          "body": "rex_body_mp_velikan_3_2",
+          "head": "rex_head_mp_velikan_3_2",
+          "arms": "rex_vm_arms_mp_velikan_3_2",
+          "name": "Old Guard BlackCell",
+          "rarity": "BlackCell",
+          "model_op": "velikan"
+        },
+        "scorpio_1_1": {
+          "body": "rex_body_mp_scorpio_1_1",
+          "head": "rex_head_mp_scorpio_1_1",
+          "arms": "rex_vm_arms_mp_scorpio_1_1",
+          "name": "Pseudo",
+          "rarity": "Legendary",
+          "model_op": "scorpio"
+        },
+        "velikan_1_1": {
+          "body": "rex_body_mp_velikan_1_1",
+          "head": "rex_head_mp_velikan_1_1",
+          "arms": "rex_vm_arms_mp_velikan_1_1",
+          "name": "Velikan",
+          "rarity": "Base",
+          "model_op": "velikan"
+        },
+        "velikan_3_3": {
+          "body": "rex_body_mp_velikan_3_3",
+          "arms": "rex_vm_arms_mp_velikan_3_3",
+          "model_op": "velikan"
+        },
+        "velikan_4_1": {
+          "body": "rex_body_mp_velikan_4_1",
+          "head": "rex_head_mp_velikan_4_1",
+          "arms": "rex_vm_arms_mp_velikan_4_1",
+          "model_op": "velikan"
+        }
+      }
+    },
+    "xero": {
+      "name": "XERO",
+      "wiki": "XERO",
+      "skins": {
+        "xero_1_3": {
+          "body": "rex_body_mp_xero_1_3",
+          "head": "rex_head_mp_xero_1_3_base",
+          "arms": "rex_vm_arms_mp_xero_1_3",
+          "name": "Adder",
+          "rarity": "BlackCell",
+          "model_op": "xero"
+        },
+        "xero_1_2": {
+          "body": "rex_body_mp_xero_1_2",
+          "head": "rex_head_mp_xero_1_2",
+          "arms": "rex_vm_arms_mp_xero_1_2",
+          "name": "Cowled",
+          "rarity": "BlackCell",
+          "model_op": "xero"
+        },
+        "xero_1_1": {
+          "body": "rex_body_mp_xero_1_1",
+          "head": "rex_head_mp_xero_1_1",
+          "arms": "rex_vm_arms_mp_xero_1_1",
+          "name": "XERO",
+          "rarity": "BlackCell",
+          "model_op": "xero"
+        }
+      }
+    },
+    "zimo": {
+      "name": "Zimo",
+      "wiki": "Zhiqiang \"Zimo\" Huang",
+      "skins": {
+        "zimo_1_1": {
+          "body": "rex_body_mp_zimo_1_1",
+          "head": "rex_head_mp_zimo_1_1_base",
+          "arms": "rex_vm_arms_mp_zimo_1_1",
+          "legs": "rex_viewlegs_mp_zimo_1_1",
+          "name": "Zimo",
+          "rarity": "Base",
+          "model_op": "zimo"
+        },
+        "zimo_2_1": {
+          "body": "rex_body_mp_zimo_2_1",
+          "head": "rex_head_mp_zimo_2_1_high",
+          "arms": "rex_vm_arms_mp_zimo_2_1",
+          "model_op": "zimo"
         }
       }
     },
     "cdl_base": {
       "name": "CDL Base",
       "skins": {
-        "female_away": {
+        "cdl_base_female_away": {
           "body": "rex_body_mp_cdl_base_female_away",
           "head": "rex_head_mp_cdl_base_female_away",
-          "arms": "rex_vm_arms_mp_cdl_base_female_away"
+          "arms": "rex_vm_arms_mp_cdl_base_female_away",
+          "model_op": "cdl_base"
         },
-        "female_home": {
+        "cdl_base_female_home": {
           "body": "rex_body_mp_cdl_base_female_home",
           "head": "rex_head_mp_cdl_base_female_home",
-          "arms": "rex_vm_arms_mp_cdl_base_female_home"
+          "arms": "rex_vm_arms_mp_cdl_base_female_home",
+          "model_op": "cdl_base"
         },
-        "male_away": {
+        "cdl_base_male_away": {
           "body": "rex_body_mp_cdl_base_male_away",
           "head": "rex_head_mp_cdl_base_male_away",
-          "arms": "rex_vm_arms_mp_cdl_base_male_away"
+          "arms": "rex_vm_arms_mp_cdl_base_male_away",
+          "model_op": "cdl_base"
         },
-        "male_home": {
+        "cdl_base_male_home": {
           "body": "rex_body_mp_cdl_base_male_home",
           "head": "rex_head_mp_cdl_base_male_home",
-          "arms": "rex_vm_arms_mp_cdl_base_male_home"
+          "arms": "rex_vm_arms_mp_cdl_base_male_home",
+          "model_op": "cdl_base"
         }
       }
     },
     "cdl_boston": {
       "name": "CDL Boston",
       "skins": {
-        "female_away": {
+        "cdl_boston_female_away": {
           "body": "rex_body_mp_cdl_boston_female_away",
           "head": "rex_head_mp_cdl_boston_female_away",
-          "arms": "rex_vm_arms_mp_cdl_boston_female_away"
+          "arms": "rex_vm_arms_mp_cdl_boston_female_away",
+          "model_op": "cdl_boston"
         },
-        "female_home": {
+        "cdl_boston_female_home": {
           "body": "rex_body_mp_cdl_boston_female_home",
           "head": "rex_head_mp_cdl_boston_female_home",
-          "arms": "rex_vm_arms_mp_cdl_boston_female_home"
+          "arms": "rex_vm_arms_mp_cdl_boston_female_home",
+          "model_op": "cdl_boston"
         },
-        "male_away": {
+        "cdl_boston_male_away": {
           "body": "rex_body_mp_cdl_boston_male_away",
           "head": "rex_head_mp_cdl_boston_male_away",
-          "arms": "rex_vm_arms_mp_cdl_boston_male_away"
+          "arms": "rex_vm_arms_mp_cdl_boston_male_away",
+          "model_op": "cdl_boston"
         },
-        "male_home": {
+        "cdl_boston_male_home": {
           "body": "rex_body_mp_cdl_boston_male_home",
           "head": "rex_head_mp_cdl_boston_male_home",
-          "arms": "rex_vm_arms_mp_cdl_boston_male_home"
+          "arms": "rex_vm_arms_mp_cdl_boston_male_home",
+          "model_op": "cdl_boston"
         }
       }
     },
     "cdl_cloud9": {
       "name": "CDL Cloud9",
       "skins": {
-        "female_away": {
+        "cdl_cloud9_female_away": {
           "body": "rex_body_mp_cdl_cloud9_female_away",
           "head": "rex_head_mp_cdl_cloud9_female_away",
-          "arms": "rex_vm_arms_mp_cdl_cloud9_female_away"
+          "arms": "rex_vm_arms_mp_cdl_cloud9_female_away",
+          "model_op": "cdl_cloud9"
         },
-        "female_home": {
+        "cdl_cloud9_female_home": {
           "body": "rex_body_mp_cdl_cloud9_female_home",
           "head": "rex_head_mp_cdl_cloud9_female_home",
-          "arms": "rex_vm_arms_mp_cdl_cloud9_female_home"
+          "arms": "rex_vm_arms_mp_cdl_cloud9_female_home",
+          "model_op": "cdl_cloud9"
         },
-        "male_away": {
+        "cdl_cloud9_male_away": {
           "body": "rex_body_mp_cdl_cloud9_male_away",
           "head": "rex_head_mp_cdl_cloud9_male_away",
-          "arms": "rex_vm_arms_mp_cdl_cloud9_male_away"
+          "arms": "rex_vm_arms_mp_cdl_cloud9_male_away",
+          "model_op": "cdl_cloud9"
         },
-        "male_home": {
+        "cdl_cloud9_male_home": {
           "body": "rex_body_mp_cdl_cloud9_male_home",
           "head": "rex_head_mp_cdl_cloud9_male_home",
-          "arms": "rex_vm_arms_mp_cdl_cloud9_male_home"
+          "arms": "rex_vm_arms_mp_cdl_cloud9_male_home",
+          "model_op": "cdl_cloud9"
         }
       }
     },
     "cdl_falcons": {
       "name": "CDL Falcons",
       "skins": {
-        "female_away": {
+        "cdl_falcons_female_away": {
           "body": "rex_body_mp_cdl_falcons_female_away",
           "head": "rex_head_mp_cdl_falcons_female_away",
-          "arms": "rex_vm_arms_mp_cdl_falcons_female_away"
+          "arms": "rex_vm_arms_mp_cdl_falcons_female_away",
+          "model_op": "cdl_falcons"
         },
-        "female_home": {
+        "cdl_falcons_female_home": {
           "body": "rex_body_mp_cdl_falcons_female_home",
           "head": "rex_head_mp_cdl_falcons_female_home",
-          "arms": "rex_vm_arms_mp_cdl_falcons_female_home"
+          "arms": "rex_vm_arms_mp_cdl_falcons_female_home",
+          "model_op": "cdl_falcons"
         },
-        "male_away": {
+        "cdl_falcons_male_away": {
           "body": "rex_body_mp_cdl_falcons_male_away",
           "head": "rex_head_mp_cdl_falcons_male_away",
-          "arms": "rex_vm_arms_mp_cdl_falcons_male_away"
+          "arms": "rex_vm_arms_mp_cdl_falcons_male_away",
+          "model_op": "cdl_falcons"
         },
-        "male_home": {
+        "cdl_falcons_male_home": {
           "body": "rex_body_mp_cdl_falcons_male_home",
           "head": "rex_head_mp_cdl_falcons_male_home",
-          "arms": "rex_vm_arms_mp_cdl_falcons_male_home"
+          "arms": "rex_vm_arms_mp_cdl_falcons_male_home",
+          "model_op": "cdl_falcons"
         }
       }
     },
     "cdl_faze": {
       "name": "CDL Faze",
       "skins": {
-        "female_away": {
+        "cdl_faze_female_away": {
           "body": "rex_body_mp_cdl_faze_female_away",
           "head": "rex_head_mp_cdl_faze_female_away",
-          "arms": "rex_vm_arms_mp_cdl_faze_female_away"
+          "arms": "rex_vm_arms_mp_cdl_faze_female_away",
+          "model_op": "cdl_faze"
         },
-        "female_home": {
+        "cdl_faze_female_home": {
           "body": "rex_body_mp_cdl_faze_female_home",
           "head": "rex_head_mp_cdl_faze_female_home",
-          "arms": "rex_vm_arms_mp_cdl_faze_female_home"
+          "arms": "rex_vm_arms_mp_cdl_faze_female_home",
+          "model_op": "cdl_faze"
         },
-        "male_away": {
+        "cdl_faze_male_away": {
           "body": "rex_body_mp_cdl_faze_male_away",
           "head": "rex_head_mp_cdl_faze_male_away",
-          "arms": "rex_vm_arms_mp_cdl_faze_male_away"
+          "arms": "rex_vm_arms_mp_cdl_faze_male_away",
+          "model_op": "cdl_faze"
         },
-        "male_home": {
+        "cdl_faze_male_home": {
           "body": "rex_body_mp_cdl_faze_male_home",
           "head": "rex_head_mp_cdl_faze_male_home",
-          "arms": "rex_vm_arms_mp_cdl_faze_male_home"
+          "arms": "rex_vm_arms_mp_cdl_faze_male_home",
+          "model_op": "cdl_faze"
         }
       }
     },
     "cdl_g2": {
       "name": "CDL G2",
       "skins": {
-        "female_away": {
+        "cdl_g2_female_away": {
           "body": "rex_body_mp_cdl_g2_female_away",
           "head": "rex_head_mp_cdl_g2_female_away",
-          "arms": "rex_vm_arms_mp_cdl_g2_female_away"
+          "arms": "rex_vm_arms_mp_cdl_g2_female_away",
+          "model_op": "cdl_g2"
         },
-        "female_home": {
+        "cdl_g2_female_home": {
           "body": "rex_body_mp_cdl_g2_female_home",
           "head": "rex_head_mp_cdl_g2_female_home",
-          "arms": "rex_vm_arms_mp_cdl_g2_female_home"
+          "arms": "rex_vm_arms_mp_cdl_g2_female_home",
+          "model_op": "cdl_g2"
         },
-        "male_away": {
+        "cdl_g2_male_away": {
           "body": "rex_body_mp_cdl_g2_male_away",
           "head": "rex_head_mp_cdl_g2_male_away",
-          "arms": "rex_vm_arms_mp_cdl_g2_male_away"
+          "arms": "rex_vm_arms_mp_cdl_g2_male_away",
+          "model_op": "cdl_g2"
         },
-        "male_home": {
+        "cdl_g2_male_home": {
           "body": "rex_body_mp_cdl_g2_male_home",
           "head": "rex_head_mp_cdl_g2_male_home",
-          "arms": "rex_vm_arms_mp_cdl_g2_male_home"
+          "arms": "rex_vm_arms_mp_cdl_g2_male_home",
+          "model_op": "cdl_g2"
         }
       }
     },
     "cdl_heretics": {
       "name": "CDL Heretics",
       "skins": {
-        "female_away": {
+        "cdl_heretics_female_away": {
           "body": "rex_body_mp_cdl_heretics_female_away",
           "head": "rex_head_mp_cdl_heretics_female_away",
-          "arms": "rex_vm_arms_mp_cdl_heretics_female_away"
+          "arms": "rex_vm_arms_mp_cdl_heretics_female_away",
+          "model_op": "cdl_heretics"
         },
-        "female_home": {
+        "cdl_heretics_female_home": {
           "body": "rex_body_mp_cdl_heretics_female_home",
           "head": "rex_head_mp_cdl_heretics_female_home",
-          "arms": "rex_vm_arms_mp_cdl_heretics_female_home"
+          "arms": "rex_vm_arms_mp_cdl_heretics_female_home",
+          "model_op": "cdl_heretics"
         },
-        "male_away": {
+        "cdl_heretics_male_away": {
           "body": "rex_body_mp_cdl_heretics_male_away",
           "head": "rex_head_mp_cdl_heretics_male_away",
-          "arms": "rex_vm_arms_mp_cdl_heretics_male_away"
+          "arms": "rex_vm_arms_mp_cdl_heretics_male_away",
+          "model_op": "cdl_heretics"
         },
-        "male_home": {
+        "cdl_heretics_male_home": {
           "body": "rex_body_mp_cdl_heretics_male_home",
           "head": "rex_head_mp_cdl_heretics_male_home",
-          "arms": "rex_vm_arms_mp_cdl_heretics_male_home"
+          "arms": "rex_vm_arms_mp_cdl_heretics_male_home",
+          "model_op": "cdl_heretics"
         }
       }
     },
     "cdl_koi": {
       "name": "CDL KOI",
       "skins": {
-        "female_away": {
+        "cdl_koi_female_away": {
           "body": "rex_body_mp_cdl_koi_female_away",
           "head": "rex_head_mp_cdl_koi_female_away",
-          "arms": "rex_vm_arms_mp_cdl_koi_female_away"
+          "arms": "rex_vm_arms_mp_cdl_koi_female_away",
+          "model_op": "cdl_koi"
         },
-        "female_home": {
+        "cdl_koi_female_home": {
           "body": "rex_body_mp_cdl_koi_female_home",
           "head": "rex_head_mp_cdl_koi_female_home",
-          "arms": "rex_vm_arms_mp_cdl_koi_female_home"
+          "arms": "rex_vm_arms_mp_cdl_koi_female_home",
+          "model_op": "cdl_koi"
         },
-        "male_away": {
+        "cdl_koi_male_away": {
           "body": "rex_body_mp_cdl_koi_male_away",
           "head": "rex_head_mp_cdl_koi_male_away",
-          "arms": "rex_vm_arms_mp_cdl_koi_male_away"
+          "arms": "rex_vm_arms_mp_cdl_koi_male_away",
+          "model_op": "cdl_koi"
         },
-        "male_home": {
+        "cdl_koi_male_home": {
           "body": "rex_body_mp_cdl_koi_male_home",
           "head": "rex_head_mp_cdl_koi_male_home",
-          "arms": "rex_vm_arms_mp_cdl_koi_male_home"
+          "arms": "rex_vm_arms_mp_cdl_koi_male_home",
+          "model_op": "cdl_koi"
         }
       }
     },
     "cdl_optic": {
       "name": "CDL Optic",
       "skins": {
-        "female_away": {
+        "cdl_optic_female_away": {
           "body": "rex_body_mp_cdl_optic_female_away",
           "head": "rex_head_mp_cdl_optic_female_away",
-          "arms": "rex_vm_arms_mp_cdl_optic_female_away"
+          "arms": "rex_vm_arms_mp_cdl_optic_female_away",
+          "model_op": "cdl_optic"
         },
-        "female_home": {
+        "cdl_optic_female_home": {
           "body": "rex_body_mp_cdl_optic_female_home",
           "head": "rex_head_mp_cdl_optic_female_home",
-          "arms": "rex_vm_arms_mp_cdl_optic_female_home"
+          "arms": "rex_vm_arms_mp_cdl_optic_female_home",
+          "model_op": "cdl_optic"
         },
-        "male_away": {
+        "cdl_optic_male_away": {
           "body": "rex_body_mp_cdl_optic_male_away",
           "head": "rex_head_mp_cdl_optic_male_away",
-          "arms": "rex_vm_arms_mp_cdl_optic_male_away"
+          "arms": "rex_vm_arms_mp_cdl_optic_male_away",
+          "model_op": "cdl_optic"
         },
-        "male_home": {
+        "cdl_optic_male_home": {
           "body": "rex_body_mp_cdl_optic_male_home",
           "head": "rex_head_mp_cdl_optic_male_home",
-          "arms": "rex_vm_arms_mp_cdl_optic_male_home"
+          "arms": "rex_vm_arms_mp_cdl_optic_male_home",
+          "model_op": "cdl_optic"
         }
       }
     },
     "cdl_paris": {
       "name": "CDL Paris",
       "skins": {
-        "female_away": {
+        "cdl_paris_female_away": {
           "body": "rex_body_mp_cdl_paris_female_away",
           "head": "rex_head_mp_cdl_paris_female_away",
-          "arms": "rex_vm_arms_mp_cdl_paris_female_away"
+          "arms": "rex_vm_arms_mp_cdl_paris_female_away",
+          "model_op": "cdl_paris"
         },
-        "female_home": {
+        "cdl_paris_female_home": {
           "body": "rex_body_mp_cdl_paris_female_home",
           "head": "rex_head_mp_cdl_paris_female_home",
-          "arms": "rex_vm_arms_mp_cdl_paris_female_home"
+          "arms": "rex_vm_arms_mp_cdl_paris_female_home",
+          "model_op": "cdl_paris"
         },
-        "male_away": {
+        "cdl_paris_male_away": {
           "body": "rex_body_mp_cdl_paris_male_away",
           "head": "rex_head_mp_cdl_paris_male_away",
-          "arms": "rex_vm_arms_mp_cdl_paris_male_away"
+          "arms": "rex_vm_arms_mp_cdl_paris_male_away",
+          "model_op": "cdl_paris"
         },
-        "male_home": {
+        "cdl_paris_male_home": {
           "body": "rex_body_mp_cdl_paris_male_home",
           "head": "rex_head_mp_cdl_paris_male_home",
-          "arms": "rex_vm_arms_mp_cdl_paris_male_home"
+          "arms": "rex_vm_arms_mp_cdl_paris_male_home",
+          "model_op": "cdl_paris"
         }
       }
     },
     "cdl_ravens": {
       "name": "CDL Ravens",
       "skins": {
-        "female_away": {
+        "cdl_ravens_female_away": {
           "body": "rex_body_mp_cdl_ravens_female_away",
           "head": "rex_head_mp_cdl_ravens_female_away",
-          "arms": "rex_vm_arms_mp_cdl_ravens_female_away"
+          "arms": "rex_vm_arms_mp_cdl_ravens_female_away",
+          "model_op": "cdl_ravens"
         },
-        "female_home": {
+        "cdl_ravens_female_home": {
           "body": "rex_body_mp_cdl_ravens_female_home",
           "head": "rex_head_mp_cdl_ravens_female_home",
-          "arms": "rex_vm_arms_mp_cdl_ravens_female_home"
+          "arms": "rex_vm_arms_mp_cdl_ravens_female_home",
+          "model_op": "cdl_ravens"
         },
-        "male_away": {
+        "cdl_ravens_male_away": {
           "body": "rex_body_mp_cdl_ravens_male_away",
           "head": "rex_head_mp_cdl_ravens_male_away",
-          "arms": "rex_vm_arms_mp_cdl_ravens_male_away"
+          "arms": "rex_vm_arms_mp_cdl_ravens_male_away",
+          "model_op": "cdl_ravens"
         },
-        "male_home": {
+        "cdl_ravens_male_home": {
           "body": "rex_body_mp_cdl_ravens_male_home",
           "head": "rex_head_mp_cdl_ravens_male_home",
-          "arms": "rex_vm_arms_mp_cdl_ravens_male_home"
+          "arms": "rex_vm_arms_mp_cdl_ravens_male_home",
+          "model_op": "cdl_ravens"
         }
       }
     },
     "cdl_surge": {
       "name": "CDL Surge",
       "skins": {
-        "female_away": {
+        "cdl_surge_female_away": {
           "body": "rex_body_mp_cdl_surge_female_away",
           "head": "rex_head_mp_cdl_surge_female_away",
-          "arms": "rex_vm_arms_mp_cdl_surge_female_away"
+          "arms": "rex_vm_arms_mp_cdl_surge_female_away",
+          "model_op": "cdl_surge"
         },
-        "female_home": {
+        "cdl_surge_female_home": {
           "body": "rex_body_mp_cdl_surge_female_home",
           "head": "rex_head_mp_cdl_surge_female_home",
-          "arms": "rex_vm_arms_mp_cdl_surge_female_home"
+          "arms": "rex_vm_arms_mp_cdl_surge_female_home",
+          "model_op": "cdl_surge"
         },
-        "male_away": {
+        "cdl_surge_male_away": {
           "body": "rex_body_mp_cdl_surge_male_away",
           "head": "rex_head_mp_cdl_surge_male_away",
-          "arms": "rex_vm_arms_mp_cdl_surge_male_away"
+          "arms": "rex_vm_arms_mp_cdl_surge_male_away",
+          "model_op": "cdl_surge"
         },
-        "male_home": {
+        "cdl_surge_male_home": {
           "body": "rex_body_mp_cdl_surge_male_home",
           "head": "rex_head_mp_cdl_surge_male_home",
-          "arms": "rex_vm_arms_mp_cdl_surge_male_home"
+          "arms": "rex_vm_arms_mp_cdl_surge_male_home",
+          "model_op": "cdl_surge"
         }
       }
     },
     "cdl_thieves": {
       "name": "CDL Thieves",
       "skins": {
-        "female_away": {
+        "cdl_thieves_female_away": {
           "body": "rex_body_mp_cdl_thieves_female_away",
           "head": "rex_head_mp_cdl_thieves_female_away",
-          "arms": "rex_vm_arms_mp_cdl_thieves_female_away"
+          "arms": "rex_vm_arms_mp_cdl_thieves_female_away",
+          "model_op": "cdl_thieves"
         },
-        "female_home": {
+        "cdl_thieves_female_home": {
           "body": "rex_body_mp_cdl_thieves_female_home",
-          "arms": "rex_vm_arms_mp_cdl_thieves_female_home"
+          "arms": "rex_vm_arms_mp_cdl_thieves_female_home",
+          "model_op": "cdl_thieves"
         },
-        "male_away": {
+        "cdl_thieves_male_away": {
           "body": "rex_body_mp_cdl_thieves_male_away",
           "head": "rex_head_mp_cdl_thieves_male_away",
-          "arms": "rex_vm_arms_mp_cdl_thieves_male_away"
+          "arms": "rex_vm_arms_mp_cdl_thieves_male_away",
+          "model_op": "cdl_thieves"
         },
-        "male_home": {
+        "cdl_thieves_male_home": {
           "body": "rex_body_mp_cdl_thieves_male_home",
           "head": "rex_head_mp_cdl_thieves_male_home",
-          "arms": "rex_vm_arms_mp_cdl_thieves_male_home"
-        }
-      }
-    },
-    "chow": {
-      "name": "Chow",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_chow_1_1",
-          "head": "rex_head_mp_chow_1_1",
-          "arms": "rex_vm_arms_mp_chow_1_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_chow_3_1",
-          "head": "rex_head_mp_chow_3_1",
-          "arms": "rex_vm_arms_mp_chow_3_1"
+          "arms": "rex_vm_arms_mp_cdl_thieves_male_home",
+          "model_op": "cdl_thieves"
         }
       }
     },
     "code": {
       "name": "Code",
       "skins": {
-        "1_1": {
-          "body": "rex_body_mp_code_1_1",
-          "head": "rex_head_mp_code_1_1",
-          "arms": "rex_vm_arms_mp_code_1_1",
-          "legs": "rex_viewlegs_mp_code_1_1"
-        },
-        "2_1": {
+        "code_2_1": {
           "body": "rex_body_mp_code_2_1",
-          "arms": "rex_vm_arms_mp_code_2_1"
-        }
-      }
-    },
-    "ctsfo": {
-      "name": "CTSFO",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_ctsfo_1_1",
-          "head": "rex_head_mp_ctsfo_1_1",
-          "arms": "rex_vm_arms_mp_ctsfo_1_1"
-        }
-      }
-    },
-    "dallas": {
-      "name": "Dallas",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_dallas_1_1",
-          "head": "rex_head_mp_dallas_1_1_base",
-          "arms": "rex_vm_arms_mp_dallas_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_dallas_2_1",
-          "head": "rex_head_mp_dallas_2_1_base",
-          "arms": "rex_vm_arms_mp_dallas_2_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_dallas_4_1",
-          "head": "rex_head_mp_dallas_4_1_base",
-          "arms": "rex_vm_arms_mp_dallas_4_1"
-        },
-        "6_1": {
-          "body": "rex_body_mp_dallas_6_1",
-          "head": "rex_head_mp_dallas_6_1_base",
-          "arms": "rex_vm_arms_mp_dallas_6_1"
-        },
-        "6_2": {
-          "body": "rex_body_mp_dallas_6_2",
-          "head": "rex_head_mp_dallas_6_2",
-          "arms": "rex_vm_arms_mp_dallas_6_2"
-        },
-        "6_3": {
-          "body": "rex_body_mp_dallas_6_3",
-          "head": "rex_head_mp_dallas_6_3",
-          "arms": "rex_vm_arms_mp_dallas_6_3"
-        }
-      }
-    },
-    "death_mask": {
-      "name": "Death Mask",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_death_mask_1_1",
-          "head": "rex_head_mp_death_mask_1_1_base",
-          "arms": "rex_vm_arms_mp_death_mask_1_1"
-        }
-      }
-    },
-    "dunn": {
-      "name": "Dunn",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_dunn_1_1",
-          "head": "rex_head_mp_dunn_1_1_base",
-          "arms": "rex_vm_arms_mp_dunn_1_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_dunn_3_1",
-          "head": "rex_head_mp_dunn_3_1",
-          "arms": "rex_vm_arms_mp_dunn_3_1"
+          "arms": "rex_vm_arms_mp_code_2_1",
+          "model_op": "code"
         }
       }
     },
     "f_ghillie_hair": {
       "name": "Ghillie Hair",
       "skins": {
-        "1_1": {
-          "body": "rex_body_mp_f_ghillie_hair_1_1",
-          "head": "rex_head_mp_f_ghillie_hair_1_1_base",
-          "arms": "rex_vm_arms_mp_f_ghillie_hair_1_1"
-        },
-        "1_2": {
+        "f_ghillie_hair_1_2": {
           "body": "rex_body_mp_f_ghillie_hair_1_2",
           "head": "rex_head_mp_f_ghillie_hair_1_2_high",
-          "arms": "rex_vm_arms_mp_f_ghillie_hair_1_2"
+          "arms": "rex_vm_arms_mp_f_ghillie_hair_1_2",
+          "model_op": "f_ghillie_hair"
         }
       }
     },
     "f_guerilla": {
       "name": "Guerilla",
       "skins": {
-        "1_1": {
+        "f_guerilla_1_1": {
           "body": "rex_body_mp_f_guerilla_1_1",
           "head": "rex_head_mp_f_guerilla_1_1_base",
-          "arms": "rex_vm_arms_mp_f_guerilla_1_1"
-        }
-      }
-    },
-    "ghost": {
-      "name": "Ghost",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_ghost_1_1",
-          "head": "rex_head_mp_ghost_1_1",
-          "arms": "rex_vm_arms_mp_ghost_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_ghost_2_1",
-          "head": "rex_head_mp_ghost_2_1",
-          "arms": "rex_vm_arms_mp_ghost_2_1"
-        },
-        "5_1": {
-          "body": "rex_body_mp_ghost_5_1",
-          "head": "rex_head_mp_ghost_5_1",
-          "arms": "rex_vm_arms_mp_ghost_5_1"
+          "arms": "rex_vm_arms_mp_f_guerilla_1_1",
+          "model_op": "f_guerilla"
         }
       }
     },
     "glitch": {
       "name": "Glitch",
       "skins": {
-        "1_1": {
+        "glitch_1_1": {
           "body": "rex_body_mp_glitch_1_1",
           "head": "rex_head_mp_glitch_1_1_base",
-          "arms": "rex_vm_arms_mp_glitch_1_1"
-        }
-      }
-    },
-    "hector": {
-      "name": "Hector",
-      "skins": {
-        "2_1": {
-          "body": "rex_body_mp_hector_2_1",
-          "head": "rex_head_mp_hector_2_1",
-          "arms": "rex_vm_arms_mp_hector_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_hector_3_1",
-          "head": "rex_head_mp_hector_3_1",
-          "arms": "rex_vm_arms_mp_hector_3_1"
-        }
-      }
-    },
-    "hunter_killer": {
-      "name": "Hunter Killer",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_hunter_killer_1_1",
-          "head": "rex_head_mp_hunter_killer_1_1_base",
-          "arms": "rex_vm_arms_mp_hunter_killer_1_1"
+          "arms": "rex_vm_arms_mp_glitch_1_1",
+          "model_op": "glitch"
         }
       }
     },
     "infected": {
       "name": "Infected",
       "skins": {
-        "1_1": {
+        "infected_1_1": {
           "body": "rex_body_mp_infected_1_1",
           "head": "rex_head_mp_infected_1_1",
-          "arms": "rex_vm_arms_mp_infected_1_1"
+          "arms": "rex_vm_arms_mp_infected_1_1",
+          "model_op": "infected"
         }
       }
     },
     "izzy": {
       "name": "Izzy",
       "skins": {
-        "1_1": {
+        "izzy_1_1": {
           "body": "rex_body_mp_izzy_1_1",
           "head": "rex_head_mp_izzy_1_1_base",
-          "arms": "rex_vm_arms_mp_izzy_1_1"
-        }
-      }
-    },
-    "jae": {
-      "name": "Jae",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_jae_1_1",
-          "head": "rex_head_mp_jae_1_1_base",
-          "arms": "rex_vm_arms_mp_jae_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_jae_2_1",
-          "head": "rex_head_mp_jae_2_1_high",
-          "arms": "rex_vm_arms_mp_jae_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_jae_3_1",
-          "head": "rex_head_mp_jae_3_1_base",
-          "arms": "rex_vm_arms_mp_jae_3_1"
-        }
-      }
-    },
-    "kal": {
-      "name": "Kal",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_kal_1_1",
-          "head": "rex_head_mp_kal_1_1",
-          "arms": "rex_vm_arms_mp_kal_1_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_kal_3_1",
-          "head": "rex_head_mp_kal_3_1",
-          "arms": "rex_vm_arms_mp_kal_3_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_kal_4_1",
-          "head": "rex_head_mp_kal_4_1",
-          "arms": "rex_vm_arms_mp_kal_4_1"
+          "arms": "rex_vm_arms_mp_izzy_1_1",
+          "model_op": "izzy"
         }
       }
     },
     "killstreak_argonaut": {
       "name": "Killstreak Argonaut",
       "skins": {
-        "default": {
+        "killstreak_argonaut_default": {
           "body": "rex_body_mp_killstreak_argonaut",
           "head": "rex_head_mp_killstreak_argonaut",
-          "arms": "rex_vm_arms_mp_killstreak_argonaut"
-        }
-      }
-    },
-    "kofi": {
-      "name": "Kofi",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_kofi_1_1",
-          "head": "rex_head_mp_kofi_1_1_high",
-          "arms": "rex_vm_arms_mp_kofi_1_1",
-          "legs": "rex_viewlegs_mp_kofi_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_kofi_2_1",
-          "head": "rex_head_mp_kofi_2_1",
-          "arms": "rex_vm_arms_mp_kofi_2_1"
-        },
-        "2_2": {
-          "body": "rex_body_mp_kofi_2_2",
-          "head": "rex_head_mp_kofi_2_2",
-          "arms": "rex_vm_arms_mp_kofi_2_2"
-        },
-        "4_1": {
-          "body": "rex_body_mp_kofi_4_1",
-          "head": "rex_head_mp_kofi_4_1",
-          "arms": "rex_vm_arms_mp_kofi_4_1"
+          "arms": "rex_vm_arms_mp_killstreak_argonaut",
+          "model_op": "killstreak_argonaut"
         }
       }
     },
     "kol": {
       "name": "Kol",
       "skins": {
-        "1_1": {
+        "kol_1_1": {
           "body": "rex_body_mp_kol_1_1",
           "head": "rex_head_mp_kol_1_1_high",
-          "arms": "rex_vm_arms_mp_kol_1_1"
-        }
-      }
-    },
-    "krampus": {
-      "name": "Krampus",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_krampus_1_1",
-          "head": "rex_head_mp_krampus_1_1_base",
-          "arms": "rex_vm_arms_mp_krampus_1_1",
-          "legs": "rex_viewlegs_mp_krampus_1_1"
-        }
-      }
-    },
-    "luca": {
-      "name": "Luca",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_luca_1_1",
-          "head": "rex_head_mp_luca_1_1",
-          "arms": "rex_vm_arms_mp_luca_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_luca_2_1",
-          "head": "rex_head_mp_luca_2_1",
-          "arms": "rex_vm_arms_mp_luca_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_luca_3_1",
-          "head": "rex_head_mp_luca_3_1_base",
-          "arms": "rex_vm_arms_mp_luca_3_1"
-        },
-        "3_2": {
-          "body": "rex_body_mp_luca_3_2",
-          "head": "rex_head_mp_luca_3_2",
-          "arms": "rex_vm_arms_mp_luca_3_2"
-        },
-        "3_3": {
-          "body": "rex_body_mp_luca_3_3",
-          "head": "rex_head_mp_luca_3_3",
-          "arms": "rex_vm_arms_mp_luca_3_3"
-        }
-      }
-    },
-    "m_banshee": {
-      "name": "Banshee",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_m_banshee_1_1",
-          "head": "rex_head_mp_m_banshee_1_1_base",
-          "arms": "rex_vm_arms_mp_m_banshee_1_1"
-        }
-      }
-    },
-    "m_dark_rituals": {
-      "name": "Dark Rituals",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_m_dark_rituals_1_1",
-          "head": "rex_head_mp_m_dark_rituals_1_1",
-          "arms": "rex_vm_arms_mp_m_dark_rituals_1_1"
-        }
-      }
-    },
-    "m_metal_mask": {
-      "name": "Metal Mask",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_m_metal_mask_1_1",
-          "head": "rex_head_mp_m_metal_mask_1_1_base",
-          "arms": "rex_vm_arms_mp_m_metal_mask_1_1"
-        }
-      }
-    },
-    "m_tacticool": {
-      "name": "Tacticool",
-      "skins": {
-        "2_1": {
-          "body": "rex_body_mp_m_tacticool_2_1",
-          "head": "rex_head_mp_m_tacticool_2_1_base",
-          "arms": "rex_vm_arms_mp_m_tacticool_2_1"
+          "arms": "rex_vm_arms_mp_kol_1_1",
+          "model_op": "kol"
         }
       }
     },
     "milsim_delta": {
       "name": "Milsim Delta",
       "skins": {
-        "1_1": {
+        "milsim_delta_1_1": {
           "body": "rex_body_mp_milsim_delta_1_1",
           "head": "rex_head_mp_milsim_delta_1_1",
-          "arms": "rex_vm_arms_mp_milsim_delta_1_1"
-        }
-      }
-    },
-    "milsim_fr_army_sniper": {
-      "name": "Milsim FR Army Sniper",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_fr_army_sniper_1_1",
-          "head": "rex_head_mp_milsim_fr_army_sniper_1_1",
-          "arms": "rex_vm_arms_mp_milsim_fr_army_sniper_1_1"
-        }
-      }
-    },
-    "milsim_ksk_amphibious": {
-      "name": "Milsim KSK Amphibious",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_ksk_amphibious_1_1",
-          "arms": "rex_vm_arms_mp_milsim_ksk_amphibious_1_1"
-        }
-      }
-    },
-    "milsim_ksk_arctic": {
-      "name": "Milsim KSK Arctic",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_ksk_arctic_1_1",
-          "head": "rex_head_mp_milsim_ksk_arctic_1_1",
-          "arms": "rex_vm_arms_mp_milsim_ksk_arctic_1_1"
+          "arms": "rex_vm_arms_mp_milsim_delta_1_1",
+          "model_op": "milsim_delta"
         }
       }
     },
     "milsim_ksm": {
       "name": "Milsim KSM",
       "skins": {
-        "1_1": {
+        "milsim_ksm_1_1": {
           "body": "rex_body_mp_milsim_ksm_1_1",
           "head": "rex_head_mp_milsim_ksm_1_1",
-          "arms": "rex_vm_arms_mp_milsim_ksm_1_1"
+          "arms": "rex_vm_arms_mp_milsim_ksm_1_1",
+          "model_op": "milsim_ksm"
         },
-        "1_2": {
+        "milsim_ksm_1_2": {
           "body": "rex_body_mp_milsim_ksm_1_2",
           "head": "rex_head_mp_milsim_ksm_1_2",
-          "arms": "rex_vm_arms_mp_milsim_ksm_1_2"
-        }
-      }
-    },
-    "milsim_navy_seal": {
-      "name": "Milsim Navy Seal",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_navy_seal_1_1",
-          "head": "rex_head_mp_milsim_navy_seal_1_1",
-          "arms": "rex_vm_arms_mp_milsim_navy_seal_1_1"
-        }
-      }
-    },
-    "milsim_sas": {
-      "name": "Milsim SAS",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_sas_1_1",
-          "head": "rex_head_mp_milsim_sas_1_1",
-          "arms": "rex_vm_arms_mp_milsim_sas_1_1"
+          "arms": "rex_vm_arms_mp_milsim_ksm_1_2",
+          "model_op": "milsim_ksm"
         }
       }
     },
     "milsim_shadowcomp": {
       "name": "Milsim Shadowcomp",
       "skins": {
-        "1_1": {
+        "milsim_shadowcomp_1_1": {
           "body": "rex_body_mp_milsim_shadowcomp_1_1",
           "head": "rex_head_mp_milsim_shadowcomp_1_1_base",
-          "arms": "rex_vm_arms_mp_milsim_shadowcomp_1_1"
-        }
-      }
-    },
-    "milsim_sk_ct": {
-      "name": "Milsim SK CT",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_sk_ct_1_1",
-          "head": "rex_head_mp_milsim_sk_ct_1_1_base",
-          "arms": "rex_vm_arms_mp_milsim_sk_ct_1_1"
-        }
-      }
-    },
-    "milsim_sk_sf": {
-      "name": "Milsim SK SF",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_sk_sf_1_1",
-          "head": "rex_head_mp_milsim_sk_sf_1_1",
-          "arms": "rex_vm_arms_mp_milsim_sk_sf_1_1"
-        }
-      }
-    },
-    "milsim_us_sf": {
-      "name": "Milsim US SF",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_us_sf_1_1",
-          "head": "rex_head_mp_milsim_us_sf_1_1_base",
-          "arms": "rex_vm_arms_mp_milsim_us_sf_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_milsim_us_sf_2_1",
-          "head": "rex_head_mp_milsim_us_sf_2_1",
-          "arms": "rex_vm_arms_mp_milsim_us_sf_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_milsim_us_sf_3_1",
-          "head": "rex_head_mp_milsim_us_sf_3_1",
-          "arms": "rex_vm_arms_mp_milsim_us_sf_3_1"
+          "arms": "rex_vm_arms_mp_milsim_shadowcomp_1_1",
+          "model_op": "milsim_shadowcomp"
         }
       }
     },
     "milsim_us_trainning": {
       "name": "Milsim US Trainning",
       "skins": {
-        "1_1": {
-          "body": "rex_body_mp_milsim_us_trainning_1_1"
+        "milsim_us_trainning_1_1": {
+          "body": "rex_body_mp_milsim_us_trainning_1_1",
+          "model_op": "milsim_us_trainning"
         }
       }
     },
     "milsim_xmas": {
       "name": "Milsim Xmas",
       "skins": {
-        "1_1": {
+        "milsim_xmas_1_1": {
           "body": "rex_body_mp_milsim_xmas_1_1",
           "head": "rex_head_mp_milsim_xmas_1_1",
-          "arms": "rex_vm_arms_mp_milsim_xmas_1_1"
+          "arms": "rex_vm_arms_mp_milsim_xmas_1_1",
+          "model_op": "milsim_xmas"
         },
-        "1_2": {
+        "milsim_xmas_1_2": {
           "body": "rex_body_mp_milsim_xmas_1_2",
           "head": "rex_head_mp_milsim_xmas_1_2",
-          "arms": "rex_vm_arms_mp_milsim_xmas_1_2"
+          "arms": "rex_vm_arms_mp_milsim_xmas_1_2",
+          "model_op": "milsim_xmas"
         }
       }
     },
     "minhee": {
       "name": "Minhee",
       "skins": {
-        "1_1": {
-          "body": "rex_body_mp_minhee_1_1",
-          "head": "rex_head_mp_minhee_1_1_base",
-          "arms": "rex_vm_arms_mp_minhee_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_minhee_2_1",
-          "head": "rex_head_mp_minhee_2_1_base",
-          "arms": "rex_vm_arms_mp_minhee_2_1"
-        },
-        "4_1": {
+        "minhee_4_1": {
           "body": "rex_body_mp_minhee_4_1",
           "head": "rex_head_mp_minhee_4_1_high",
-          "arms": "rex_vm_arms_mp_minhee_4_1"
+          "arms": "rex_vm_arms_mp_minhee_4_1",
+          "model_op": "minhee"
         },
-        "5_1": {
-          "body": "rex_body_mp_minhee_5_1",
-          "head": "rex_head_mp_minhee_5_1_base",
-          "arms": "rex_vm_arms_mp_minhee_5_1"
-        },
-        "5_2": {
-          "body": "rex_body_mp_minhee_5_2",
-          "head": "rex_head_mp_minhee_5_2",
-          "arms": "rex_vm_arms_mp_minhee_5_2"
-        },
-        "5_3": {
+        "minhee_5_3": {
           "body": "rex_body_mp_minhee_5_3",
           "head": "rex_head_mp_minhee_5_3",
-          "arms": "rex_vm_arms_mp_minhee_5_3"
+          "arms": "rex_vm_arms_mp_minhee_5_3",
+          "model_op": "minhee"
         }
       }
     },
     "niklaus": {
       "name": "Niklaus",
       "skins": {
-        "1_2": {
+        "niklaus_1_2": {
           "body": "rex_body_mp_niklaus_1_2",
           "head": "rex_head_mp_niklaus_1_2_base",
-          "arms": "rex_vm_arms_mp_niklaus_1_2"
+          "arms": "rex_vm_arms_mp_niklaus_1_2",
+          "model_op": "niklaus"
         },
-        "2_1": {
+        "niklaus_2_1": {
           "body": "rex_body_mp_niklaus_2_1",
           "head": "rex_head_mp_niklaus_2_1",
-          "arms": "rex_vm_arms_mp_niklaus_2_1"
+          "arms": "rex_vm_arms_mp_niklaus_2_1",
+          "model_op": "niklaus"
         }
       }
     },
     "nk_boss": {
       "name": "NK Boss",
       "skins": {
-        "default": {
+        "nk_boss_default": {
           "body": "rex_body_mp_nk_boss",
-          "head": "rex_head_mp_nk_boss"
+          "head": "rex_head_mp_nk_boss",
+          "model_op": "nk_boss"
         }
       }
     },
     "ohji": {
       "name": "Ohji",
       "skins": {
-        "1_1": {
+        "ohji_1_1": {
           "body": "rex_body_mp_ohji_1_1",
           "head": "rex_head_mp_ohji_base",
-          "arms": "rex_vm_arms_mp_ohji_1_1"
+          "arms": "rex_vm_arms_mp_ohji_1_1",
+          "model_op": "ohji"
         },
-        "1_2": {
+        "ohji_1_2": {
           "body": "rex_body_mp_ohji_1_2",
           "head": "rex_head_mp_ohji_1_2",
-          "arms": "rex_vm_arms_mp_ohji_1_2"
+          "arms": "rex_vm_arms_mp_ohji_1_2",
+          "model_op": "ohji"
         },
-        "3_1": {
+        "ohji_3_1": {
           "body": "rex_body_mp_ohji_3_1",
           "head": "rex_head_mp_ohji_base",
           "arms": "rex_vm_arms_mp_ohji_3_1",
-          "legs": "rex_viewlegs_mp_ohji_3_1"
-        },
-        "5_1": {
-          "body": "rex_body_mp_ohji_5_1",
-          "head": "rex_head_mp_ohji_5_1_base",
-          "arms": "rex_vm_arms_mp_ohji_5_1"
-        },
-        "5_2": {
-          "body": "rex_body_mp_ohji_5_2",
-          "head": "rex_head_mp_ohji_5_2",
-          "arms": "rex_vm_arms_mp_ohji_5_2"
-        }
-      }
-    },
-    "park": {
-      "name": "Park",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_park_1_1",
-          "arms": "rex_vm_arms_mp_park_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_park_2_1",
-          "head": "rex_head_mp_park_2_1",
-          "arms": "rex_vm_arms_mp_park_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_park_3_1",
-          "head": "rex_head_mp_park_3_1_high",
-          "arms": "rex_vm_arms_mp_park_3_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_park_4_1",
-          "head": "rex_head_mp_park_4_1_base",
-          "arms": "rex_vm_arms_mp_park_4_1"
-        },
-        "4_2": {
-          "body": "rex_body_mp_park_4_2",
-          "head": "rex_head_mp_park_4_2",
-          "arms": "rex_vm_arms_mp_park_4_2"
-        }
-      }
-    },
-    "prestige": {
-      "name": "Prestige",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_prestige_1_1",
-          "head": "rex_head_mp_prestige_1_1_base",
-          "arms": "rex_vm_arms_mp_prestige_1_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_prestige_3_1",
-          "head": "rex_head_mp_prestige_3_1",
-          "arms": "rex_vm_arms_mp_prestige_3_1"
-        },
-        "3_2": {
-          "body": "rex_body_mp_prestige_3_2",
-          "head": "rex_head_mp_prestige_3_2",
-          "arms": "rex_vm_arms_mp_prestige_3_2"
-        },
-        "5_1": {
-          "body": "rex_body_mp_prestige_5_1",
-          "head": "rex_head_mp_prestige_5_1",
-          "arms": "rex_vm_arms_mp_prestige_5_1"
-        },
-        "5_2": {
-          "body": "rex_body_mp_prestige_5_2",
-          "head": "rex_head_mp_prestige_5_2",
-          "arms": "rex_vm_arms_mp_prestige_5_2"
-        },
-        "7_1": {
-          "body": "rex_body_mp_prestige_7_1",
-          "head": "rex_head_mp_prestige_7_1",
-          "arms": "rex_vm_arms_mp_prestige_7_1"
-        },
-        "7_2": {
-          "body": "rex_body_mp_prestige_7_2",
-          "head": "rex_head_mp_prestige_7_2",
-          "arms": "rex_vm_arms_mp_prestige_7_2"
-        },
-        "9_1": {
-          "body": "rex_body_mp_prestige_9_1",
-          "head": "rex_head_mp_prestige_9_1",
-          "arms": "rex_vm_arms_mp_prestige_9_1"
-        },
-        "9_2": {
-          "body": "rex_body_mp_prestige_9_2",
-          "head": "rex_head_mp_prestige_9_2",
-          "arms": "rex_vm_arms_mp_prestige_9_2"
-        }
-      }
-    },
-    "price": {
-      "name": "Price",
-      "skins": {
-        "3_1": {
-          "body": "rex_body_mp_price_3_1",
-          "head": "rex_head_mp_price_3_1_high",
-          "arms": "rex_vm_arms_mp_price_3_1"
-        }
-      }
-    },
-    "price_vault": {
-      "name": "Price Vault",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_price_vault_1_1",
-          "head": "rex_head_mp_price_vault_1_1_base"
-        }
-      }
-    },
-    "reece": {
-      "name": "Reece",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_reece_1_1",
-          "head": "rex_head_mp_reece_1_1",
-          "arms": "rex_vm_arms_mp_reece_1_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_reece_4_1",
-          "head": "rex_head_mp_reece_4_1",
-          "arms": "rex_vm_arms_mp_reece_4_1"
-        }
-      }
-    },
-    "scorpio": {
-      "name": "Scorpio",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_scorpio_1_1",
-          "head": "rex_head_mp_scorpio_1_1",
-          "arms": "rex_vm_arms_mp_scorpio_1_1"
-        }
-      }
-    },
-    "simone": {
-      "name": "Simone",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_simone_1_1",
-          "head": "rex_head_mp_simone_1_1_base",
-          "arms": "rex_vm_arms_mp_simone_1_1"
-        },
-        "1_2": {
-          "body": "rex_body_mp_simone_1_2",
-          "head": "rex_head_mp_simone_1_2",
-          "arms": "rex_vm_arms_mp_simone_1_2"
-        },
-        "2_1": {
-          "body": "rex_body_mp_simone_2_1",
-          "head": "rex_head_mp_simone_base",
-          "arms": "rex_vm_arms_mp_simone_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_simone_3_1",
-          "head": "rex_head_mp_simone_3_1_base",
-          "arms": "rex_vm_arms_mp_simone_3_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_simone_4_1",
-          "head": "rex_head_mp_simone_4_1_base",
-          "arms": "rex_vm_arms_mp_simone_4_1"
-        },
-        "5_1": {
-          "body": "rex_body_mp_simone_5_1",
-          "head": "rex_head_mp_simone_5_1_base",
-          "arms": "rex_vm_arms_mp_simone_5_1"
-        }
-      }
-    },
-    "snake": {
-      "name": "Snake",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_snake_1_1",
-          "head": "rex_head_mp_snake_1_1_high",
-          "arms": "rex_vm_arms_mp_snake_1_1"
-        }
-      }
-    },
-    "uctf": {
-      "name": "UCTF",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_uctf_1_1",
-          "head": "rex_head_mp_uctf_1_1_base",
-          "arms": "rex_vm_arms_mp_uctf_1_1",
-          "legs": "rex_viewlegs_mp_uctf_1_1"
-        }
-      }
-    },
-    "valen": {
-      "name": "Valen",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_valen_1_1",
-          "head": "rex_head_mp_valen_1_1_base",
-          "arms": "rex_vm_arms_mp_valen_1_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_valen_4_1",
-          "head": "rex_head_mp_valen_4_1",
-          "arms": "rex_vm_arms_mp_valen_4_1"
-        },
-        "5_1": {
-          "body": "rex_body_mp_valen_5_1",
-          "head": "rex_head_mp_valen_5_1_high",
-          "arms": "rex_vm_arms_mp_valen_5_1"
-        }
-      }
-    },
-    "valeria": {
-      "name": "Valeria",
-      "skins": {
-        "2_1": {
-          "body": "rex_body_mp_valeria_2_1",
-          "head": "rex_head_mp_valeria_2_1",
-          "arms": "rex_vm_arms_mp_valeria_2_1"
-        },
-        "4_1": {
-          "body": "rex_body_mp_valeria_4_1",
-          "head": "rex_head_mp_valeria_4_1_base"
-        }
-      }
-    },
-    "velikan": {
-      "name": "Velikan",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_velikan_1_1",
-          "head": "rex_head_mp_velikan_1_1",
-          "arms": "rex_vm_arms_mp_velikan_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_velikan_2_1",
-          "head": "rex_head_mp_velikan_2_1",
-          "arms": "rex_vm_arms_mp_velikan_2_1"
-        },
-        "3_1": {
-          "body": "rex_body_mp_velikan_3_1",
-          "head": "rex_head_mp_velikan_3_1",
-          "arms": "rex_vm_arms_mp_velikan_3_1"
-        },
-        "3_2": {
-          "body": "rex_body_mp_velikan_3_2",
-          "head": "rex_head_mp_velikan_3_2",
-          "arms": "rex_vm_arms_mp_velikan_3_2"
-        },
-        "3_3": {
-          "body": "rex_body_mp_velikan_3_3",
-          "arms": "rex_vm_arms_mp_velikan_3_3"
-        },
-        "4_1": {
-          "body": "rex_body_mp_velikan_4_1",
-          "head": "rex_head_mp_velikan_4_1",
-          "arms": "rex_vm_arms_mp_velikan_4_1"
-        }
-      }
-    },
-    "west": {
-      "name": "West",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_west_1_1",
-          "head": "rex_head_mp_west_1_1_base",
-          "arms": "rex_vm_arms_mp_west_1_1"
-        }
-      }
-    },
-    "xero": {
-      "name": "Xero",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_xero_1_1",
-          "head": "rex_head_mp_xero_1_1",
-          "arms": "rex_vm_arms_mp_xero_1_1"
-        },
-        "1_2": {
-          "body": "rex_body_mp_xero_1_2",
-          "head": "rex_head_mp_xero_1_2",
-          "arms": "rex_vm_arms_mp_xero_1_2"
-        },
-        "1_3": {
-          "body": "rex_body_mp_xero_1_3",
-          "head": "rex_head_mp_xero_1_3_base",
-          "arms": "rex_vm_arms_mp_xero_1_3"
+          "legs": "rex_viewlegs_mp_ohji_3_1",
+          "model_op": "ohji"
         }
       }
     },
     "yara": {
       "name": "Yara",
       "skins": {
-        "1_1": {
+        "yara_1_1": {
           "body": "rex_body_mp_yara_1_1",
-          "arms": "rex_vm_arms_mp_yara_1_1"
-        }
-      }
-    },
-    "zimo": {
-      "name": "Zimo",
-      "skins": {
-        "1_1": {
-          "body": "rex_body_mp_zimo_1_1",
-          "head": "rex_head_mp_zimo_1_1_base",
-          "arms": "rex_vm_arms_mp_zimo_1_1",
-          "legs": "rex_viewlegs_mp_zimo_1_1"
-        },
-        "2_1": {
-          "body": "rex_body_mp_zimo_2_1",
-          "head": "rex_head_mp_zimo_2_1_high",
-          "arms": "rex_vm_arms_mp_zimo_2_1"
+          "arms": "rex_vm_arms_mp_yara_1_1",
+          "model_op": "yara"
         }
       }
     }

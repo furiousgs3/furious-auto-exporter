@@ -331,7 +331,7 @@ class MainWindow(QMainWindow):
         self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
         self.job.hinted.connect(self.overlay.set_detail)
         self.job.stepped.connect(lambda i, t: (self.overlay.set_title(t), self.overlay.set_detail("")))
-        self.overlay.start("Getting " + op["name"] + " ready", "", cancellable=True)
+        self.overlay.start("Getting " + op["name"] + (" · " + op["skin_name"] if op.get("skin_name") else "") + " ready", "", cancellable=True)
         self.job.done.connect(lambda res: (self.characters.log.appendPlainText("Done: " + res["path"]),
                                            self.render_skin(op, res.get("files") or [res["path"]]),
                                            self.pill_saluki.set("Saluki · exported", theme.OK), self._end_job()))
@@ -343,7 +343,7 @@ class MainWindow(QMainWindow):
     def render_skin(self, op, casts):
         """Front picture of the exported skin for its tile (unless the game's icon is there)."""
         code, skin = op["codename"], op.get("skin")
-        if not skin or thumbs.skin_icon(code, skin):
+        if not skin or thumbs.skin_icon(skin):
             return
         body = [c for c in casts if "_body_" in Path(c).name.lower() or "_head_" in Path(c).name.lower()] or casts
         exe = self.cfg.blender_exe
@@ -353,7 +353,7 @@ class MainWindow(QMainWindow):
             exe = exe or (blender.find_blenders() or [(None, None)])[0][0]
             if not exe:
                 raise RuntimeError("no Blender")
-            return thumbs.render(exe, body, code, out=thumbs.char_thumb(code, skin), kind="character")
+            return thumbs.render(exe, body, code, out=thumbs.char_thumb(skin), kind="character")
         t = Job(work, self)
         t.done.connect(lambda _p: self.characters.reload_pictures())
         t.failed.connect(lambda msg: self.characters.log.appendPlainText("Could not render the skin picture: " + msg[-200:]))
