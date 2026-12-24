@@ -128,7 +128,7 @@ def _parent_to_bone(obj, arm, bone, world):
 _CAM_FROM_VIEW = Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
-def build_scene(context, anim_path, lens=22.0, pitch=-16.0, yaw=-6.0):
+def build_scene(context, anim_path, lens=22.0, pitch=-22.0, yaw=-12.0, offset=(-5.0, 10.0, 4.0)):
     arms, weapon = find_rigs(context)
     if arms is None:
         raise RuntimeError("Import first-person arms first (an armature with tag_view)")
@@ -165,10 +165,11 @@ def build_scene(context, anim_path, lens=22.0, pitch=-16.0, yaw=-6.0):
     cam.data.lens = lens
     cam.data.clip_start, cam.data.clip_end = 0.005, 200.0
     eye = arms.matrix_world @ arms.pose.bones[view].matrix
-    # The game draws the viewmodel with its own field of view; a real camera on the eye sees the
-    # weapon low in the frame. Tilt down a little and turn toward the weapon side to frame it.
+    # The game draws the viewmodel with its own field of view and hip offset, which are not in the
+    # files: a camera exactly on the eye looks straight down the top of the weapon. Move it a little
+    # back, left and up (offset, cm: forward, left, up), then tilt down and turn toward the weapon.
     tilt = Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(-pitch), 4, "Y")
-    loc, rot, _ = (eye @ tilt @ _CAM_FROM_VIEW).decompose()
+    loc, rot, _ = (eye @ Matrix.Translation(Vector(offset)) @ tilt @ _CAM_FROM_VIEW).decompose()
     _parent_to_bone(cam, arms, view, Matrix.LocRotScale(loc, rot, None))
     sc.camera = cam
 
