@@ -230,6 +230,32 @@ def settle_hands(context, arms, weapon, frame=1, max_push=0.03):
     return moved
 
 
+def transfer_pose(src, dst, root="j_spine4"):
+    """Poses dst like src below the root bone: every bone of dst's root subtree that src also has gets
+    src's transform relative to the root. Moves a first-person pose (arms, hands, j_gun) onto a full
+    body skeleton. Returns how many bones were set."""
+    if root not in src.pose.bones or root not in dst.pose.bones:
+        return 0
+    s_root = src.pose.bones[root].matrix.copy()
+    d_root = dst.pose.bones[root].matrix.copy()
+    to_dst = d_root @ s_root.inverted()
+    done = 0
+
+    def walk(pb):
+        nonlocal done
+        for child in pb.children:
+            other = src.pose.bones.get(child.name)
+            if other is not None:
+                m = to_dst @ other.matrix
+                child.matrix = Matrix.LocRotScale(child.matrix.to_translation() if child.name.startswith("j_proc")
+                                                  else m.to_translation(), m.to_quaternion(), None)
+                bpy.context.view_layer.update()
+                done += 1
+            walk(child)
+    walk(dst.pose.bones[root])
+    return done
+
+
 def find_rigs(context):
     """(arms, weapon) armatures in the scene: arms have tag_view and a right wrist; the weapon's
     root bone is j_gun."""
@@ -330,8 +356,9 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     return {"bones": n, "weapon": weapon.name if weapon else None, "settled": settled}
 
 
-def _lights(context, target, cam_loc, cam_rot):
-    """Key (20 W), rim (30 W, the white edge) and fill (5 W) area lights aimed at the weapon."""
+def _lights(context, target, cam_loc, cam_rot, scale=1.0):
+    """Key (20 W), rim (30 W, the white edge) and fill (5 W) area lights aimed at the weapon.
+    scale spreads them for bigger subjects (a whole character), keeping the same light on it."""
     col = bpy.data.collections.get("FAE FPP Lights")
     if col is None:
         col = bpy.data.collections.new("FAE FPP Lights")
@@ -350,8 +377,8 @@ def _lights(context, target, cam_loc, cam_rot):
             data = bpy.data.lights.new("FAE " + name, "AREA")
             obj = bpy.data.objects.new("FAE " + name, data)
             col.objects.link(obj)
-        obj.data.energy, obj.data.shape, obj.data.size = watts, "DISK", size
-        obj.location = target + offset
+        obj.data.energy, obj.data.shape, obj.data.size = watts * scale * scale, "DISK", size * scale
+        obj.location = target + offset * scale
         con = obj.constraints.get("FAE Aim") or obj.constraints.new("TRACK_TO")
         con.name, con.target = "FAE Aim", aim
         con.track_axis, con.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"

@@ -67,8 +67,17 @@ class StudioPage(QWidget):
                             "then open them in Blender or render straight away.", "muted", wrap=True))
         lay.addSpacing(8)
 
+        self.subject = self._combo(lay, "SHOT", "First person: arms and weapon from the eye. Full character: the "
+                                   "operator's whole body holding the weapon in the same pose.")
+        self.subject.addItem("First person", "fpp")
+        self.subject.addItem("Full character", "character")
         self.weapon = self._combo(lay, "WEAPON", "Merged weapons from your Exports library")
         self.camo = self._combo(lay, "CAMO", "Camos you exported with Saluki")
+        self.op_caption = label("OPERATOR", "lbl")
+        self.operator = QComboBox()
+        self.operator.setToolTip("Skins from your Exports library (body and head)")
+        lay.addWidget(self.op_caption)
+        lay.addWidget(self.operator)
         self.arms = self._combo(lay, "ARMS", "First-person arms: an operator's rex_vm_arms_* or the default viewhands")
         self.pose = self._combo(lay, "POSE", "The weapon's animations you exported with Saluki")
         self.pose_hint = label("", "muted", wrap=True)
@@ -147,6 +156,9 @@ class StudioPage(QWidget):
         outer.addWidget(right, 1)
 
         self.weapon.currentIndexChanged.connect(lambda _i: self._fill_poses())
+        self.subject.currentIndexChanged.connect(lambda _i: self._subject_changed())
+        self.operator.currentIndexChanged.connect(lambda _i: self._update_buttons())
+        self._subject_changed()
         self.pose.currentIndexChanged.connect(lambda _i: self._update_buttons())
 
     # -- helpers ---------------------------------------------------------------------------
@@ -157,6 +169,18 @@ class StudioPage(QWidget):
         c.setToolTip(tip)
         lay.addWidget(c)
         return c
+
+    def character_mode(self):
+        return self.subject.currentData() == "character"
+
+    def _subject_changed(self):
+        char = self.character_mode()
+        for w in (self.op_caption, self.operator):
+            w.setVisible(char)
+        self.camera.setEnabled(not char)
+        if char and self.aspect.checkedId() == 0:
+            self.aspect.button(3).setChecked(True)          # 4:5 suits a standing figure
+        self._update_buttons()
 
     def refresh(self):
         """Re-reads the library, camos, arms and animations (called when the page opens)."""
@@ -194,6 +218,20 @@ class StudioPage(QWidget):
                 self.camo.addItem(camolib.pretty(n), n)
         self.camo.setCurrentIndex(max(0, self.camo.findData(cur)))
 
+        cur = self.operator.currentData()
+        self.operator.clear()
+        for e in history.load():
+            if e.get("kind") != "character" or not history.exists(e):
+                continue
+            body, head, arms = studio.character_parts(e.get("files", []))
+            if body:
+                self.operator.addItem(e.get("name", "") + (f"  ·  {e['detail']}" if e.get("detail") else ""),
+                                      {"body": body, "head": head, "arms": arms})
+        if not self.operator.count():
+            self.operator.addItem("Export a skin first (Characters page)", None)
+        i = next((k for k in range(self.operator.count()) if self.operator.itemData(k) == cur), 0)
+        self.operator.setCurrentIndex(i)
+
         cur = self.arms.currentData()
         self.arms.clear()
         for text, path in studio.find_arms(export_dir):
@@ -227,6 +265,8 @@ class StudioPage(QWidget):
 
     def _update_buttons(self):
         ok = bool(self.weapon.currentData() and self.arms.currentData() and self.pose.currentData())
+        if self.character_mode():
+            ok = ok and bool(self.operator.currentData())
         for b in (self.go, self.shot, self.video):
             b.setEnabled(ok and not getattr(self, "_busy", False))
         still = (self.pose.currentData() or "").endswith(studio.ADS) or "idle" in (self.pose.currentData() or "")
@@ -248,6 +288,12 @@ class StudioPage(QWidget):
     def message(self):
         w = self.weapon.currentData()
         aspect = studio.ASPECTS[max(0, self.aspect.checkedId())]
+        if self.character_mode():
+            op = self.operator.currentData()
+            return studio.character_msg(op["body"], op["head"], op.get("arms") or self.arms.currentData(),
+                                        w["path"], self.pose.currentData(), self.camo.currentData() or "",
+                                        self.look.currentData(), aspect, self.transparent.isChecked(),
+                                        self.quality.currentData())
         return studio.studio_msg(self.arms.currentData(), w["path"], self.pose.currentData(),
                                  self.camo.currentData() or "", self.camera.currentData(), self.look.currentData(),
                                  aspect, self.transparent.isChecked(), self.quality.currentData())
@@ -261,7 +307,8 @@ class StudioPage(QWidget):
             return
         w = self.weapon.currentData()
         pose = Path(self.pose.currentData().replace(studio.ADS, "_ads")).stem.split("_", 3)[-1]
-        name = f"{Path(w['path']).stem.replace('_merged', '')}_{pose}_{self.camera.currentData()}"
+        view = "character" if self.character_mode() else self.camera.currentData()
+        name = f"{Path(w['path']).stem.replace('_merged', '')}_{pose}_{view}"
         aspect = studio.ASPECTS[max(0, self.aspect.checkedId())].replace(":", "x")
         out = studio.renders_dir(self.cfg.saluki_export_dir) / f"{name}_{aspect}.{'mp4' if video else 'png'}"
         n = 2

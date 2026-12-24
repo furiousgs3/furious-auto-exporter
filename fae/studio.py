@@ -124,6 +124,22 @@ def studio_msg(arms, weapon, anim, camo="", camera="game", look="dark", aspect="
             "transparent": bool(transparent), "quality": quality, "ads": ads}
 
 
+def character_msg(body, head, arms, weapon, anim, camo="", look="dark", aspect="4:5", transparent=True,
+                  quality="final", angle=35.0):
+    anim = str(anim)
+    if anim.endswith(ADS):
+        anim = anim[:-len(ADS)]
+    return {"cmd": "character", "body": str(body), "head": str(head or ""), "arms": str(arms),
+            "weapon": str(weapon), "anim": anim, "camo": camo or "", "look": look, "aspect": aspect,
+            "transparent": bool(transparent), "quality": quality, "angle": float(angle)}
+
+
+def character_parts(files):
+    """(body, head, arms) .cast paths from a character export's files ('' when missing)."""
+    pick = lambda tag: next((f for f in files if tag in Path(f).name.lower()), "")
+    return pick("_body_"), pick("_head_"), pick("_vm_arms_")
+
+
 def send_to_blender(msg):
     """Builds the scene in the linked Blender. Returns the add-on's reply."""
     return link.send(msg, timeout=600)
@@ -145,7 +161,12 @@ def render(exe, msg, out, video=False, on_line=None, should_stop=None):
     expr = ("import bpy, importlib, json\n"
             f"s = importlib.import_module({ADDON_MODULE + '.studio'!r})\n"
             f"m = json.loads({json.dumps(msg)!r})\n"
-            "s.build(bpy.context, m['arms'], m['weapon'], m['anim'], camo=m['camo'], camera=m['camera'],\n"
+            "if m['cmd'] == 'character':\n"
+            "    s.build_character(bpy.context, m['body'], m['head'], m['arms'], m['weapon'], m['anim'],\n"
+            "        camo=m['camo'], look=m['look'], aspect=m['aspect'], transparent=m['transparent'],\n"
+            "        quality=m['quality'], angle=m['angle'])\n"
+            "else:\n"
+            "    s.build(bpy.context, m['arms'], m['weapon'], m['anim'], camo=m['camo'], camera=m['camera'],\n"
             "        look=m['look'], aspect=m['aspect'], transparent=m['transparent'], quality=m['quality'],\n"
             "        ads=m.get('ads', False))\n"
             f"s.render(bpy.context, {str(out)!r}, video={bool(video)!r})\n")

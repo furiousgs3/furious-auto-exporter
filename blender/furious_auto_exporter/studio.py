@@ -63,7 +63,7 @@ def _color(scene, look):
     vs.exposure = 0.1 if look == "hdri" else 0.0
 
 
-def look_and_output(scene, look="dark", aspect="16:9", transparent=True, quality="final"):
+def look_and_output(scene, look="dark", aspect="16:9", transparent=True, quality="final", reframe=True):
     _world(scene, look)
     _color(scene, look)
     scene.render.film_transparent = bool(transparent)
@@ -71,7 +71,7 @@ def look_and_output(scene, look="dark", aspect="16:9", transparent=True, quality
     scene.render.resolution_x, scene.render.resolution_y = w, h
     scene.render.resolution_percentage = 100 if quality == "final" else 50
     cam = scene.camera
-    if cam is not None and h > w:
+    if cam is not None and h > w and reframe:
         # tall frames (reels): keep the landscape framing's width so the whole weapon stays in,
         # center it and push it down a little
         cam.data.sensor_fit = "HORIZONTAL"
@@ -157,6 +157,83 @@ def build(context, arms_path, weapon_path, anim_path, camo="", camera="game", lo
     look_and_output(ctx.scene, look, aspect, transparent, quality)
     info.update(scene=ctx.scene.name, camo_materials=camo_done)
     return info
+
+
+def build_character(context, body_path, head_path, arms_path, weapon_path, anim_path, camo="", look="dark",
+                    aspect="4:5", transparent=True, quality="final", angle=35.0):
+    """The whole operator holding the weapon: the first-person animation poses the arms rig, and the
+    pose is moved onto the body (arms, hands and weapon relative to the chest). Camera in front,
+    turned by angle degrees."""
+    from mathutils import Matrix, Vector
+    import math
+    from . import apply_named_camo
+    scene = bpy.data.scenes.new("FAE Character")
+    if context.window is not None:
+        context.window.scene = scene
+    else:
+        old = context.scene
+        for o in list(old.objects):
+            bpy.data.objects.remove(o)
+        bpy.data.scenes.remove(scene)
+        scene = old
+    ctx = bpy.context
+    before = set(bpy.data.objects)
+    importer.import_cast(ctx, arms_path)
+    arms_objs = set(bpy.data.objects) - before
+    arms = next(o for o in arms_objs if o.type == "ARMATURE")
+    importer.import_cast(ctx, body_path)
+    if head_path:
+        importer.import_cast(ctx, head_path)
+    body = max((o for o in bpy.data.objects if o.type == "ARMATURE" and o not in arms_objs
+                and "j_spine4" in o.data.bones and "j_gun" in o.data.bones),
+               key=lambda o: len(o.data.bones))
+    root = bpy.data.objects.new("FAE Character", None)
+    ctx.scene.collection.objects.link(root)
+    root.scale = (0.01, 0.01, 0.01)                   # centimeters -> meters
+    body.parent = root
+    cols, _b = importer.import_cast(ctx, weapon_path)
+    weapon = next(o for c in cols for o in c.all_objects if o.type == "ARMATURE")
+    anim, rate = fpp.read_anim(anim_path)
+    fpp.apply_anim(arms, anim, rate, name="FAE Arms Pose")
+    frames = [f for c in anim.values() for k in c.values() for f in k[1]]
+    ctx.scene.frame_start, ctx.scene.frame_end = 1, 1 + int(max(frames or [0]))
+    ctx.scene.frame_set(1)
+    ctx.view_layer.update()
+    n = fpp.transfer_pose(arms, body)
+    wroot = next(b for b in weapon.data.bones if b.parent is None)
+    fpp.apply_anim(weapon, anim, rate, skip={wroot.name}, name="FAE Weapon Pose")
+    world = body.matrix_world @ body.pose.bones["j_gun"].matrix @ wroot.matrix_local.inverted()
+    fpp._parent_to_bone(weapon, body, "j_gun", world)
+    for o in arms_objs:                               # the arms rig only lent its pose
+        bpy.data.objects.remove(o)
+    if camo:
+        objs = {o for c in cols for o in c.all_objects}
+        for o in ctx.view_layer.objects:
+            o.select_set(o in objs)
+        apply_named_camo(ctx, camo)
+    # camera: in front, a little above, turned toward the weapon side, far enough to fit the body
+    ctx.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in ctx.scene.objects if o.type == "MESH" for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    target = (lo + hi) / 2
+    height = max(0.5, hi.z - lo.z)
+    a = math.radians(angle)
+    cam = bpy.data.objects.new("FAE Character Camera", bpy.data.cameras.new("FAE Character Camera"))
+    ctx.scene.collection.objects.link(cam)
+    cam.data.lens = 50
+    w, h = ASPECTS.get(aspect, ASPECTS["4:5"])
+    half = math.atan(18.0 / 50.0) if h >= w else math.atan(18.0 / 50.0 * h / w)   # vertical half angle
+    dist = (height / 2) / math.tan(half) * 1.12
+    eye = target + Vector((math.cos(a), -math.sin(a), 0.12)).normalized() * dist
+    cam.data.clip_start, cam.data.clip_end = 0.01, dist * 20
+    cam.location = eye
+    cam.rotation_euler = (target - eye).to_track_quat("-Z", "Y").to_euler()
+    ctx.scene.camera = cam
+    loc, rot, _s = cam.matrix_world.decompose()
+    fpp._lights(ctx, target, loc, rot, scale=3.0)
+    look_and_output(ctx.scene, look, aspect, transparent, quality, reframe=False)
+    return {"bones": n, "weapon": weapon.name, "scene": ctx.scene.name}
 
 
 def render(context, out_path, video=False):
