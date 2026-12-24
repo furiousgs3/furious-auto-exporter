@@ -10,8 +10,10 @@ Models are in centimeters; the scene root scales them to meters so light values 
 """
 import math
 import os
+import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 from . import castfile
 
@@ -99,6 +101,128 @@ def apply_anim(arm_obj, anim, rate=30.0, skip=(), name="FAE Pose"):
     return moved
 
 
+_FINGERS = ("wrist", "meta", "index", "mid", "ring", "pinky", "thumb", "webbing", "knuckle", "palm")
+
+
+def _weapon_bvh(depsgraph, weapon):
+    bm = bmesh.new()
+    for o in weapon.children_recursive:
+        if o.type != "MESH":
+            continue
+        ev = o.evaluated_get(depsgraph)
+        me = ev.to_mesh()
+        me.transform(o.matrix_world)
+        bm.from_mesh(me)
+        ev.to_mesh_clear()
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return tree
+
+
+def _hand_points(depsgraph, arms, side):
+    """World positions of the vertices that mostly follow one hand (wrist and fingers)."""
+    pts = []
+    for o in arms.children:
+        if o.type != "MESH":
+            continue
+        idx = {g.index for g in o.vertex_groups
+               if "_" + side + "_" in g.name + "_" and "twist" not in g.name
+               and not g.name.startswith("tag_") and any(f in g.name for f in _FINGERS)}
+        if not idx:
+            continue
+        ev = o.evaluated_get(depsgraph)
+        me = ev.to_mesh()
+        for v, ev_v in zip(o.data.vertices, me.vertices):
+            if sum(g.weight for g in v.groups if g.group in idx) > 0.5:
+                pts.append(o.matrix_world @ ev_v.co)
+        ev.to_mesh_clear()
+    return pts
+
+
+def _depth(tree, pts, d):
+    """How far the points (moved by d) sink into the weapon: (count inside, summed depth)."""
+    n, total = 0, 0.0
+    for p in pts:
+        q = p + d
+        loc, nor, _i, dist = tree.find_nearest(q, 0.05)
+        if loc is not None and nor.dot(q - loc) < 0:
+            n, total = n + 1, total + dist
+    return n, total
+
+
+def _two_bone_ik(arms, upper, lower, end, target):
+    """Moves the end bone's head to target (armature space) by turning upper and lower in the plane
+    the arm already bends in; the end bone keeps its orientation."""
+    pu, pl, pe = (arms.pose.bones[n] for n in (upper, lower, end))
+    keep = pe.matrix.copy()
+    s, e, w = pu.head.copy(), pl.head.copy(), pe.head.copy()
+    a, b = (e - s).length, (w - e).length
+    c = min((target - s).length, a + b - 1e-4)
+    axis = (target - s).normalized()
+    bend = ((e - s) - axis * (e - s).dot(axis))
+    bend = bend.normalized() if bend.length > 1e-6 else (w - s).cross(axis).normalized()
+    cos_a = max(-1.0, min(1.0, (a * a + c * c - b * b) / (2 * a * c)))
+    e_new = s + axis * (a * cos_a) + bend * (a * math.sqrt(max(0.0, 1 - cos_a * cos_a)))
+    r1 = (e - s).rotation_difference(e_new - s).to_matrix().to_4x4()
+    pivot = Matrix.Translation(s) @ r1 @ Matrix.Translation(-s)
+    pu.matrix = pivot @ pu.matrix
+    bpy.context.view_layer.update()
+    w1 = pe.head.copy()
+    r2 = (w1 - e_new).rotation_difference(target - e_new).to_matrix().to_4x4()
+    pivot = Matrix.Translation(e_new) @ r2 @ Matrix.Translation(-e_new)
+    pl.matrix = pivot @ pl.matrix
+    bpy.context.view_layer.update()
+    pe.matrix = Matrix.LocRotScale(target, keep.to_quaternion(), keep.to_scale())
+    bpy.context.view_layer.update()
+
+
+def settle_hands(context, arms, weapon, frame=1, max_push=0.03):
+    """Pushes the left hand out of the weapon by the smallest move that stops it sinking in (the
+    animation is made for the default barrel and grip; other attachments are thicker), keyed on
+    frame. Distances are in world meters. Returns {side: centimeters moved}."""
+    depsgraph = context.evaluated_depsgraph_get()
+    tree = _weapon_bvh(depsgraph, weapon)
+    fwd = (weapon.matrix_world.to_quaternion() @ Vector((1, 0, 0))).normalized()
+    to_arm = arms.matrix_world.inverted()
+    moved = {}
+    for side in ("le",):        # the weapon hangs from the right hand, so only the left one moves
+        names = ("j_shoulder_" + side, "j_elbow_" + side, "j_wrist_" + side)
+        if not all(n in arms.pose.bones for n in names):
+            continue
+        pts = _hand_points(depsgraph, arms, side)
+        if not pts:
+            continue
+        n0, cost0 = _depth(tree, pts, Vector())
+        if n0 <= 2:
+            continue
+        # directions square to the barrel at growing distances; keep the move that leaves the least
+        # skin inside, with a small price per centimeter so the hand moves no more than it needs
+        up = Vector((0, 0, 1)) - fwd * fwd.z
+        up.normalize()
+        left = fwd.cross(up)
+        dirs = [math.cos(t) * left + math.sin(t) * up
+                for t in (math.radians(a) for a in range(0, 360, 20))]
+        price = cost0 * 0.15 / 0.01            # 1 cm costs 15% of the starting overlap
+        best = (Vector(), cost0)
+        steps = 12
+        for i in range(1, steps + 1):
+            r = max_push * i / steps
+            for d in dirs:
+                _n, cost = _depth(tree, pts, d * r)
+                if cost + price * r < best[1] + price * best[0].length:
+                    best = (d * r, cost)
+        if best[0].length == 0:
+            continue
+        wrist = arms.matrix_world @ arms.pose.bones[names[2]].head
+        _two_bone_ik(arms, *names, to_arm @ (wrist + best[0]))
+        for n in names:
+            pb = arms.pose.bones[n]
+            pb.keyframe_insert("location", frame=frame, group=n)
+            pb.keyframe_insert("rotation_quaternion", frame=frame, group=n)
+        moved[side] = round(best[0].length * 100, 2)
+    return moved
+
+
 def find_rigs(context):
     """(arms, weapon) armatures in the scene: arms have tag_view and a right wrist; the weapon's
     root bone is j_gun."""
@@ -150,12 +274,15 @@ def build_scene(context, anim_path, lens=22.0, pitch=-22.0, yaw=-12.0, offset=(-
     sc.frame_set(1)
     context.view_layer.update()
 
+    settled = {}
     hand = "j_gun" if "j_gun" in arms.pose.bones else "tag_weapon_right"
     if weapon is not None and hand in arms.pose.bones:
         wroot = next(b for b in weapon.data.bones if b.parent is None)
         apply_anim(weapon, anim, rate, skip={wroot.name}, name="FAE Weapon Pose")   # bolt, mag, trigger...
         world = arms.matrix_world @ arms.pose.bones[hand].matrix @ wroot.matrix_local.inverted()
         _parent_to_bone(weapon, arms, hand, world)
+        if len(set(frames)) <= 2:          # a still pose: keep the hands out of the weapon
+            settled = settle_hands(context, arms, weapon)
 
     view = "tag_view" if "tag_view" in arms.pose.bones else "tag_camera"
     cam = bpy.data.objects.get("FAE FPP Camera")
@@ -182,7 +309,7 @@ def build_scene(context, anim_path, lens=22.0, pitch=-22.0, yaw=-12.0, offset=(-
     _lights(context, target, loc, rot)
     sc.render.film_transparent = True
     sc.render.resolution_x, sc.render.resolution_y = 3840, 2160
-    return {"bones": n, "weapon": weapon.name if weapon else None}
+    return {"bones": n, "weapon": weapon.name if weapon else None, "settled": settled}
 
 
 def _lights(context, target, cam_loc, cam_rot):
