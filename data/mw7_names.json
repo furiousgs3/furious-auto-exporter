@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-24T20:00:00Z",
+  "updated": "2026-12-24T22:44:01Z",
   "game": "mw7 (MW4 / 2026)",
   "source": "github.com/echo000/cod-name-db",
   "weapons": {
@@ -5980,6 +5980,51 @@
       "name": "Chained",
       "weapon": "Cronen Osprey",
       "wiki_image": "Chained Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_01_mp": {
+      "name": "Mercurial Drift",
+      "weapon": "Multiplayer mastery",
+      "wiki_image": "MercurialDrift Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_02_mp": {
+      "name": "Polyatomic Reforged",
+      "weapon": "Multiplayer mastery",
+      "wiki_image": "PolyatomicReforged Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_03_mp": {
+      "name": "Orion Reforged",
+      "weapon": "Multiplayer mastery",
+      "wiki_image": "OrionReforged Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_01_dmz": {
+      "name": "Chiral",
+      "weapon": "DMZ mastery",
+      "wiki_image": "Chiral Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_02_dmz": {
+      "name": "Ripple Tide",
+      "weapon": "DMZ mastery",
+      "wiki_image": "RippleTide Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_03_dmz": {
+      "name": "Helio",
+      "weapon": "DMZ mastery",
+      "wiki_image": "Helio Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_01_wz": {
+      "name": "Parallax",
+      "weapon": "Warzone mastery",
+      "wiki_image": "Parallax Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_02_wz": {
+      "name": "Damascus Reforged",
+      "weapon": "Warzone mastery",
+      "wiki_image": "DamascusReforged Camo Icon MW4.png"
+    },
+    "rex_camo_mastery_03_wz": {
+      "name": "Empryos",
+      "weapon": "Warzone mastery",
+      "wiki_image": "Empryos Camo Icon MW4.png"
     }
   }
 }

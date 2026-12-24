@@ -125,5 +125,14 @@
  "rex_camo_base_l_03": "Black Grip",
  "rex_camo_base_l_04": "In the Weeds",
  "rex_camo_base_l_05": "Dark Ichor",
- "rex_camo_base_l_06": "Chained"
+ "rex_camo_base_l_06": "Chained",
+ "rex_camo_mastery_01_dmz": "Chiral",
+ "rex_camo_mastery_01_mp": "Mercurial Drift",
+ "rex_camo_mastery_01_wz": "Parallax",
+ "rex_camo_mastery_02_dmz": "Ripple Tide",
+ "rex_camo_mastery_02_mp": "Polyatomic Reforged",
+ "rex_camo_mastery_02_wz": "Damascus Reforged",
+ "rex_camo_mastery_03_dmz": "Helio",
+ "rex_camo_mastery_03_mp": "Orion Reforged",
+ "rex_camo_mastery_03_wz": "Empryos"
 }
