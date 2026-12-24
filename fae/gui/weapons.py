@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QSc
 from . import theme
 from PySide6.QtGui import QPainter, QPixmap, QColor, QLinearGradient
 from PySide6.QtCore import QRectF
-from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle, gun_outline, draw_picture
+from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle, gun_outline, draw_picture, Animated, scaled
 from ..names import _norm, matches
 from ..partnames import pretty
 import re
@@ -113,15 +113,20 @@ class WeaponsPage(QWidget):
             self.selected.emit(self.cards[0].weapon)
 
 
-class Hero(QWidget):
-    """Big weapon picture at the top of the detail panel."""
+class Hero(Animated, QWidget):
+    """Big weapon picture at the top of the detail panel; a new picture slides and fades in."""
     def __init__(self):
         super().__init__()
         self.picture = QPixmap()
         self.setFixedHeight(150)
+        self._anim_init()
 
     def set_picture(self, pm):
-        self.picture = pm or QPixmap()
+        pm = pm or QPixmap()
+        if pm.cacheKey() != self.picture.cacheKey():
+            self.picture = pm
+            if not pm.isNull():
+                self.picture_in()
         self.update()
 
     def paintEvent(self, e):
@@ -135,7 +140,11 @@ class Hero(QWidget):
         p.setBrush(g)
         p.drawRoundedRect(r, 14, 14)
         if not self.picture.isNull():
-            draw_picture(p, self.picture, r.adjusted(10, 8, -10, -8))
+            p.save()
+            p.setOpacity(self._pic)
+            p.translate((1 - self._pic) * 18, 0)
+            draw_picture(p, self.picture, scaled(r.adjusted(10, 8, -10, -8), 0.96 + 0.04 * self._pic + 0.02 * self._hv))
+            p.restore()
         else:
             gun_outline(p, r.adjusted(40, 30, -40, -30), "#4A505A", 2)
 

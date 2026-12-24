@@ -58,7 +58,7 @@ def regroup(characters, wiki_ops):
                 continue
             used.add(key)
             op, m = models[key]
-            skins[key] = dict(m, name=clean(name), rarity=rarity.strip(), model_op=op)
+            skins[key] = dict(m, name=clean(name), rarity=rarity.strip(), model_op=op, wiki_image=image.strip())
         if skins:
             slug = re.sub(r"[^a-z0-9]+", "_", SHORT.get(title, title).lower()).strip("_")
             out[slug] = {"name": SHORT.get(title, title), "wiki": title, "skins": skins}
@@ -83,7 +83,8 @@ def main(path="data/mw7_names.json"):
             txt = wikitext(t)
             if "MW4" in txt and "==Blueprints" in txt:
                 seg = txt[txt.find("==Blueprints"):]
-                names = {v: {"name": clean(nm), "rarity": r.strip()} for nm, v, _img, r in BP_ROW.findall(seg)}
+                names = {v: {"name": clean(nm), "rarity": r.strip(), "wiki_image": img.strip()}
+                         for nm, v, img, r in BP_ROW.findall(seg)}
                 if names:
                     w["blueprint_names"] = names
                     n += len(names)

@@ -5,7 +5,7 @@ from PySide6.QtGui import QPainter, QColor, QPen, QFont, QLinearGradient
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
                                QButtonGroup, QSizePolicy, QPlainTextEdit, QCheckBox, QGridLayout)
 from . import theme
-from .widgets import label, title, button, icon, FlowGrid, draw_picture
+from .widgets import label, title, button, icon, FlowGrid, draw_picture, Animated, lerp_color, scaled
 from PySide6.QtGui import QPixmap, QPainterPath
 from .. import thumbs
 from ..names import _norm, DATA
@@ -66,7 +66,7 @@ def skin_label(key, info=None):
     return f"Skin {a}" + (f" · variant {b}" if b and b != "1" else "")
 
 
-class OperatorCard(QPushButton):
+class OperatorCard(Animated, QPushButton):
     def __init__(self, op):
         super().__init__()
         self.op = op
@@ -78,37 +78,39 @@ class OperatorCard(QPushButton):
         self.setMinimumWidth(170)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.setToolTip(op["codename"])
-        self._hover = False
+        self._anim_init()
         self.picture = QPixmap()
+        self._path = None
         self.load_picture()
 
     def load_picture(self):
         path = next((pth for sk in self.op["skins"] if (pth := skin_picture(sk, small=True))), None)
-        self.picture = QPixmap(path) if path else QPixmap()
+        if path != self._path:
+            self._path = path
+            self.picture = QPixmap(path) if path else QPixmap()
+            if path:
+                self.picture_in()
         self.update()
 
     def sizeHint(self):
         return QSize(180, OP_H)
 
-    def enterEvent(self, e):
-        self._hover = True
-        self.update()
-
-    def leaveEvent(self, e):
-        self._hover = False
-        self.update()
-
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        on = self.isChecked()
+        grow = self._begin(p)
+        on, hv, sel = self.isChecked(), self._hv, self._sel
         r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        p.setPen(QPen(QColor(theme.EMBER if on else "#3A3F48" if self._hover else "#262A31"), 1))
-        p.setBrush(QColor(theme.PANEL if on else theme.CARD))
+        p.setPen(QPen(lerp_color(lerp_color("#262A31", "#4A505A", hv), theme.EMBER, sel), 1 + 0.5 * sel))
+        p.setBrush(lerp_color(lerp_color(theme.CARD, "#1C1F25", hv), theme.PANEL, sel))
         p.drawRoundedRect(r, 12, 12)
         art = QRectF(8, 8, r.width() - 16, OP_H - 82)
         if not self.picture.isNull():
-            draw_picture(p, self.picture, art)
+            p.save()
+            p.setOpacity(p.opacity() * self._pic)
+            p.setClipRect(art.adjusted(-6, -6, 6, 0))
+            draw_picture(p, self.picture, scaled(art, grow))
+            p.restore()
         else:
             silhouette(p, art.adjusted(art.width() * 0.3, 6, -art.width() * 0.3, 0),
                        "#5A3424" if on else "#2E323A")
@@ -128,7 +130,7 @@ class OperatorCard(QPushButton):
         p.drawText(QRectF(16, OP_H - 40, r.width() - 32, 20), Qt.AlignRight | Qt.AlignVCenter, self.op["codename"])
 
 
-class SkinTile(QPushButton):
+class SkinTile(Animated, QPushButton):
     """A skin: its picture (or a bust drawing) and its name."""
     def __init__(self, skin, info):
         super().__init__()
@@ -140,50 +142,68 @@ class SkinTile(QPushButton):
         self.setFixedSize(SKIN_W, SKIN_H)
         self.setProperty("skin", skin)
         self.setToolTip(" · ".join(x for x in (self.text, info.get("rarity")) if x) + f"\n{skin}")
+        self._anim_init()
+        self._path = None
+        self.picture = QPixmap()
         self.load_picture()
 
     def load_picture(self):
         path = skin_picture(self.skin)
-        self.picture = QPixmap(path) if path else QPixmap()
+        if path != self._path:
+            self._path = path
+            self.picture = QPixmap(path) if path else QPixmap()
+            if path:
+                self.picture_in()
         self.update()
 
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        on = self.isChecked()
+        grow = self._begin(p)
+        on, hv, sel = self.isChecked(), self._hv, self._sel
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         rc = QColor(RARITY.get(self.info.get("rarity"), "#3A3F48"))
-        # rarity: a soft glow of its color rising from the bottom, and a stroke of the color
+        base = lerp_color(theme.CARD, theme.PANEL, sel)
+        # rarity: a soft glow of its color rising from the bottom, and a stroke of the color;
+        # both get stronger on hover and when selected
         g = QLinearGradient(r.bottomLeft(), r.topLeft())
         low = QColor(rc)
-        low.setAlpha(150 if on else 95)
+        low.setAlpha(int(95 + 30 * hv + 55 * sel))
         mid = QColor(rc)
-        mid.setAlpha(25)
+        mid.setAlpha(int(25 + 15 * hv))
         g.setColorAt(0, low)
-        g.setColorAt(0.55, mid)
-        g.setColorAt(1, QColor(theme.PANEL if on else theme.CARD))
-        p.setBrush(QColor(theme.PANEL if on else theme.CARD))
+        g.setColorAt(0.55 + 0.1 * hv, mid)
+        g.setColorAt(1, base)
         p.setPen(Qt.NoPen)
+        p.setBrush(base)
         p.drawRoundedRect(r, 10, 10)
         p.setBrush(g)
         p.drawRoundedRect(r, 10, 10)
         stroke = QColor(rc)
-        stroke.setAlpha(255 if on else 150)
+        stroke.setAlpha(int(150 + 60 * hv + 105 * sel) if sel < 1 else 255)
         p.setBrush(Qt.NoBrush)
-        p.setPen(QPen(stroke, 2.2 if on else 1.2))
+        p.setPen(QPen(stroke, 1.2 + 1.0 * sel))
         p.drawRoundedRect(r, 10, 10)
         art = QRectF(6, 6, r.width() - 12, r.height() - 36)
-        if on:                                   # selected: a small ember check in the corner
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(theme.EMBER))
-            p.drawEllipse(QRectF(r.right() - 22, 7, 15, 15))
-            p.setPen(QPen(QColor("#FFFFFF"), 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-            p.drawPolyline([QPointF(r.right() - 18.5, 14.5), QPointF(r.right() - 15.5, 17.5), QPointF(r.right() - 10.5, 11.5)])
         if not self.picture.isNull():
-            draw_picture(p, self.picture, art)
+            p.save()
+            p.setOpacity(p.opacity() * self._pic)
+            p.setClipRect(art.adjusted(-4, -4, 4, 0))
+            draw_picture(p, self.picture, scaled(art, grow))
+            p.restore()
         else:
             silhouette(p, art.adjusted(art.width() * 0.18, 8, -art.width() * 0.18, 0),
                        "#5A3424" if on else "#2E323A")
+        if sel > 0.01:                           # selected: an ember check that pops in
+            c = QRectF(r.right() - 22, 7, 15, 15)
+            c = scaled(c, 0.4 + 0.6 * sel + 0.25 * sel * (1 - sel) * 4)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(theme.EMBER))
+            p.drawEllipse(c)
+            if sel > 0.5:
+                cx, cy = c.center().x(), c.center().y()
+                p.setPen(QPen(QColor("#FFFFFF"), 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+                p.drawPolyline([QPointF(cx - 3.5, cy), QPointF(cx - 0.5, cy + 3), QPointF(cx + 4.5, cy - 3)])
         f = QFont("Inter")
         f.setPixelSize(11)
         p.setFont(f)
@@ -294,6 +314,7 @@ class CharactersPage(QWidget):
             b.setChecked(i == 0)
             self.skin_group.addButton(b)
             self.skin_lay.addWidget(b, i // 3, i % 3)
+            b.appear(i * 35)
         self.set_busy(False)
         self._show_models()
 

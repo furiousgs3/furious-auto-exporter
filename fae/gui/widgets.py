@@ -1,8 +1,9 @@
 """Small reusable widgets: icons, logo, status pills, weapon cards, flow grid."""
-from PySide6.QtCore import Qt, QByteArray, QRectF, QSize, Signal, QPointF
+from PySide6.QtCore import Qt, QByteArray, QRectF, QSize, Signal, QPointF, QVariantAnimation, QEasingCurve, QTimer
 from PySide6.QtGui import QPainter, QPixmap, QIcon, QColor, QPen, QPainterPath, QFont, QRadialGradient
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import QPushButton, QLabel, QWidget, QGridLayout, QFrame, QSizePolicy
+from PySide6.QtWidgets import (QPushButton, QLabel, QWidget, QGridLayout, QFrame, QSizePolicy, QStackedWidget,
+                               QGraphicsOpacityEffect)
 from . import theme
 
 ICONS = {
@@ -140,7 +141,66 @@ def draw_picture(p, pm, area):
     p.drawPixmap(target, pm, QRectF(pm.rect()))
 
 
-class WeaponCard(QPushButton):
+class Animated:
+    """Small motion for painted cards: hover (0..1), selection (0..1) and an entrance (0..1)
+    that fades the card in while it rises a few pixels. Call _anim_init() in __init__."""
+    def _anim_init(self):
+        self._hv, self._sel, self._ap, self._pic = 0.0, 0.0, 1.0, 1.0
+        self._anims = {}
+        if hasattr(self, "toggled"):
+            self.toggled.connect(lambda on: self._animate("_sel", 1.0 if on else 0.0, 220))
+
+    def _animate(self, attr, end, ms, start=None, easing=QEasingCurve.OutCubic):
+        a = self._anims.get(attr)
+        if a is None:
+            a = QVariantAnimation(self)
+            a.valueChanged.connect(lambda v, attr=attr: (setattr(self, attr, float(v)), self.update()))
+            self._anims[attr] = a
+        a.stop()
+        a.setDuration(ms)
+        a.setEasingCurve(easing)
+        a.setStartValue(float(getattr(self, attr) if start is None else start))
+        a.setEndValue(float(end))
+        a.start()
+
+    def enterEvent(self, e):
+        self._animate("_hv", 1.0, 160)
+        super().enterEvent(e)
+
+    def leaveEvent(self, e):
+        self._animate("_hv", 0.0, 220)
+        super().leaveEvent(e)
+
+    def appear(self, delay=0):
+        """Entrance when the card (re)appears in a grid."""
+        self._ap = 0.0
+        self.update()
+        QTimer.singleShot(int(delay), lambda: self._animate("_ap", 1.0, 320, start=0.0))
+
+    def picture_in(self):
+        """Fades a newly set picture in."""
+        self._animate("_pic", 1.0, 380, start=0.0)
+
+    def _begin(self, p):
+        """Applies the entrance (opacity + rise) to a painter. Returns the hover-scaled factor."""
+        p.setOpacity(self._ap)
+        p.translate(0, (1 - self._ap) * 10)
+        return 1 + 0.035 * self._hv
+
+
+def lerp_color(a, b, t):
+    a, b = QColor(a), QColor(b)
+    return QColor(int(a.red() + (b.red() - a.red()) * t), int(a.green() + (b.green() - a.green()) * t),
+                  int(a.blue() + (b.blue() - a.blue()) * t), int(a.alpha() + (b.alpha() - a.alpha()) * t))
+
+
+def scaled(area, f):
+    """area grown by factor f around its center."""
+    dw, dh = area.width() * (f - 1) / 2, area.height() * (f - 1) / 2
+    return area.adjusted(-dw, -dh, dw, dh)
+
+
+class WeaponCard(Animated, QPushButton):
     """Grid tile: weapon picture (or a line drawing), real name, class and codename."""
     def __init__(self, weapon):
         super().__init__()
@@ -153,42 +213,43 @@ class WeaponCard(QPushButton):
         self.setFixedHeight(CARD_H)
         self.setProperty("kind", "card")
         self.setToolTip(weapon["codename"])
-        self._hover = False
+        self._anim_init()
 
     def set_picture(self, path):
+        old = self.picture.cacheKey() if not self.picture.isNull() else None
         self.picture = QPixmap(path) if path else QPixmap()
+        if not self.picture.isNull() and old != self.picture.cacheKey():
+            self.picture_in()
         self.update()
 
     def sizeHint(self):
         return QSize(220, CARD_H)
 
-    def enterEvent(self, e):
-        self._hover = True
-        self.update()
-
-    def leaveEvent(self, e):
-        self._hover = False
-        self.update()
-
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        on = self.isChecked()
+        grow = self._begin(p)
+        on, hv, sel = self.isChecked(), self._hv, self._sel
         r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        p.setPen(QPen(QColor(theme.EMBER if on else "#3A3F48" if self._hover else "#262A31"), 1))
-        p.setBrush(QColor(theme.PANEL if on else theme.CARD))
+        border = lerp_color(lerp_color("#262A31", "#4A505A", hv), theme.EMBER, sel)
+        p.setPen(QPen(border, 1 + 0.5 * sel))
+        p.setBrush(lerp_color(lerp_color(theme.CARD, "#1C1F25", hv), theme.PANEL, sel))
         p.drawRoundedRect(r, 12, 12)
-        # picture area with a soft ember glow on the selected card
+        # picture area with a soft ember glow that grows on hover and on the selected card
         area = QRectF(10, 10, r.width() - 20, CARD_H - 74)
-        if on or self._hover:
-            g = QRadialGradient(area.center(), area.width() * 0.55)
-            g.setColorAt(0, QColor(255, 90, 31, 46 if on else 22))
+        glow = max(22 * hv, 46 * sel)
+        if glow > 0.5:
+            g = QRadialGradient(area.center(), area.width() * (0.5 + 0.08 * hv))
+            g.setColorAt(0, QColor(255, 90, 31, int(glow)))
             g.setColorAt(1, QColor(255, 90, 31, 0))
             p.setPen(Qt.NoPen)
             p.setBrush(g)
             p.drawRoundedRect(area, 8, 8)
         if not self.picture.isNull():
-            draw_picture(p, self.picture, area.adjusted(4, 2, -4, -2))
+            p.save()
+            p.setOpacity(p.opacity() * self._pic)
+            draw_picture(p, self.picture, scaled(area.adjusted(4, 2, -4, -2), grow))
+            p.restore()
         else:
             gun_outline(p, area.adjusted(10, 12, -10, -12), theme.EMBER if on else "#5B6069")
         p.setPen(QColor(theme.TEXT))
@@ -223,6 +284,9 @@ class FlowGrid(QWidget):
         self.items = list(widgets)
         self._cols = 0
         self._relayout()
+        for i, w in enumerate(self.items[:40]):     # cards come in one after another
+            if hasattr(w, "appear"):
+                w.appear(i * 18)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -240,3 +304,58 @@ class FlowGrid(QWidget):
         for c in range(8):
             self.grid.setColumnStretch(c, 1 if c < cols else 0)
         self.grid.setRowStretch(len(self.items) // cols + 1, 1)
+
+
+class FadeStack(QStackedWidget):
+    """QStackedWidget whose pages fade in when shown."""
+    def __init__(self):
+        super().__init__()
+        self._fade = QVariantAnimation(self)
+        self._fade.setDuration(240)
+        self._fade.setEasingCurve(QEasingCurve.OutCubic)
+        self._fade.setStartValue(0.0)
+        self._fade.setEndValue(1.0)
+        self._fade.valueChanged.connect(self._step)
+        self._fade.finished.connect(self._done)
+        self._effect = None
+
+    def setCurrentIndex(self, i):
+        if i == self.currentIndex():
+            return
+        super().setCurrentIndex(i)
+        self._start()
+
+    def setCurrentWidget(self, w):
+        if w is self.currentWidget():
+            return
+        super().setCurrentWidget(w)
+        self._start()
+
+    def _start(self):
+        self._done()
+        w = self.currentWidget()
+        if w is None:
+            return
+        self._effect = QGraphicsOpacityEffect(w)
+        self._effect.setOpacity(0.0)
+        w.setGraphicsEffect(self._effect)
+        self._fade.stop()
+        self._fade.start()
+
+    def _step(self, v):
+        if self._effect is not None:
+            try:
+                self._effect.setOpacity(float(v))
+            except RuntimeError:
+                self._effect = None
+
+    def _done(self):
+        # the effect costs a repaint per frame: remove it as soon as the page is fully shown
+        if self._effect is not None:
+            try:
+                w = self._effect.parent()
+                if w is not None:
+                    w.setGraphicsEffect(None)
+            except RuntimeError:
+                pass
+            self._effect = None

@@ -121,19 +121,23 @@
       "blueprint_names": {
         "v03": {
           "name": "Guardian Best",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "GuardianBest Kastov762 Blueprint MW4.png"
         },
         "v08": {
           "name": "Guardian Best BlackCell",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "GuardianBestBlackCell Kastov762 Blueprint MW4.png"
         },
         "v07": {
           "name": "Peppy Runner",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "PeppyRunner Kastov762 Blueprint MW4.png"
         },
         "v04": {
           "name": "Voltspine",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Voltspine Kastov762 Blueprint MW4.png"
         }
       }
     },
@@ -255,23 +259,28 @@
       "blueprint_names": {
         "v10": {
           "name": "Beta Forged",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "BetaForged Han86 Blueprint MW4.png"
         },
         "v11": {
           "name": "Competitive Spirit",
-          "rarity": "Rare"
+          "rarity": "Rare",
+          "wiki_image": "CompetitiveSpirit Han86 Blueprint MW4.png"
         },
         "v04": {
           "name": "Master Renegade",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "MasterRenegade Han86 Blueprint MW4.png"
         },
         "v13": {
           "name": "Perfect End",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "PerfectEnd Han86 Blueprint MW4.png"
         },
         "v07": {
           "name": "Verdigris",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Verdigris Han86 Blueprint MW4.png"
         }
       }
     },
@@ -395,27 +404,33 @@
       "blueprint_names": {
         "v08": {
           "name": "Burning Circuity",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "BurningCircuity Axion Blueprint MW4.png"
         },
         "v11": {
           "name": "Ghosts Legend",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "GhostsLegend Axion Blueprint MW4.png"
         },
         "v12": {
           "name": "Ghosts Legend Prime",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "GhostsLegendPrime Axion Blueprint MW4.png"
         },
         "v07": {
           "name": "Green Light",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "GreenLight Axion Blueprint MW4.png"
         },
         "v06": {
           "name": "Prime Echo",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "PrimeEcho Axion Blueprint MW4.png"
         },
         "v09": {
           "name": "Prime Echo BlackCell",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "PrimeEchoBlackCell Axion Blueprint MW4.png"
         }
       }
     },
@@ -619,39 +634,48 @@
       "blueprint_names": {
         "v11": {
           "name": "141",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "141 M4 Blueprint MW4.png"
         },
         "v12": {
           "name": "141 Prime",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "141Prime M4 Blueprint MW4.png"
         },
         "v09": {
           "name": "Black Rite",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "BlackRite M4 Blueprint MW4.png"
         },
         "v25": {
           "name": "Exitium",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "Exitium M4 Blueprint MW4.png"
         },
         "v16": {
           "name": "F.N.G.",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "FNG M4 Blueprint MW4.png"
         },
         "v10": {
           "name": "Forged Resolve",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "ForgedResolve M4 Blueprint MW4.png"
         },
         "v22": {
           "name": "Inner Circuit",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "InnerCircuit M4 Blueprint MW4.png"
         },
         "v24": {
           "name": "Occultus",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "Occultus M4 Blueprint MW4.png"
         },
         "v07": {
           "name": "Perimeter Lance",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "PerimeteLance M4 Blueprint MW4.png"
         }
       }
     },
@@ -764,31 +788,38 @@
       "blueprint_names": {
         "v07": {
           "name": "Aurum",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Aurum HyeonBurst Blueprint MW4.png"
         },
         "v08": {
           "name": "Blue Viper",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "BlueViper HyeonBurst Blueprint MW4.png"
         },
         "v06": {
           "name": "Glaive",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Glaive HyeonBurst Blueprint MW4.png"
         },
         "v05": {
           "name": "Mordina Final",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "MordinaFinal HyeonBurst Blueprint MW4.png"
         },
         "v03": {
           "name": "Saja Fire",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "SajaFire HyeonBurst Blueprint MW4.png"
         },
         "v10": {
           "name": "Squad Work",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "SquadWork HyeonBurst Blueprint MW4.png"
         },
         "v01": {
           "name": "Unmasker",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Unmasker HyeonBurst Blueprint MW4.png"
         }
       }
     },
@@ -860,7 +891,8 @@
       "blueprint_names": {
         "v03": {
           "name": "Final Rest",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "FinalRest Oden Blueprint MW4.png"
         }
       }
     },
@@ -953,11 +985,13 @@
       "blueprint_names": {
         "v05": {
           "name": "Marked Ops",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "MarkedOps CronenSquall Blueprint MW4.png"
         },
         "v04": {
           "name": "Siegefire",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "Siegefire CronenSquall Blueprint MW4.png"
         }
       }
     },
@@ -1051,19 +1085,23 @@
       "blueprint_names": {
         "v05": {
           "name": "Demon Watch",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "DemonWatch PatriotXMR Blueprint MW4.png"
         },
         "v06": {
           "name": "Direct Action",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "DirectAction PatriotXMR Blueprint MW4.png"
         },
         "v04": {
           "name": "Malachite",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Malachite PatriotXMR Blueprint MW4.png"
         },
         "v02": {
           "name": "Regalis",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Regalis PatriotXMR Blueprint MW4.png"
         }
       }
     },
@@ -1165,15 +1203,18 @@
       "blueprint_names": {
         "v03": {
           "name": "Final Say",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "FinalSay Oris86 Blueprint MW4.png"
         },
         "v04": {
           "name": "Hajin Hunter",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "HajinHunter Oris86 Blueprint MW4.png"
         },
         "v02": {
           "name": "Volt-Edge",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "VoltEdge Oris86 Blueprint MW4.png"
         }
       }
     },
@@ -1268,15 +1309,18 @@
       "blueprint_names": {
         "v02": {
           "name": "Dirty Work",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "DirtyWork MAR9 Blueprint MW4.png"
         },
         "v10": {
           "name": "Northern Protector",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "NorthernProtector MAR9 Blueprint MW4.png"
         },
         "v08": {
           "name": "Priceless",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Priceless MAR9 Blueprint MW4.png"
         }
       }
     },
@@ -1374,19 +1418,23 @@
       "blueprint_names": {
         "v04": {
           "name": "Bellum",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Bellum MosinNagant Blueprint MW4.png"
         },
         "v05": {
           "name": "Bellum BlackCell",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "BellumBlackCell MosinNagant Blueprint MW4.png"
         },
         "v06": {
           "name": "The Vet",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "TheVet MosinNagant Blueprint MW4.png"
         },
         "v07": {
           "name": "The Vet Prime",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "TheVetPrime MosinNagant Blueprint MW4.png"
         }
       }
     },
@@ -1464,7 +1512,8 @@
       "blueprint_names": {
         "v01": {
           "name": "Inner (Un)Peace",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "InnerUnPeace RPG8 Blueprint MW4.png"
         }
       }
     },
@@ -1568,15 +1617,18 @@
       "blueprint_names": {
         "v06": {
           "name": "Brass Tax",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "BrassTax APOC338 Blueprint MW4.png"
         },
         "v04": {
           "name": "Keep Playing",
-          "rarity": "TBA"
+          "rarity": "TBA",
+          "wiki_image": "KeepPlaying APOC338 Blueprint MW4.png"
         },
         "v02": {
           "name": "Unplugger",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Unplugger APOC338 Blueprint MW4.png"
         }
       }
     },
@@ -1679,23 +1731,28 @@
       "blueprint_names": {
         "v03": {
           "name": "Auric",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Auric FiNNLMG Blueprint MW4.png"
         },
         "v04": {
           "name": "Fortune's Favor",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "FortunesFavor FiNNLMG Blueprint MW4.png"
         },
         "v02": {
           "name": "Show Stopper",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "ShowStopper FiNNLMG Blueprint MW4.png"
         },
         "v06": {
           "name": "Terminal",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "Terminal FiNNLMG Blueprint MW4.png"
         },
         "v07": {
           "name": "Torn Up",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "TornUp FiNNLMG Blueprint MW4.png"
         }
       }
     },
@@ -1775,15 +1832,18 @@
       "blueprint_names": {
         "v02": {
           "name": "Cobweb",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "Cobweb Type73 Blueprint MW4.png"
         },
         "v01": {
           "name": "Mire Hunter",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "MireHunter Type73 Blueprint MW4.png"
         },
         "v03": {
           "name": "Soulmark",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Soulmark Type73 Blueprint MW4.png"
         }
       }
     },
@@ -1923,11 +1983,13 @@
       "blueprint_names": {
         "v01": {
           "name": "Fabled Beast",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "FabledBeast 50GS Blueprint MW4.png"
         },
         "v03": {
           "name": "War Sword",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "WarSword 50GS Blueprint MW4.png"
         }
       }
     },
@@ -1994,7 +2056,8 @@
       "blueprint_names": {
         "v01": {
           "name": "Vibora Negra",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "ViboraNegra KraitP68 Blueprint MW4.png"
         }
       }
     },
@@ -2089,19 +2152,23 @@
       "blueprint_names": {
         "v02": {
           "name": "Boksu",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "Boksu Sang9mm Blueprint MW4.png"
         },
         "v04": {
           "name": "Boksu Prime",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "BoksuPrime Sang9mm Blueprint MW4.png"
         },
         "v01": {
           "name": "Cold Resin",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "ColdResin Sang9mm Blueprint MW4.png"
         },
         "v03": {
           "name": "Nightglass",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Nightglass Sang9mm Blueprint MW4.png"
         }
       }
     },
@@ -2270,19 +2337,23 @@
       "blueprint_names": {
         "v04": {
           "name": "Arachnivox",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "Arachnivox Rezi12 Blueprint MW4.png"
         },
         "v02": {
           "name": "Shattered Code",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "ShatteredCode Rezi12 Blueprint MW4.png"
         },
         "v03": {
           "name": "Still Standing",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "StillStanding Rezi12 Blueprint MW4.png"
         },
         "v05": {
           "name": "Widow's Kiss",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "WidowsKiss Rezi12 Blueprint MW4.png"
         }
       }
     },
@@ -2374,7 +2445,8 @@
       "blueprint_names": {
         "v01": {
           "name": "Devil's Due",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "DevilsDue Warlord Blueprint MW4.png"
         }
       }
     },
@@ -2476,11 +2548,13 @@
       "blueprint_names": {
         "v08": {
           "name": "Dark Essence",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "DarkEssence VEL46 Blueprint MW4.png"
         },
         "v12": {
           "name": "DRC Prototype",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "DRCPrototype VEL46 Blueprint MW4.png"
         }
       }
     },
@@ -2598,11 +2672,13 @@
       "blueprint_names": {
         "v05": {
           "name": "Pointman",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "Pointman Wz55Striga Blueprint MW4.png"
         },
         "v03": {
           "name": "Second Helping",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "SecondHelping Wz55Striga Blueprint MW4.png"
         }
       }
     },
@@ -2710,27 +2786,33 @@
       "blueprint_names": {
         "v09": {
           "name": "Calm Resolve",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "CalmResolve PPSh41 Blueprint MW4.png"
         },
         "v12": {
           "name": "Dragonbane",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Dragonbane PPSh41 Blueprint MW4.png"
         },
         "v06": {
           "name": "Ira Prima",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "IraPrima PPSh41 Blueprint MW4.png"
         },
         "v07": {
           "name": "Snakeskin",
-          "rarity": "Rare"
+          "rarity": "Rare",
+          "wiki_image": "Snakeskin PPSH41 Blueprint MW4.png"
         },
         "v10": {
           "name": "Trench Fiend",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "TrenchFiend PPSh41 Blueprint MW4.png"
         },
         "v05": {
           "name": "Status Invisible",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "StatusInvisible PPSh41 Blueprint MW4.png"
         }
       }
     },
@@ -2856,23 +2938,28 @@
       "blueprint_names": {
         "v02": {
           "name": "Absolution",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Absolution ISONightshade Blueprint MW4.png"
         },
         "v08": {
           "name": "Coilfang",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Coilfang ISONightshade Blueprint MW4.png"
         },
         "v06": {
           "name": "Priced Out",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "PricedOut ISONightshade Blueprint MW4.png"
         },
         "v05": {
           "name": "Ruin Fang",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "RuinFang ISONightshade Blueprint MW4.png"
         },
         "v07": {
           "name": "Ruin Fang BlackCell",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "RuinFangBlackCell ISONightshade Blueprint MW4.png"
         }
       }
     },
@@ -2953,15 +3040,18 @@
       "blueprint_names": {
         "v05": {
           "name": "Collector",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Collector X58Nyx Blueprint MW4.png"
         },
         "v06": {
           "name": "Grave Saint",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "GraveSaint X58Nyx Blueprint MW4.png"
         },
         "v04": {
           "name": "Wayward",
-          "rarity": "Ultra"
+          "rarity": "Ultra",
+          "wiki_image": "Wayward X58Nyx Blueprint MW4.png"
         }
       }
     },
@@ -3085,27 +3175,33 @@
       "blueprint_names": {
         "v04": {
           "name": "Canned",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "Canned Signal50 Blueprint MW4.png"
         },
         "v11": {
           "name": "Code Blurple",
-          "rarity": "Epic"
+          "rarity": "Epic",
+          "wiki_image": "CodeBlurple Signal50 Blueprint MW4.png"
         },
         "v06": {
           "name": "Counter Stand",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "CoutnerStand Signal50 Blueprint MW4.png"
         },
         "v07": {
           "name": "Infernum",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Infernum Signal50 Blueprint MW4.png"
         },
         "v09": {
           "name": "Unserialized",
-          "rarity": "Base"
+          "rarity": "Base",
+          "wiki_image": "Unserialized Signal50 Blueprint MW4.png"
         },
         "v08": {
           "name": "Vengeance",
-          "rarity": "Rare"
+          "rarity": "Rare",
+          "wiki_image": "Vengeance Signal50 Blueprint MW4.png"
         }
       }
     },
@@ -3184,7 +3280,8 @@
       "blueprint_names": {
         "v01": {
           "name": "Special Delivery",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "SpecialDelivery Astaroth57 Blueprint MW4.png"
         }
       }
     },
@@ -3280,15 +3377,18 @@
       "blueprint_names": {
         "v03": {
           "name": "Highkeep",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "Highkeep KG7Vulcan Blueprint MW4.png"
         },
         "v04": {
           "name": "Highkeep BlackCell",
-          "rarity": "BlackCell"
+          "rarity": "BlackCell",
+          "wiki_image": "HighkeepBlackCell KG7Vulcan Blueprint MW4.png"
         },
         "v02": {
           "name": "Low Profile",
-          "rarity": "Legendary"
+          "rarity": "Legendary",
+          "wiki_image": "LowProfile KG7Vulcan Blueprint MW4.png"
         }
       }
     }
@@ -3579,7 +3679,8 @@
           "arms": "rex_vm_arms_mp_blackwell_1_1",
           "name": "Blackwell",
           "rarity": "Base",
-          "model_op": "blackwell"
+          "model_op": "blackwell",
+          "wiki_image": "Blackwell Default Skin MW4.png"
         },
         "milsim_us_sf_2_1": {
           "body": "rex_body_mp_milsim_us_sf_2_1",
@@ -3587,7 +3688,8 @@
           "arms": "rex_vm_arms_mp_milsim_us_sf_2_1",
           "name": "Cold Turkey",
           "rarity": "Legendary",
-          "model_op": "milsim_us_sf"
+          "model_op": "milsim_us_sf",
+          "wiki_image": "Blackwell ColdTurkey Skin MW4.png"
         },
         "m_banshee_1_1": {
           "body": "rex_body_mp_m_banshee_1_1",
@@ -3595,7 +3697,8 @@
           "arms": "rex_vm_arms_mp_m_banshee_1_1",
           "name": "Marked",
           "rarity": "Legendary",
-          "model_op": "m_banshee"
+          "model_op": "m_banshee",
+          "wiki_image": "Blackwell Marked Skin MW4.png"
         },
         "blackwell_2_1": {
           "body": "rex_body_mp_blackwell_2_1",
@@ -3603,7 +3706,8 @@
           "arms": "rex_vm_arms_mp_blackwell_2_1",
           "name": "Ozone",
           "rarity": "Legendary",
-          "model_op": "blackwell"
+          "model_op": "blackwell",
+          "wiki_image": "Blackwell Ozone Skin MW4.png"
         },
         "blackwell_4_1": {
           "body": "rex_body_mp_blackwell_4_1",
@@ -3611,7 +3715,8 @@
           "arms": "rex_vm_arms_mp_blackwell_4_1",
           "name": "Wade Walker",
           "rarity": "Base",
-          "model_op": "blackwell"
+          "model_op": "blackwell",
+          "wiki_image": "Blackwell WadeWalker Skin MW4.png"
         },
         "prestige_7_1": {
           "body": "rex_body_mp_prestige_7_1",
@@ -3619,7 +3724,8 @@
           "arms": "rex_vm_arms_mp_prestige_7_1",
           "name": "Warfighter",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "Blackwell Warfighter Skin MW4.png"
         },
         "prestige_7_2": {
           "body": "rex_body_mp_prestige_7_2",
@@ -3627,7 +3733,8 @@
           "arms": "rex_vm_arms_mp_prestige_7_2",
           "name": "Warfighter Prime",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "Blackwell WarfighterPrime Skin MW4.png"
         }
       }
     },
@@ -3641,7 +3748,8 @@
           "arms": "rex_vm_arms_mp_blix_1_1",
           "name": "Blix",
           "rarity": "Base",
-          "model_op": "blix"
+          "model_op": "blix",
+          "wiki_image": "Blix Default Skin MW4.png"
         },
         "blix_3_1": {
           "body": "rex_body_mp_blix_3_1",
@@ -3649,7 +3757,8 @@
           "arms": "rex_vm_arms_mp_blix_3_1",
           "name": "Downpour",
           "rarity": "Base",
-          "model_op": "blix"
+          "model_op": "blix",
+          "wiki_image": "Blix Downpour Skin MW4.png"
         },
         "blix_3_2": {
           "body": "rex_body_mp_blix_3_2",
@@ -3657,7 +3766,8 @@
           "arms": "rex_vm_arms_mp_blix_3_2",
           "name": "Downpour BlackCell",
           "rarity": "BlackCell",
-          "model_op": "blix"
+          "model_op": "blix",
+          "wiki_image": "Blix DownpourBlackCell Skin MW4.png"
         },
         "blix_4_1": {
           "body": "rex_body_mp_blix_4_1",
@@ -3665,7 +3775,8 @@
           "arms": "rex_vm_arms_mp_blix_4_1",
           "name": "Vantage",
           "rarity": "Ultra",
-          "model_op": "blix"
+          "model_op": "blix",
+          "wiki_image": "Blix Vantage Skin MW4.png"
         },
         "blix_4_2": {
           "body": "rex_body_mp_blix_4_2",
@@ -3673,7 +3784,8 @@
           "arms": "rex_vm_arms_mp_blix_4_2",
           "name": "Vantage BlackCell",
           "rarity": "BlackCell",
-          "model_op": "blix"
+          "model_op": "blix",
+          "wiki_image": "Blix VantageBlackCell Skin MW4.png"
         },
         "blix_3_3": {
           "body": "rex_body_mp_blix_3_3",
@@ -3693,7 +3805,8 @@
           "arms": "rex_vm_arms_mp_chow_1_1",
           "name": "Cho",
           "rarity": "Base",
-          "model_op": "chow"
+          "model_op": "chow",
+          "wiki_image": "Cho Default Skin MW4.png"
         },
         "chow_3_1": {
           "body": "rex_body_mp_chow_3_1",
@@ -3714,7 +3827,8 @@
           "legs": "rex_viewlegs_mp_kofi_1_1",
           "name": "Coffey",
           "rarity": "Base",
-          "model_op": "kofi"
+          "model_op": "kofi",
+          "wiki_image": "Coffey Default Skin MW4.png"
         },
         "kofi_4_1": {
           "body": "rex_body_mp_kofi_4_1",
@@ -3722,7 +3836,8 @@
           "arms": "rex_vm_arms_mp_kofi_4_1",
           "name": "Flyby",
           "rarity": "Legendary",
-          "model_op": "kofi"
+          "model_op": "kofi",
+          "wiki_image": "Coffey Flyby Skin MW4.png"
         },
         "m_metal_mask_1_1": {
           "body": "rex_body_mp_m_metal_mask_1_1",
@@ -3730,7 +3845,8 @@
           "arms": "rex_vm_arms_mp_m_metal_mask_1_1",
           "name": "Hallow",
           "rarity": "Legendary",
-          "model_op": "m_metal_mask"
+          "model_op": "m_metal_mask",
+          "wiki_image": "Coffey Hallow Skin MW4.png"
         },
         "kofi_2_1": {
           "body": "rex_body_mp_kofi_2_1",
@@ -3738,7 +3854,8 @@
           "arms": "rex_vm_arms_mp_kofi_2_1",
           "name": "OG Green",
           "rarity": "Base",
-          "model_op": "kofi"
+          "model_op": "kofi",
+          "wiki_image": "Coffey OGGreen Skin MW4.png"
         },
         "kofi_2_2": {
           "body": "rex_body_mp_kofi_2_2",
@@ -3746,7 +3863,8 @@
           "arms": "rex_vm_arms_mp_kofi_2_2",
           "name": "Zero Chill",
           "rarity": "Base",
-          "model_op": "kofi"
+          "model_op": "kofi",
+          "wiki_image": "Coffey ZeroChill Skin MW4.png"
         }
       }
     },
@@ -3760,7 +3878,8 @@
           "arms": "rex_vm_arms_mp_milsim_fr_army_sniper_1_1",
           "name": "COM FST",
           "rarity": "Base",
-          "model_op": "milsim_fr_army_sniper"
+          "model_op": "milsim_fr_army_sniper",
+          "wiki_image": "COMFST Default Skin MW4.png"
         }
       }
     },
@@ -3774,7 +3893,8 @@
           "arms": "rex_vm_arms_mp_ctsfo_1_1",
           "name": "CTSFO",
           "rarity": "Base",
-          "model_op": "ctsfo"
+          "model_op": "ctsfo",
+          "wiki_image": "CTSFO Default Skin MW4.png"
         }
       }
     },
@@ -3788,7 +3908,8 @@
           "arms": "rex_vm_arms_mp_dallas_4_1",
           "name": "Catalyst",
           "rarity": "Legendary",
-          "model_op": "dallas"
+          "model_op": "dallas",
+          "wiki_image": "Dallas Catalyst Skin MW4.png"
         },
         "dallas_1_1": {
           "body": "rex_body_mp_dallas_1_1",
@@ -3796,7 +3917,8 @@
           "arms": "rex_vm_arms_mp_dallas_1_1",
           "name": "Dallas",
           "rarity": "Base",
-          "model_op": "dallas"
+          "model_op": "dallas",
+          "wiki_image": "Dallas Default Skin MW4.png"
         },
         "dallas_6_1": {
           "body": "rex_body_mp_dallas_6_1",
@@ -3804,7 +3926,8 @@
           "arms": "rex_vm_arms_mp_dallas_6_1",
           "name": "Dour",
           "rarity": "Legendary",
-          "model_op": "dallas"
+          "model_op": "dallas",
+          "wiki_image": "Dallas Dour Skin MW4.png"
         },
         "dallas_6_2": {
           "body": "rex_body_mp_dallas_6_2",
@@ -3812,7 +3935,8 @@
           "arms": "rex_vm_arms_mp_dallas_6_2",
           "name": "Dour BlackCell",
           "rarity": "BlackCell",
-          "model_op": "dallas"
+          "model_op": "dallas",
+          "wiki_image": "Dallas DourBlackCell Skin MW4.png"
         },
         "dallas_2_1": {
           "body": "rex_body_mp_dallas_2_1",
@@ -3837,7 +3961,8 @@
           "arms": "rex_vm_arms_mp_milsim_ksk_amphibious_1_1",
           "name": "KSK Amphibious",
           "rarity": "Base",
-          "model_op": "milsim_ksk_amphibious"
+          "model_op": "milsim_ksk_amphibious",
+          "wiki_image": "GermanSF KSKAmphibious Skin MW4.png"
         }
       }
     },
@@ -3852,7 +3977,8 @@
           "legs": "rex_viewlegs_mp_krampus_1_1",
           "name": "Dread Demon",
           "rarity": "Ultra",
-          "model_op": "krampus"
+          "model_op": "krampus",
+          "wiki_image": "Gunther DreadDemon Skin MW4.png"
         }
       }
     },
@@ -3866,7 +3992,8 @@
           "arms": "rex_vm_arms_mp_hector_2_1",
           "name": "Hector",
           "rarity": "Base",
-          "model_op": "hector"
+          "model_op": "hector",
+          "wiki_image": "Hector Default Skin MW4.png"
         },
         "hector_3_1": {
           "body": "rex_body_mp_hector_3_1",
@@ -3886,7 +4013,8 @@
           "arms": "rex_vm_arms_mp_hunter_killer_1_1",
           "name": "Hunter Killer",
           "rarity": "Base",
-          "model_op": "hunter_killer"
+          "model_op": "hunter_killer",
+          "wiki_image": "HunterKiller Default Skin MW4.png"
         }
       }
     },
@@ -3900,7 +4028,8 @@
           "arms": "rex_vm_arms_mp_milsim_us_sf_1_1",
           "name": "Army SF Airborne",
           "rarity": "Base",
-          "model_op": "milsim_us_sf"
+          "model_op": "milsim_us_sf",
+          "wiki_image": "ISOFNorth ArmySFAirborne Skin MW4.png"
         },
         "milsim_us_sf_3_1": {
           "body": "rex_body_mp_milsim_us_sf_3_1",
@@ -3908,7 +4037,8 @@
           "arms": "rex_vm_arms_mp_milsim_us_sf_3_1",
           "name": "JTF2",
           "rarity": "Epic",
-          "model_op": "milsim_us_sf"
+          "model_op": "milsim_us_sf",
+          "wiki_image": "ISOFNorth JTF2 Skin MW4.png"
         },
         "milsim_navy_seal_1_1": {
           "body": "rex_body_mp_milsim_navy_seal_1_1",
@@ -3916,7 +4046,8 @@
           "arms": "rex_vm_arms_mp_milsim_navy_seal_1_1",
           "name": "Naval Special Warfare Classic",
           "rarity": "Epic",
-          "model_op": "milsim_navy_seal"
+          "model_op": "milsim_navy_seal",
+          "wiki_image": "ISOFNorth NavalSpecialWarfareClassic Skin MW4.png"
         },
         "prestige_5_1": {
           "body": "rex_body_mp_prestige_5_1",
@@ -3924,7 +4055,8 @@
           "arms": "rex_vm_arms_mp_prestige_5_1",
           "name": "Razor One",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "ISOFNorth RazorOne Skin MW4.png"
         },
         "prestige_5_2": {
           "body": "rex_body_mp_prestige_5_2",
@@ -3932,7 +4064,8 @@
           "arms": "rex_vm_arms_mp_prestige_5_2",
           "name": "Razor One Prime",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "ISOFNorth RazorOnePrime Skin MW4.png"
         },
         "prestige_1_1": {
           "body": "rex_body_mp_prestige_1_1",
@@ -3940,7 +4073,8 @@
           "arms": "rex_vm_arms_mp_prestige_1_1",
           "name": "Sandstorm",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "ISOFNorth Sandstorm Skin MW4.png"
         }
       }
     },
@@ -3954,14 +4088,16 @@
           "arms": "rex_vm_arms_mp_price_3_1",
           "name": "Blackout",
           "rarity": "Legendary",
-          "model_op": "price"
+          "model_op": "price",
+          "wiki_image": "Price Blackout Skin MW4.png"
         },
         "price_vault_1_1": {
           "body": "rex_body_mp_price_vault_1_1",
           "head": "rex_head_mp_price_vault_1_1_base",
           "name": "Price",
           "rarity": "Base",
-          "model_op": "price_vault"
+          "model_op": "price_vault",
+          "wiki_image": "Price Default Skin MW4.png"
         }
       }
     },
@@ -3975,7 +4111,8 @@
           "arms": "rex_vm_arms_mp_dunn_1_1",
           "name": "Dunn",
           "rarity": "Base",
-          "model_op": "dunn"
+          "model_op": "dunn",
+          "wiki_image": "Dunn Default Skin MW4.png"
         },
         "dunn_3_1": {
           "body": "rex_body_mp_dunn_3_1",
@@ -3995,7 +4132,8 @@
           "arms": "rex_vm_arms_mp_kal_3_1",
           "name": "Chonggak",
           "rarity": "Ultra",
-          "model_op": "kal"
+          "model_op": "kal",
+          "wiki_image": "Kal Chonggak Skin MW4.png"
         },
         "kal_1_1": {
           "body": "rex_body_mp_kal_1_1",
@@ -4003,7 +4141,8 @@
           "arms": "rex_vm_arms_mp_kal_1_1",
           "name": "Kal",
           "rarity": "Base",
-          "model_op": "kal"
+          "model_op": "kal",
+          "wiki_image": "Kal Default Skin MW4.png"
         },
         "kal_4_1": {
           "body": "rex_body_mp_kal_4_1",
@@ -4024,7 +4163,8 @@
           "legs": "rex_viewlegs_mp_code_1_1",
           "name": "Valor",
           "rarity": "Epic",
-          "model_op": "code"
+          "model_op": "code",
+          "wiki_image": "Kyle Valor Skin MW4.png"
         }
       }
     },
@@ -4038,7 +4178,8 @@
           "arms": "rex_vm_arms_mp_luca_3_1",
           "name": "Feral Bite",
           "rarity": "Legendary",
-          "model_op": "luca"
+          "model_op": "luca",
+          "wiki_image": "Luca FeralBite Skin MW4.png"
         },
         "luca_3_2": {
           "body": "rex_body_mp_luca_3_2",
@@ -4046,7 +4187,8 @@
           "arms": "rex_vm_arms_mp_luca_3_2",
           "name": "Feral Bite BlackCell",
           "rarity": "BlackCell",
-          "model_op": "luca"
+          "model_op": "luca",
+          "wiki_image": "Luca FeralBiteBlackCell Skin MW4.png"
         },
         "luca_1_1": {
           "body": "rex_body_mp_luca_1_1",
@@ -4054,7 +4196,8 @@
           "arms": "rex_vm_arms_mp_luca_1_1",
           "name": "Luca",
           "rarity": "Base",
-          "model_op": "luca"
+          "model_op": "luca",
+          "wiki_image": "Luca Default Skin MW4.png"
         },
         "luca_2_1": {
           "body": "rex_body_mp_luca_2_1",
@@ -4080,7 +4223,8 @@
           "arms": "rex_vm_arms_mp_milsim_ksk_arctic_1_1",
           "name": "MilSim KSK Arctic",
           "rarity": "Base",
-          "model_op": "milsim_ksk_arctic"
+          "model_op": "milsim_ksk_arctic",
+          "wiki_image": "MilSimKSKArctic Default Skin MW4.png"
         }
       }
     },
@@ -4094,7 +4238,8 @@
           "arms": "rex_vm_arms_mp_minhee_1_1",
           "name": "Hajin Hound",
           "rarity": "Base",
-          "model_op": "minhee"
+          "model_op": "minhee",
+          "wiki_image": "MinHee HajinHound Skin MW4.png"
         },
         "death_mask_1_1": {
           "body": "rex_body_mp_death_mask_1_1",
@@ -4102,7 +4247,8 @@
           "arms": "rex_vm_arms_mp_death_mask_1_1",
           "name": "Hourglass",
           "rarity": "Ultra",
-          "model_op": "death_mask"
+          "model_op": "death_mask",
+          "wiki_image": "MinHee Hourglass Skin MW4.png"
         },
         "minhee_2_1": {
           "body": "rex_body_mp_minhee_2_1",
@@ -4110,7 +4256,8 @@
           "arms": "rex_vm_arms_mp_minhee_2_1",
           "name": "Indigo",
           "rarity": "Legendary",
-          "model_op": "minhee"
+          "model_op": "minhee",
+          "wiki_image": "MinHee Indigo Skin MW4.png"
         },
         "milsim_sk_ct_1_1": {
           "body": "rex_body_mp_milsim_sk_ct_1_1",
@@ -4118,7 +4265,8 @@
           "arms": "rex_vm_arms_mp_milsim_sk_ct_1_1",
           "name": "Min-Hee",
           "rarity": "Base",
-          "model_op": "milsim_sk_ct"
+          "model_op": "milsim_sk_ct",
+          "wiki_image": "MinHee Default Skin MW4.png"
         },
         "minhee_5_1": {
           "body": "rex_body_mp_minhee_5_1",
@@ -4126,7 +4274,8 @@
           "arms": "rex_vm_arms_mp_minhee_5_1",
           "name": "Patience",
           "rarity": "Legendary",
-          "model_op": "minhee"
+          "model_op": "minhee",
+          "wiki_image": "MinHee Patience Skin MW4.png"
         },
         "minhee_5_2": {
           "body": "rex_body_mp_minhee_5_2",
@@ -4134,7 +4283,8 @@
           "arms": "rex_vm_arms_mp_minhee_5_2",
           "name": "Patience BlackCell",
           "rarity": "BlackCell",
-          "model_op": "minhee"
+          "model_op": "minhee",
+          "wiki_image": "MinHee PatienceBlackCell Skin MW4.png"
         }
       }
     },
@@ -4148,7 +4298,8 @@
           "arms": "rex_vm_arms_mp_ohji_5_1",
           "name": "Nocturn",
           "rarity": "Legendary",
-          "model_op": "ohji"
+          "model_op": "ohji",
+          "wiki_image": "OhJi Nocturn Skin MW4.png"
         },
         "ohji_5_2": {
           "body": "rex_body_mp_ohji_5_2",
@@ -4156,7 +4307,8 @@
           "arms": "rex_vm_arms_mp_ohji_5_2",
           "name": "Nocturn BlackCell",
           "rarity": "BlackCell",
-          "model_op": "ohji"
+          "model_op": "ohji",
+          "wiki_image": "OhJi NocturnBlackCell Skin MW4.png"
         }
       }
     },
@@ -4170,7 +4322,8 @@
           "arms": "rex_vm_arms_mp_park_4_1",
           "name": "Broker",
           "rarity": "Legendary",
-          "model_op": "park"
+          "model_op": "park",
+          "wiki_image": "Park Broker Skin MW4.png"
         },
         "park_4_2": {
           "body": "rex_body_mp_park_4_2",
@@ -4178,7 +4331,8 @@
           "arms": "rex_vm_arms_mp_park_4_2",
           "name": "Courier",
           "rarity": "Legendary",
-          "model_op": "park"
+          "model_op": "park",
+          "wiki_image": "Park Courier Skin MW4.png"
         },
         "park_3_1": {
           "body": "rex_body_mp_park_3_1",
@@ -4186,7 +4340,8 @@
           "arms": "rex_vm_arms_mp_park_3_1",
           "name": "Dedari",
           "rarity": "Ultra",
-          "model_op": "park"
+          "model_op": "park",
+          "wiki_image": "Park Dedari Skin MW4.png"
         },
         "park_2_1": {
           "body": "rex_body_mp_park_2_1",
@@ -4194,14 +4349,16 @@
           "arms": "rex_vm_arms_mp_park_2_1",
           "name": "Paragon",
           "rarity": "Base",
-          "model_op": "park"
+          "model_op": "park",
+          "wiki_image": "Park Paragon Skin MW4.png"
         },
         "park_1_1": {
           "body": "rex_body_mp_park_1_1",
           "arms": "rex_vm_arms_mp_park_1_1",
           "name": "Park",
           "rarity": "Base",
-          "model_op": "park"
+          "model_op": "park",
+          "wiki_image": "Park Default Skin MW4.png"
         },
         "m_dark_rituals_1_1": {
           "body": "rex_body_mp_m_dark_rituals_1_1",
@@ -4209,7 +4366,8 @@
           "arms": "rex_vm_arms_mp_m_dark_rituals_1_1",
           "name": "Shrouded",
           "rarity": "Ultra",
-          "model_op": "m_dark_rituals"
+          "model_op": "m_dark_rituals",
+          "wiki_image": "Park Shrouded Skin MW4.png"
         }
       }
     },
@@ -4223,7 +4381,8 @@
           "arms": "rex_vm_arms_mp_snake_1_1",
           "name": "Coiled",
           "rarity": "Legendary",
-          "model_op": "snake"
+          "model_op": "snake",
+          "wiki_image": "Reece Coiled Skin MW4.png"
         },
         "beta_1_1": {
           "body": "rex_body_mp_beta_1_1",
@@ -4231,7 +4390,8 @@
           "arms": "rex_vm_arms_mp_beta_1_1",
           "name": "Dread Tiger",
           "rarity": "Epic",
-          "model_op": "beta"
+          "model_op": "beta",
+          "wiki_image": "Reece DreadTiger Skin MW4.png"
         },
         "reece_4_1": {
           "body": "rex_body_mp_reece_4_1",
@@ -4239,7 +4399,8 @@
           "arms": "rex_vm_arms_mp_reece_4_1",
           "name": "Hunter's Veil",
           "rarity": "Ultra",
-          "model_op": "reece"
+          "model_op": "reece",
+          "wiki_image": "Reece HuntersVeil Skin MW4.png"
         },
         "reece_1_1": {
           "body": "rex_body_mp_reece_1_1",
@@ -4247,7 +4408,8 @@
           "arms": "rex_vm_arms_mp_reece_1_1",
           "name": "Reece",
           "rarity": "Base",
-          "model_op": "reece"
+          "model_op": "reece",
+          "wiki_image": "Reece Default Skin MW4.png"
         },
         "m_tacticool_2_1": {
           "body": "rex_body_mp_m_tacticool_2_1",
@@ -4255,7 +4417,8 @@
           "arms": "rex_vm_arms_mp_m_tacticool_2_1",
           "name": "Rockslide",
           "rarity": "Legendary",
-          "model_op": "m_tacticool"
+          "model_op": "m_tacticool",
+          "wiki_image": "Reece Rockslide Skin MW4.png"
         },
         "prestige_9_1": {
           "body": "rex_body_mp_prestige_9_1",
@@ -4263,7 +4426,8 @@
           "arms": "rex_vm_arms_mp_prestige_9_1",
           "name": "Sable",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "Reece Sable Skin MW4.png"
         },
         "prestige_9_2": {
           "body": "rex_body_mp_prestige_9_2",
@@ -4271,7 +4435,8 @@
           "arms": "rex_vm_arms_mp_prestige_9_2",
           "name": "Sable Prime",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "Reece SablePrime Skin MW4.png"
         }
       }
     },
@@ -4285,7 +4450,8 @@
           "arms": "rex_vm_arms_mp_west_1_1",
           "name": "West",
           "rarity": "Base",
-          "model_op": "west"
+          "model_op": "west",
+          "wiki_image": "West Default Skin MW4.png"
         }
       }
     },
@@ -4299,7 +4465,8 @@
           "arms": "rex_vm_arms_mp_milsim_sas_1_1",
           "name": "SAS",
           "rarity": "Base",
-          "model_op": "milsim_sas"
+          "model_op": "milsim_sas",
+          "wiki_image": "SAS Default Skin MW4.png"
         },
         "prestige_3_1": {
           "body": "rex_body_mp_prestige_3_1",
@@ -4307,7 +4474,8 @@
           "arms": "rex_vm_arms_mp_prestige_3_1",
           "name": "Watchtower",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "SAS Watchtower Skin MW4.png"
         },
         "prestige_3_2": {
           "body": "rex_body_mp_prestige_3_2",
@@ -4315,7 +4483,8 @@
           "arms": "rex_vm_arms_mp_prestige_3_2",
           "name": "Watchtower Prime",
           "rarity": "Base",
-          "model_op": "prestige"
+          "model_op": "prestige",
+          "wiki_image": "SAS WatchtowerPrime Skin MW4.png"
         }
       }
     },
@@ -4329,7 +4498,8 @@
           "arms": "rex_vm_arms_mp_ghost_1_1",
           "name": "Ghost",
           "rarity": "Base",
-          "model_op": "ghost"
+          "model_op": "ghost",
+          "wiki_image": "Ghost Default Skin MW4.png"
         },
         "ghost_5_1": {
           "body": "rex_body_mp_ghost_5_1",
@@ -4337,7 +4507,8 @@
           "arms": "rex_vm_arms_mp_ghost_5_1",
           "name": "Golden Wrath",
           "rarity": "Ultra",
-          "model_op": "ghost"
+          "model_op": "ghost",
+          "wiki_image": "Ghost GoldenWrath Skin MW4.png"
         },
         "ghost_2_1": {
           "body": "rex_body_mp_ghost_2_1",
@@ -4357,7 +4528,8 @@
           "arms": "rex_vm_arms_mp_simone_1_1",
           "name": "Collision",
           "rarity": "Epic",
-          "model_op": "simone"
+          "model_op": "simone",
+          "wiki_image": "Simone Collision Skin MW4.png"
         },
         "simone_5_1": {
           "body": "rex_body_mp_simone_5_1",
@@ -4365,7 +4537,8 @@
           "arms": "rex_vm_arms_mp_simone_5_1",
           "name": "Scarlet Crown",
           "rarity": "Ultra",
-          "model_op": "simone"
+          "model_op": "simone",
+          "wiki_image": "Simone ScarletCrown Skin MW4.png"
         },
         "simone_1_2": {
           "body": "rex_body_mp_simone_1_2",
@@ -4403,7 +4576,8 @@
           "arms": "rex_vm_arms_mp_jae_3_1",
           "name": "Cham",
           "rarity": "Ultra",
-          "model_op": "jae"
+          "model_op": "jae",
+          "wiki_image": "Jae Cham Skin MW4.png"
         },
         "jae_1_1": {
           "body": "rex_body_mp_jae_1_1",
@@ -4411,7 +4585,8 @@
           "arms": "rex_vm_arms_mp_jae_1_1",
           "name": "Jae",
           "rarity": "Base",
-          "model_op": "jae"
+          "model_op": "jae",
+          "wiki_image": "Jae Default Skin MW4.png"
         },
         "jae_2_1": {
           "body": "rex_body_mp_jae_2_1",
@@ -4431,7 +4606,8 @@
           "arms": "rex_vm_arms_mp_milsim_sk_sf_1_1",
           "name": "South Korean SF",
           "rarity": "Base",
-          "model_op": "milsim_sk_sf"
+          "model_op": "milsim_sk_sf",
+          "wiki_image": "SouthKoreanSF Default Skin MW4.png"
         }
       }
     },
@@ -4446,7 +4622,8 @@
           "legs": "rex_viewlegs_mp_uctf_1_1",
           "name": "UCTF",
           "rarity": "Base",
-          "model_op": "uctf"
+          "model_op": "uctf",
+          "wiki_image": "UCTF Default Skin MW4.png"
         }
       }
     },
@@ -4460,7 +4637,8 @@
           "arms": "rex_vm_arms_mp_valen_5_1",
           "name": "Hildr",
           "rarity": "Ultra",
-          "model_op": "valen"
+          "model_op": "valen",
+          "wiki_image": "Valen Hildr Skin MW4.png"
         },
         "f_ghillie_hair_1_1": {
           "body": "rex_body_mp_f_ghillie_hair_1_1",
@@ -4468,7 +4646,8 @@
           "arms": "rex_vm_arms_mp_f_ghillie_hair_1_1",
           "name": "Red Eclipse",
           "rarity": "Epic",
-          "model_op": "f_ghillie_hair"
+          "model_op": "f_ghillie_hair",
+          "wiki_image": "Valen RedEclipse Skin MW4.png"
         },
         "valen_1_1": {
           "body": "rex_body_mp_valen_1_1",
@@ -4476,7 +4655,8 @@
           "arms": "rex_vm_arms_mp_valen_1_1",
           "name": "Valen",
           "rarity": "Base",
-          "model_op": "valen"
+          "model_op": "valen",
+          "wiki_image": "Valen Default Skin MW4.png"
         },
         "valen_4_1": {
           "body": "rex_body_mp_valen_4_1",
@@ -4495,7 +4675,8 @@
           "head": "rex_head_mp_valeria_4_1_base",
           "name": "Santa Muerte",
           "rarity": "Legendary",
-          "model_op": "valeria"
+          "model_op": "valeria",
+          "wiki_image": "Valeria SantaMuerte Skin MW4.png"
         },
         "valeria_2_1": {
           "body": "rex_body_mp_valeria_2_1",
@@ -4503,7 +4684,8 @@
           "arms": "rex_vm_arms_mp_valeria_2_1",
           "name": "Valeria",
           "rarity": "Base",
-          "model_op": "valeria"
+          "model_op": "valeria",
+          "wiki_image": "Valeria Default Skin MW4.png"
         }
       }
     },
@@ -4517,7 +4699,8 @@
           "arms": "rex_vm_arms_mp_velikan_2_1",
           "name": "Ironlock",
           "rarity": "Ultra",
-          "model_op": "velikan"
+          "model_op": "velikan",
+          "wiki_image": "Velikan Ironlock Skin MW4.png"
         },
         "velikan_3_1": {
           "body": "rex_body_mp_velikan_3_1",
@@ -4525,7 +4708,8 @@
           "arms": "rex_vm_arms_mp_velikan_3_1",
           "name": "Old Guard",
           "rarity": "Legendary",
-          "model_op": "velikan"
+          "model_op": "velikan",
+          "wiki_image": "Velikan OldGuard Skin MW4.png"
         },
         "velikan_3_2": {
           "body": "rex_body_mp_velikan_3_2",
@@ -4533,7 +4717,8 @@
           "arms": "rex_vm_arms_mp_velikan_3_2",
           "name": "Old Guard BlackCell",
           "rarity": "BlackCell",
-          "model_op": "velikan"
+          "model_op": "velikan",
+          "wiki_image": "Velikan OldGuardBlackCell Skin MW4.png"
         },
         "scorpio_1_1": {
           "body": "rex_body_mp_scorpio_1_1",
@@ -4541,7 +4726,8 @@
           "arms": "rex_vm_arms_mp_scorpio_1_1",
           "name": "Pseudo",
           "rarity": "Legendary",
-          "model_op": "scorpio"
+          "model_op": "scorpio",
+          "wiki_image": "Velikan Pseudo Skin MW4.png"
         },
         "velikan_1_1": {
           "body": "rex_body_mp_velikan_1_1",
@@ -4549,7 +4735,8 @@
           "arms": "rex_vm_arms_mp_velikan_1_1",
           "name": "Velikan",
           "rarity": "Base",
-          "model_op": "velikan"
+          "model_op": "velikan",
+          "wiki_image": "Velikan Default Skin MW4.png"
         },
         "velikan_3_3": {
           "body": "rex_body_mp_velikan_3_3",
@@ -4574,7 +4761,8 @@
           "arms": "rex_vm_arms_mp_xero_1_3",
           "name": "Adder",
           "rarity": "BlackCell",
-          "model_op": "xero"
+          "model_op": "xero",
+          "wiki_image": "XERO Adder Skin MW4.png"
         },
         "xero_1_2": {
           "body": "rex_body_mp_xero_1_2",
@@ -4582,7 +4770,8 @@
           "arms": "rex_vm_arms_mp_xero_1_2",
           "name": "Cowled",
           "rarity": "BlackCell",
-          "model_op": "xero"
+          "model_op": "xero",
+          "wiki_image": "XERO Cowled Skin MW4.png"
         },
         "xero_1_1": {
           "body": "rex_body_mp_xero_1_1",
@@ -4590,7 +4779,8 @@
           "arms": "rex_vm_arms_mp_xero_1_1",
           "name": "XERO",
           "rarity": "BlackCell",
-          "model_op": "xero"
+          "model_op": "xero",
+          "wiki_image": "XERO Default Skin MW4.png"
         }
       }
     },
@@ -4605,7 +4795,8 @@
           "legs": "rex_viewlegs_mp_zimo_1_1",
           "name": "Zimo",
           "rarity": "Base",
-          "model_op": "zimo"
+          "model_op": "zimo",
+          "wiki_image": "Zimo Default Skin MW4.png"
         },
         "zimo_2_1": {
           "body": "rex_body_mp_zimo_2_1",

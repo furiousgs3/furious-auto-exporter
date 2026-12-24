@@ -6,7 +6,7 @@ from PySide6.QtGui import QPixmap, QIcon, QDesktopServices
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget,
                                QButtonGroup, QLabel)
 from . import theme
-from .widgets import StatusPill, button, label, logo_pixmap, icon, app_icon
+from .widgets import StatusPill, button, label, logo_pixmap, icon, app_icon, FadeStack
 from .weapons import WeaponsPage, DetailPanel
 from .setup import SetupPage
 from .camos import CamosPage
@@ -53,7 +53,7 @@ class MainWindow(QMainWindow):
         body = QHBoxLayout()
         body.setSpacing(0)
         body.addWidget(self._sidebar())
-        self.stack = QStackedWidget()
+        self.stack = FadeStack()
         body.addWidget(self.stack, 1)
         rl.addLayout(body, 1)
         self.setCentralWidget(root)
@@ -270,11 +270,44 @@ class MainWindow(QMainWindow):
 
     def _icons_found(self, found):
         self.characters.reload_pictures()
+        self.fetch_wiki_pictures()
         for c in self.weapons.cards:
             if c.weapon["codename"] in found:     # the game's icon wins: same style for every weapon
                 c.set_picture(found[c.weapon["codename"]])
         if self.weapon:
             self.detail.hero.set_picture(self.hero_picture(self.weapon["codename"]))
+
+    def fetch_wiki_pictures(self):
+        """Skins and blueprints without a game icon get their picture from the wiki (cached)."""
+        items = {}
+        for op in self.characters.cards:
+            for key, info in op.op["skins"].items():
+                if info.get("wiki_image") and not thumbs.icon(f"op_{key}", f"op_{key}_mid", f"op_{key}_sm"):
+                    items[key] = (info["wiki_image"], True)
+        for w in self.weapons.weapons:
+            for v, nm in (w.get("blueprint_names") or {}).items():
+                if nm.get("wiki_image") and not thumbs.icon(f"wpn_bp_{w['codename']}_{v}", f"wpn_color_bp_{w['codename']}_{v}"):
+                    items[f"bp:{w['codename']}_{v}"] = (nm["wiki_image"], False)
+        if not items:
+            return
+
+        def work(job):
+            n = 0
+            def got(_key):
+                nonlocal n
+                n += 1
+                if n % 8 == 0:
+                    job.say("refresh")
+            thumbs.fetch_wiki(items, got, should_stop=lambda: getattr(self, "_closing", False))
+            return n
+        self._wiki_job = Job(work, self)
+        self._wiki_job.message.connect(lambda _t: self.characters.reload_pictures())
+        self._wiki_job.done.connect(lambda _n: (self.characters.reload_pictures(), self._refresh_weapon()))
+        self._wiki_job.start()
+
+    def _refresh_weapon(self):
+        if self.weapon:
+            self.detail.show_weapon(self.weapon, self.hero_picture(self.weapon["codename"]))
 
     def hero_picture(self, code):
         """The game's showcase render of the weapon if it was exported, else the card picture."""
@@ -395,6 +428,10 @@ class MainWindow(QMainWindow):
             self.cordycep.stop()
             self.cordycep.wait(15000)
         self.link.wait(2000)
+        self._closing = True
+        for j in [getattr(self, "_wiki_job", None), getattr(self, "_icons", None)] + getattr(self, "_thumb_jobs", []):
+            if j is not None and j.isRunning():
+                j.wait(3000)
         super().closeEvent(e)
 
 

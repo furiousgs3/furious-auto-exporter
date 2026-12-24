@@ -4,7 +4,7 @@ Two sources, best first:
 1. a side view rendered by Blender after you export a weapon (thumbs/<codename>.png), and
 2. the game's own weapon icon (ui_rex_icon_wpn_<codename>...) if you exported it with Saluki.
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, urllib.parse, urllib.request
 from pathlib import Path
 from .config import config_path
 
@@ -94,11 +94,12 @@ def skin_icon(key, small=False):
     _sm the small square one, the plain one the full body."""
     # Base skins have all three; most others only the full-body one.
     order = ("_sm", "_mid", "") if small else ("", "_mid", "_sm")
-    return icon(*[f"op_{key}{x}" for x in order])
+    return icon(*[f"op_{key}{x}" for x in order]) or _wiki.get(key)
 
 
 def blueprint_icon(codename, version):
-    return icon(f"wpn_bp_{codename}_{version}", f"wpn_color_bp_{codename}_{version}")
+    return icon(f"wpn_bp_{codename}_{version}", f"wpn_color_bp_{codename}_{version}") or \
+        _wiki.get(f"bp:{codename}_{version}")
 
 
 def char_thumb(key) -> Path:
@@ -131,3 +132,42 @@ def render(blender_exe, cast_path, codename, timeout=300, out=None, kind="weapon
     if res.returncode != 0 or not out.is_file():
         raise RuntimeError((res.stdout + res.stderr).strip()[-600:] or "Blender could not render")
     return str(out)
+
+
+# -- pictures from the Call of Duty fandom wiki (skins and blueprints the game icons don't cover) --
+WIKI_IMG = "https://static.wikia.nocookie.net/callofduty/images/{a}/{ab}/{name}/revision/latest/scale-to-width-down/{w}"
+_wiki = {}          # key (skin code or "bp:<codename>_<v>") -> cached picture
+
+
+def wiki_url(file_name, width=420):
+    """Direct URL of a wiki file, scaled down by the wiki (MediaWiki hashed upload path)."""
+    import hashlib
+    n = file_name.strip().replace(" ", "_")
+    h = hashlib.md5(n.encode("utf-8")).hexdigest()
+    return WIKI_IMG.format(a=h[0], ab=h[:2], name=urllib.parse.quote(n), w=width)
+
+
+def fetch_wiki(items, on_done=None, should_stop=None):
+    """items: {key: (file name, bust crop?)}. Downloads what isn't cached yet (thumbs/wiki)."""
+    d = thumbs_dir() / "wiki"
+    d.mkdir(parents=True, exist_ok=True)
+    for key, (name, bust) in items.items():
+        if should_stop and should_stop():
+            return
+        raw = d / re.sub(r"[^A-Za-z0-9_.-]", "_", name)
+        try:
+            if not raw.is_file():
+                req = urllib.request.Request(wiki_url(name), headers={"User-Agent": "FuriousAutoExporter/0.1"})
+                data = urllib.request.urlopen(req, timeout=8).read()
+                if not data.startswith(b"\x89PNG") and not data.startswith(b"\xff\xd8"):
+                    continue
+                raw.write_bytes(data)
+            _wiki[key] = small_copy(raw, 360, crop_top=0.55 if bust else None) or str(raw)
+            if on_done:
+                on_done(key)
+        except Exception:
+            continue
+
+
+def wiki_picture(key):
+    return _wiki.get(key)
