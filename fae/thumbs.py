@@ -41,8 +41,34 @@ def index_icons(export_dir) -> dict:
                 w = wpn.match(key)
                 if w:
                     found.setdefault(w.group(1), os.path.join(dirpath, f))
+    for code in list(found):          # the colored weapon icon looks better on the dark cards
+        if f"wpn_color_{code}" in every:
+            found[code] = every[f"wpn_color_{code}"]
+    # The operator busts are 1336x1688 (2-5 MB): keep a small copy so the cards load fast.
+    for key, path in list(every.items()):
+        if key.startswith("op_") and key.endswith("_mid"):
+            every[key] = small_copy(path) or path
     _icon_index, _all_icons = found, every
     return found
+
+
+def small_copy(path, side=360):
+    """Cached copy of a big image, at most side px tall. None if Qt can't read it."""
+    src = Path(path)
+    out = thumbs_dir() / "cache" / f"{src.stem}_{side}.png"
+    try:
+        if out.is_file() and out.stat().st_mtime >= src.stat().st_mtime:
+            return str(out)
+        from PySide6.QtGui import QImage
+        from PySide6.QtCore import Qt
+        img = QImage(str(src))
+        if img.isNull():
+            return None
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img.scaledToHeight(min(side, img.height()), Qt.SmoothTransformation).save(str(out))
+        return str(out)
+    except Exception:
+        return None
 
 
 def game_icons() -> dict:
@@ -61,7 +87,7 @@ def icon(*keys):
 def skin_icon(key, small=False):
     """Icon of a skin (key = its game code, blackwell_2_1): ui_rex_icon_op_<key>_mid is the bust,
     _sm the small square one, the plain one the full body."""
-    order = ("_sm", "_mid", "") if small else ("_mid", "", "_sm")
+    order = ("_sm", "_mid") if small else ("_mid", "_sm")
     return icon(*[f"op_{key}{x}" for x in order])
 
 
