@@ -95,6 +95,12 @@ python -m fae blender zip        # just build dist/furious_auto_exporter-<versio
 ```
 In Blender: File > Import > Furious Auto Exporter (.cast), or the **FAE** tab in the 3D view
 sidebar (N). "Rebuild Shaders" redoes the shaders of the selected objects.
+Characters get skin, hair, eye and glass shaders, and the head snaps onto the body.
+
+**FPP Scene**: import first-person arms (`rex_vm_arms_*` or `viewhands_*`) and the merged weapon,
+press "FPP Scene" and pick a weapon animation exported with Saluki (for example
+`animations/vm_p01_ar_mike4_idle.cast`). The arms and weapon are posed from the animation, the
+weapon goes in the hand, and a camera on the eye plus key / rim / fill lights are added.
 
 ## Try it (Windows, Python 3.10+)
 ```

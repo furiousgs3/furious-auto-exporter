@@ -7,7 +7,7 @@ import os
 import bpy
 from bpy.props import EnumProperty, StringProperty
 from bpy_extras.io_utils import ImportHelper
-from . import camos, castfile, importer, link, materials, shader
+from . import camos, castfile, fpp, importer, link, materials, shader
 
 
 def apply_shaders(cast_path, mats):
@@ -211,6 +211,35 @@ class FAE_OT_toggle_link(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class FAE_OT_fpp_scene(bpy.types.Operator, ImportHelper):
+    """Pose the imported FPP arms and weapon with a weapon animation (.cast) and add a camera and lights"""
+    bl_idname = "fae.fpp_scene"
+    bl_label = "FPP Scene (pick animation)"
+    bl_options = {"REGISTER", "UNDO"}
+    filename_ext = ".cast"
+    filter_glob: StringProperty(default="*.cast", options={"HIDDEN"})
+
+    def invoke(self, context, event):
+        arms, _weapon = fpp.find_rigs(context)
+        if arms is None:
+            self.report({"WARNING"}, "Import FPP arms first (rex_vm_arms_* or viewhands_*), then the weapon")
+            return {"CANCELLED"}
+        start = fpp.default_anim_dir(context)
+        if start:
+            self.filepath = start + os.sep
+        return super().invoke(context, event)
+
+    def execute(self, context):
+        try:
+            info = fpp.build_scene(context, self.filepath)
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"FPP scene ready: {info['bones']} bones posed"
+                    + (f", {info['weapon']} in hand" if info.get("weapon") else ", no weapon found"))
+        return {"FINISHED"}
+
+
 class FAE_PT_panel(bpy.types.Panel):
     bl_label = "Furious Auto Exporter"
     bl_idname = "FAE_PT_panel"
@@ -225,6 +254,7 @@ class FAE_PT_panel(bpy.types.Panel):
                      text="Launcher link: on" if on else "Launcher link: off", depress=on)
         col.operator(FAE_OT_import_weapon.bl_idname, icon="IMPORT")
         col.operator(FAE_OT_rebuild_shaders.bl_idname, icon="SHADING_TEXTURE")
+        col.operator(FAE_OT_fpp_scene.bl_idname, icon="OUTLINER_OB_CAMERA")
 
         box = self.layout.box()
         box.label(text="Camo", icon="TEXTURE")
@@ -256,7 +286,7 @@ def menu_import(self, context):
     self.layout.operator(FAE_OT_import_weapon.bl_idname, text="Furious Auto Exporter (.cast)")
 
 
-CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_OT_toggle_link, FAE_PT_panel)
+CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_OT_toggle_link, FAE_OT_fpp_scene, FAE_PT_panel)
 
 
 def register():
