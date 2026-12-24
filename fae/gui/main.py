@@ -2,7 +2,7 @@
 import os, re, sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QUrl
-from PySide6.QtGui import QPixmap, QIcon, QDesktopServices
+from PySide6.QtGui import QPixmap, QIcon, QDesktopServices, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget,
                                QButtonGroup, QLabel)
 from . import theme
@@ -12,6 +12,8 @@ from .setup import SetupPage
 from .camos import CamosPage
 from .characters import CharactersPage, skin_picture
 from .exports import ExportsPage
+from .palette import Palette, Entry
+from .characters import skin_label
 from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow, character_flow
 from ..config import Config
@@ -58,6 +60,10 @@ class MainWindow(QMainWindow):
         body.addWidget(self.stack, 1)
         rl.addLayout(body, 1)
         self.setCentralWidget(root)
+        self.palette = Palette(root, self.palette_entries)
+        self.palette.chosen.connect(self.open_key)
+        QShortcut(QKeySequence("Ctrl+K"), self, self.palette.open)
+        QShortcut(QKeySequence("Ctrl+F"), self, self.palette.open)
         self.overlay = BusyOverlay(root)
         self.overlay.cancel_clicked.connect(self.cancel_job)
 
@@ -73,6 +79,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(wpage)
         self.weapons.selected.connect(self.pick_weapon)
         self.detail.export_clicked.connect(self.export)
+        self.detail.starred.connect(self.weapons.refresh_cards)
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
         self.detail.set_step(0, loaded=False)
         self.load_pictures()
@@ -120,6 +127,11 @@ class MainWindow(QMainWindow):
                       f'letter-spacing:2px;">AUTO EXPORTER</span>')
         l.addWidget(word)
         l.addStretch()
+        find = button("  Search everything      Ctrl+K", "pill", "search")
+        find.setToolTip("Weapons, operators, skins and camos in one search")
+        find.clicked.connect(lambda: self.palette.open())
+        l.addWidget(find)
+        l.addSpacing(6)
         self.pill_game = StatusPill("Game files not loaded")
         self.pill_game.setToolTip("Click to load (or reload) the game files with Cordycep")
         self.pill_game.clicked.connect(self.load_game)
@@ -204,6 +216,60 @@ class MainWindow(QMainWindow):
             self.detail.camo.setCurrentIndex(i)
         self.nav_buttons["weapons"].setChecked(True)
         self.stack.setCurrentIndex(0)
+
+    # -- Ctrl+K ----------------------------------------------------------------------------
+    def palette_entries(self):
+        out = []
+        for w in self.weapons.weapons:
+            out.append(Entry("weapon", w["codename"], w["name"], w["class"], " ".join(w.get("aliases", [])),
+                             picture=lambda c=w["codename"]: self.weapons.picture_of(c)))
+        for c in self.characters.cards:
+            op = c.op
+            out.append(Entry("operator", op["codename"], op["name"], f"{len(op['skins'])} skins",
+                             picture=lambda c=c: c.picture))
+            for sk, info in op["skins"].items():
+                def pic(sk=sk):
+                    path = skin_picture(sk, small=True)
+                    return QPixmap(path) if path else None
+                out.append(Entry("skin", f"{op['codename']}/{sk}", skin_label(sk, info),
+                                 op["name"] + (f" · {info['rarity']}" if info.get("rarity") else ""), sk, picture=pic))
+        root = self.cfg.saluki_export_dir / "camos"
+        for n in camolib.list_camos(root):
+            def cpic(n=n):
+                gi = camolib.game_icon(n)
+                return QPixmap(gi) if gi else None
+            out.append(Entry("camo", n, camolib.pretty(n), camolib.info(n).get("weapon", ""), picture=cpic))
+        return out
+
+    def open_key(self, key):
+        kind, _, ident = key.partition(":")
+        if kind == "weapon":
+            card = next((c for c in self.weapons.cards if c.weapon["codename"] == ident), None)
+            if card:
+                self.nav_buttons["weapons"].setChecked(True)
+                self.stack.setCurrentIndex(0)
+                self.weapons.search.clear()
+                card.setChecked(True)
+                self.pick_weapon(card.weapon)
+                self.weapons.show_card(card)
+        elif kind in ("operator", "skin"):
+            code, _, skin = ident.partition("/")
+            card = next((c for c in self.characters.cards if c.op["codename"] == code), None)
+            if card:
+                self.nav_buttons["characters"].setChecked(True)
+                self.stack.setCurrentWidget(self.characters)
+                card.setChecked(True)
+                self.characters.select(card.op)
+                if skin:
+                    self.characters.select_skin(skin)
+        elif kind == "camo":
+            self.nav_buttons["camos"].setChecked(True)
+            self.open_camos()
+            self.camos.search.setText(camolib.pretty(ident))
+            card = next((c for c in self.camos.cards if c.codename == ident), None)
+            if card:
+                card.setChecked(True)
+                self.camos.select(card)
 
     def open_library(self):
         names = {(w.get("name") or w["codename"]).replace(" ", "_"): w for w in self.weapons.weapons}

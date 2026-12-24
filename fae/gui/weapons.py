@@ -1,19 +1,17 @@
 """Weapons screen: search, class filters, weapon grid and the detail panel."""
+import re
 from pathlib import Path
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, Signal, QSize, QRectF
+from PySide6.QtGui import QPainter, QPixmap, QColor, QLinearGradient, QIcon
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QComboBox,
-                               QButtonGroup, QPlainTextEdit, QLabel, QGridLayout)
+                               QButtonGroup, QPlainTextEdit, QLabel, QGridLayout, QPushButton)
 from . import theme
-from PySide6.QtGui import QPainter, QPixmap, QColor, QLinearGradient
-from PySide6.QtCore import QRectF
 from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle, gun_outline, draw_picture, Animated, scaled
 from ..names import _norm, matches
 from ..partnames import pretty
-import re
+from .. import camolib, thumbs, favorites
 
 VERSION = re.compile(r"_v\d+$")
-from .. import camolib, thumbs
-from PySide6.QtGui import QIcon
 
 SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
               "optic": "Optic", "muzzle": "Muzzle", "underbarrel": "Underbarrel", "handguard": "Handguard",
@@ -64,6 +62,11 @@ class WeaponsPage(QWidget):
             b.setChecked(c == "All")
             self.chip_group.addButton(b)
             chips.addWidget(b)
+        fav = button("", "chip", "star", checkable=True)
+        fav.setToolTip("Your favorite weapons (star one in the panel on the right, or Ctrl+D in Ctrl+K)")
+        fav.setProperty("cls", "fav")
+        self.chip_group.addButton(fav)
+        chips.addWidget(fav)
         chips.addStretch()
         self.chip_group.buttonClicked.connect(lambda _b: self.refresh())
         lay.addLayout(chips)
@@ -74,7 +77,7 @@ class WeaponsPage(QWidget):
         for c in self.cards:
             self.card_group.addButton(c)
             c.clicked.connect(lambda _=False, c=c: self.selected.emit(c.weapon))
-        scroll = QScrollArea()
+        self.scroll = scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         holder = QWidget()
         hl = QVBoxLayout(holder)
@@ -92,7 +95,8 @@ class WeaponsPage(QWidget):
         q = _norm(self.search.text().strip())
         cls = self.chip_group.checkedButton().property("cls") if self.chip_group.checkedButton() else "All"
         shown = [c for c in self.cards
-                 if (cls == "All" or c.weapon["class"] == cls)
+                 if (cls == "All" or c.weapon["class"] == cls
+                     or cls == "fav" and favorites.is_favorite("weapon:" + c.weapon["codename"]))
                  and (not q or matches(c.weapon, q))]
         self.grid.set_items(shown)
         self.empty.setVisible(not shown)
@@ -103,6 +107,16 @@ class WeaponsPage(QWidget):
             if c.weapon["codename"] == codename:
                 c.set_picture(path)
                 return c
+
+    def refresh_cards(self):
+        """Repaint (favorite stars) and re-filter."""
+        for c in self.cards:
+            c.update()
+        if self.chip_group.checkedButton() and self.chip_group.checkedButton().property("cls") == "fav":
+            self.refresh()
+
+    def show_card(self, card):
+        self.scroll.ensureWidgetVisible(card, 0, 40)
 
     def picture_of(self, codename):
         return next((c.picture for c in self.cards if c.weapon["codename"] == codename), QPixmap())
@@ -180,7 +194,19 @@ class DetailPanel(QWidget):
         lay.addSpacing(4)
         self.name = title("Pick a weapon", 26)
         self.sub = label("", "muted")
-        lay.addWidget(self.name)
+        self.star = QPushButton()
+        self.star.setCursor(Qt.PointingHandCursor)
+        self.star.setFlat(True)
+        self.star.setFixedSize(36, 36)
+        self.star.setIconSize(QSize(22, 22))
+        self.star.setStyleSheet("QPushButton { border: none; background: transparent; }")
+        self.star.clicked.connect(self._toggle_star)
+        self.star.hide()
+        nl = QHBoxLayout()
+        nl.setSpacing(6)
+        nl.addWidget(self.name, 1)
+        nl.addWidget(self.star, 0, Qt.AlignTop)
+        lay.addLayout(nl)
         lay.addWidget(self.sub)
         lay.addSpacing(6)
         lay.addWidget(label("BLUEPRINT", "lbl"))
@@ -246,8 +272,23 @@ class DetailPanel(QWidget):
         i = self.camo.findData(cur)
         self.camo.setCurrentIndex(max(i, 0))
 
+    starred = Signal()
+
+    def _paint_star(self):
+        on = bool(self.weapon) and favorites.is_favorite("weapon:" + self.weapon["codename"])
+        self.star.setIcon(icon("star", theme.EMBER if on else theme.MUTED, 22, theme.EMBER if on else "none"))
+        self.star.setToolTip("Remove from favorites" if on else "Add to favorites")
+        self.star.setVisible(bool(self.weapon))
+
+    def _toggle_star(self):
+        if self.weapon:
+            favorites.toggle("weapon:" + self.weapon["codename"])
+            self._paint_star()
+            self.starred.emit()
+
     def show_weapon(self, w, picture=None):
         self.weapon = w
+        self._paint_star()
         self.base_picture = picture
         self.hero.set_picture(picture)
         self.name.setText(w["name"])

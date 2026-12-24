@@ -5,6 +5,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QPushButton, QLabel, QWidget, QGridLayout, QFrame, QSizePolicy, QStackedWidget,
                                QGraphicsOpacityEffect)
 from . import theme
+from ..favorites import is_favorite
 
 ICONS = {
     "weapons": '<path d="M2 10h15l2-2h3v4h-6l-2 2H9l-2 5H4l1-5H2z"/>',
@@ -15,14 +16,15 @@ ICONS = {
     "search": '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
     "folder": '<path d="M3 7h6l2 2h10v10H3z"/>',
     "check": '<path d="M5 12l5 5 9-10"/>',
+    "star": '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
 }
 GUN_BODY = [(8, 14), (72, 14), (77, 10), (101, 10), (101, 14), (111, 14), (111, 20), (82, 20), (78, 24),
             (54, 24), (49, 36), (38, 36), (41, 24), (24, 24), (19, 30), (8, 30)]
 GUN_TRIGGER = [(54, 24), (56, 30), (64, 30)]
 
 
-def icon(name, color=theme.TEXT2, size=18) -> QIcon:
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
+def icon(name, color=theme.TEXT2, size=18, fill="none") -> QIcon:
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="{fill}" stroke="{color}" '
            f'stroke-width="2" stroke-linejoin="round" stroke-linecap="round">{ICONS[name]}</svg>')
     pm = QPixmap(size * 2, size * 2)
     pm.fill(Qt.transparent)
@@ -188,6 +190,23 @@ class Animated:
         return 1 + 0.035 * self._hv
 
 
+def draw_star(p, center, r, color):
+    """Small filled star (favorites)."""
+    import math
+    path = QPainterPath()
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        rr = r if i % 2 == 0 else r * 0.45
+        pt = QPointF(center.x() + rr * math.cos(a), center.y() + rr * math.sin(a))
+        path.moveTo(pt) if i == 0 else path.lineTo(pt)
+    path.closeSubpath()
+    p.save()
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(color))
+    p.drawPath(path)
+    p.restore()
+
+
 def lerp_color(a, b, t):
     a, b = QColor(a), QColor(b)
     return QColor(int(a.red() + (b.red() - a.red()) * t), int(a.green() + (b.green() - a.green()) * t),
@@ -265,6 +284,8 @@ class WeaponCard(Animated, QPushButton):
         f2.setPixelSize(12)
         p.setFont(f2)
         p.drawText(QRectF(14, CARD_H - 36, r.width() - 28, 20), Qt.AlignRight | Qt.AlignVCenter, self.weapon["codename"])
+        if is_favorite("weapon:" + self.weapon["codename"]):
+            draw_star(p, QPointF(r.width() - 20, 22), 8, theme.EMBER)
 
 
 class FlowGrid(QWidget):

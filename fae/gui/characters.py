@@ -5,9 +5,9 @@ from PySide6.QtGui import QPainter, QColor, QPen, QFont, QLinearGradient
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
                                QButtonGroup, QSizePolicy, QPlainTextEdit, QCheckBox, QGridLayout)
 from . import theme
-from .widgets import label, title, button, icon, FlowGrid, draw_picture, Animated, lerp_color, scaled
+from .widgets import label, title, button, icon, FlowGrid, draw_picture, Animated, lerp_color, scaled, draw_star
 from PySide6.QtGui import QPixmap, QPainterPath
-from .. import thumbs
+from .. import thumbs, favorites
 from ..names import _norm, DATA
 
 OP_H = 190
@@ -128,6 +128,8 @@ class OperatorCard(Animated, QPushButton):
         f2.setPixelSize(12)
         p.setFont(f2)
         p.drawText(QRectF(16, OP_H - 40, r.width() - 32, 20), Qt.AlignRight | Qt.AlignVCenter, self.op["codename"])
+        if favorites.is_favorite("operator:" + self.op["codename"]):
+            draw_star(p, QPointF(r.width() - 20, 22), 8, theme.EMBER)
 
 
 class SkinTile(Animated, QPushButton):
@@ -259,7 +261,17 @@ class CharactersPage(QWidget):
         sl.setSpacing(12)
         self.name = title("Pick an operator", 26)
         self.sub = label("", "muted")
-        sl.addWidget(self.name)
+        self.star = QPushButton()
+        self.star.setCursor(Qt.PointingHandCursor)
+        self.star.setFixedSize(36, 36)
+        self.star.setIconSize(QSize(22, 22))
+        self.star.setStyleSheet("QPushButton { border: none; background: transparent; }")
+        self.star.clicked.connect(self._toggle_star)
+        self.star.hide()
+        nl = QHBoxLayout()
+        nl.addWidget(self.name, 1)
+        nl.addWidget(self.star, 0, Qt.AlignTop)
+        sl.addLayout(nl)
         sl.addWidget(self.sub)
         sl.addWidget(label("SKIN", "lbl"))
         self.skin_box = QWidget()
@@ -302,8 +314,27 @@ class CharactersPage(QWidget):
         self.set_busy(False)
         self.refresh()
 
+    def _paint_star(self):
+        on = bool(self.op) and favorites.is_favorite("operator:" + self.op["codename"])
+        self.star.setIcon(icon("star", theme.EMBER if on else theme.MUTED, 22, theme.EMBER if on else "none"))
+        self.star.setToolTip("Remove from favorites" if on else "Add to favorites")
+        self.star.setVisible(bool(self.op))
+
+    def _toggle_star(self):
+        if self.op:
+            favorites.toggle("operator:" + self.op["codename"])
+            self._paint_star()
+            for c in self.cards:
+                c.update()
+
+    def select_skin(self, skin):
+        for b in self.skin_group.buttons():
+            if b.property("skin") == skin:
+                b.setChecked(True)
+
     def select(self, op):
         self.op = op
+        self._paint_star()
         self.name.setText(op["name"])
         self.sub.setText(f"Operator  ·  {op['codename']}")
         for b in self.skin_group.buttons():
@@ -356,4 +387,8 @@ class CharactersPage(QWidget):
 
     def refresh(self):
         q = _norm(self.search.text().strip())
-        self.grid.set_items([c for c in self.cards if not q or q in _norm(c.op["name"]) or q in c.op["codename"]])
+        shown = [c for c in self.cards if not q or q in _norm(c.op["name"]) or q in c.op["codename"]
+                 or any(q in _norm(i.get("name") or "") for i in c.op["skins"].values())]
+        # favorites first, the rest keep their order
+        shown.sort(key=lambda c: not favorites.is_favorite("operator:" + c.op["codename"]))
+        self.grid.set_items(shown)
