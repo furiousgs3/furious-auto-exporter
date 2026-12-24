@@ -175,9 +175,50 @@ def import_cast(context, path):
                 mats[m.hash] = _material(m, textures)
                 built += 1 if textures.get(m.get("n")) else 0
             objs = [_mesh(mesh, mats, arm_obj, bone_names, col) for mesh in model.of(Id.MESH)]
-            _rest_on_floor(arm_obj, [o for o in objs if o])
+            if is_character(name):
+                if arm_obj is not None:
+                    arm_obj.show_in_front = False   # a body has ~180 joints: in front they cover it in dots
+                    attach_parts(context, arm_obj)
+            else:
+                _rest_on_floor(arm_obj, [o for o in objs if o])
             collections.append(col)
     return collections, built
+
+
+def is_character(name):
+    n = name.lower()
+    return any(k in n for k in ("_body_", "_head_", "_viewlegs_", "rex_body", "rex_head"))
+
+
+def _root_bone(arm_obj):
+    return next((b for b in arm_obj.data.bones if b.parent is None), None)
+
+
+def _snap(child, parent):
+    """Places armature `child` so its root bone sits on the bone of the same name in `parent`,
+    and parents it there (keeps following the body when moved). Returns True if it matched."""
+    root = _root_bone(child)
+    target = parent.data.bones.get(root.name) if root else None
+    if target is None or target.parent is None:     # only attach onto a non-root bone (neck, spine...)
+        return False
+    child.parent = None
+    child.matrix_world = parent.matrix_world @ target.matrix_local @ root.matrix_local.inverted()
+    child.parent = parent
+    child.matrix_parent_inverse = parent.matrix_world.inverted()
+    return True
+
+
+def attach_parts(context, arm_obj):
+    """Character models are exported apart: the head's skeleton starts at j_spine4 at the origin,
+    while the body has j_spine4 at chest height. Snap whichever arrived second onto the other."""
+    others = [o for o in context.scene.objects
+              if o.type == "ARMATURE" and o is not arm_obj and o.parent is None and is_character(o.name)]
+    for other in others:
+        if _snap(arm_obj, other):
+            return other
+    for other in others:                # the body came second: pull the head(s) onto it
+        _snap(other, arm_obj)
+    return None
 
 
 def _rest_on_floor(arm_obj, objs):
