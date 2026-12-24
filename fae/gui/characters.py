@@ -3,12 +3,37 @@ import json
 from PySide6.QtCore import Qt, Signal, QSize, QRectF
 from PySide6.QtGui import QPainter, QColor, QPen, QFont, QLinearGradient
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
-                               QButtonGroup, QSizePolicy, QPlainTextEdit, QCheckBox)
+                               QButtonGroup, QSizePolicy, QPlainTextEdit, QCheckBox, QGridLayout)
 from . import theme
-from .widgets import label, title, button, icon, FlowGrid
+from .widgets import label, title, button, icon, FlowGrid, draw_picture
+from PySide6.QtGui import QPixmap, QPainterPath
+from .. import thumbs
 from ..names import _norm, DATA
 
-OP_H = 150
+OP_H = 190
+SKIN_W, SKIN_H = 104, 150
+
+
+def skin_picture(op_code, skin):
+    """Game icon of the skin, else a render made after you exported it, else None."""
+    own = thumbs.char_thumb(op_code, skin)
+    return thumbs.skin_icon(op_code, skin) or (str(own) if own.is_file() else None)
+
+
+def silhouette(p, r, color):
+    """Simple bust drawing for skins without a picture."""
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(color))
+    cx, top, w, h = r.center().x(), r.top(), r.width(), r.height()
+    head = min(w, h) * 0.30
+    p.drawEllipse(QRectF(cx - head / 2, top + h * 0.18, head, head * 1.15))
+    body = QPainterPath()
+    bt = top + h * 0.18 + head * 1.25
+    body.moveTo(cx - w * 0.36, r.bottom())
+    body.cubicTo(cx - w * 0.36, bt, cx - w * 0.2, bt, cx, bt)
+    body.cubicTo(cx + w * 0.2, bt, cx + w * 0.36, bt, cx + w * 0.36, r.bottom())
+    body.closeSubpath()
+    p.drawPath(body)
 SPECIAL = {"ctsfo": "CTSFO", "sas": "SAS", "uctf": "UCTF", "code": "Code", "infected": "Infected"}
 
 
@@ -18,7 +43,7 @@ def operators():
     ops = []
     for code, info in data.get("characters", {}).items():
         ops.append({"codename": code, "name": SPECIAL.get(code, info.get("name") or code.title()),
-                    "skins": info["skins"]})
+                    "skins": info["skins"], "skin_names": info.get("skin_names") or {}})
     # story operators first, then Milsim, then the CDL team kits
     group = lambda o: 2 if o["codename"].startswith("cdl_") else 1 if o["codename"].startswith("milsim_") else 0
     return sorted(ops, key=lambda o: (group(o), o["name"].lower()))
@@ -45,6 +70,13 @@ class OperatorCard(QPushButton):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.setToolTip(op["codename"])
         self._hover = False
+        self.picture = QPixmap()
+        self.load_picture()
+
+    def load_picture(self):
+        path = next((pth for sk in self.op["skins"] if (pth := skin_picture(self.op["codename"], sk))), None)
+        self.picture = QPixmap(path) if path else QPixmap()
+        self.update()
 
     def sizeHint(self):
         return QSize(180, OP_H)
@@ -65,17 +97,12 @@ class OperatorCard(QPushButton):
         p.setPen(QPen(QColor(theme.EMBER if on else "#3A3F48" if self._hover else "#262A31"), 1))
         p.setBrush(QColor(theme.PANEL if on else theme.CARD))
         p.drawRoundedRect(r, 12, 12)
-        # monogram badge
-        c = QRectF(16, 16, 56, 56)
-        g = QLinearGradient(c.topLeft(), c.bottomRight())
-        g.setColorAt(0, QColor("#FFA24D" if on else "#3A3F48"))
-        g.setColorAt(1, QColor("#C92A06" if on else "#22252B"))
-        p.setPen(Qt.NoPen)
-        p.setBrush(g)
-        p.drawRoundedRect(c, 14, 14)
-        p.setPen(QColor(theme.GROUND if on else theme.TEXT2))
-        p.setFont(theme.title_font(24))
-        p.drawText(c, Qt.AlignCenter, self.op["name"][:1].upper())
+        art = QRectF(8, 8, r.width() - 16, OP_H - 82)
+        if not self.picture.isNull():
+            draw_picture(p, self.picture, art)
+        else:
+            silhouette(p, art.adjusted(art.width() * 0.3, 6, -art.width() * 0.3, 0),
+                       "#5A3424" if on else "#2E323A")
         p.setPen(QColor(theme.TEXT))
         p.setFont(theme.title_font(16))
         p.drawText(QRectF(16, OP_H - 66, r.width() - 32, 24), Qt.AlignLeft | Qt.AlignVCenter, self.op["name"])
@@ -90,6 +117,46 @@ class OperatorCard(QPushButton):
         f2.setPixelSize(12)
         p.setFont(f2)
         p.drawText(QRectF(16, OP_H - 40, r.width() - 32, 20), Qt.AlignRight | Qt.AlignVCenter, self.op["codename"])
+
+
+class SkinTile(QPushButton):
+    """A skin: its picture (or a bust drawing) and its name."""
+    def __init__(self, op_code, skin, text):
+        super().__init__()
+        self.op_code, self.skin, self.text = op_code, skin, text
+        self.setCheckable(True)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setProperty("kind", "card")
+        self.setStyleSheet(f"min-height: {SKIN_H}px; max-height: {SKIN_H}px; min-width: {SKIN_W}px; max-width: {SKIN_W}px;")
+        self.setFixedSize(SKIN_W, SKIN_H)
+        self.setProperty("skin", skin)
+        self.setToolTip(text)
+        self.load_picture()
+
+    def load_picture(self):
+        path = skin_picture(self.op_code, self.skin)
+        self.picture = QPixmap(path) if path else QPixmap()
+        self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        on = self.isChecked()
+        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        p.setPen(QPen(QColor(theme.EMBER if on else "#262A31"), 1.5 if on else 1))
+        p.setBrush(QColor(theme.PANEL if on else theme.CARD))
+        p.drawRoundedRect(r, 10, 10)
+        art = QRectF(6, 6, r.width() - 12, r.height() - 36)
+        if not self.picture.isNull():
+            draw_picture(p, self.picture, art)
+        else:
+            silhouette(p, art.adjusted(art.width() * 0.18, 8, -art.width() * 0.18, 0),
+                       "#5A3424" if on else "#2E323A")
+        f = QFont("Inter")
+        f.setPixelSize(11)
+        p.setFont(f)
+        p.setPen(QColor(theme.TEXT if on else theme.TEXT2))
+        p.drawText(QRectF(6, r.height() - 30, r.width() - 12, 26), Qt.AlignCenter | Qt.TextWordWrap, self.text)
 
 
 class CharactersPage(QWidget):
@@ -114,7 +181,7 @@ class CharactersPage(QWidget):
         self.search.addAction(icon("search", theme.MUTED), QLineEdit.LeadingPosition)
         self.search.textChanged.connect(self.refresh)
         lay.addWidget(self.search)
-        self.grid = FlowGrid(min_w=180)
+        self.grid = FlowGrid(min_w=170)
         self.cards = [OperatorCard(o) for o in operators()]
         self.group = QButtonGroup(self)
         for c in self.cards:
@@ -144,11 +211,19 @@ class CharactersPage(QWidget):
         sl.addWidget(self.sub)
         sl.addWidget(label("SKIN", "lbl"))
         self.skin_box = QWidget()
-        self.skin_lay = QVBoxLayout(self.skin_box)
+        self.skin_lay = QGridLayout(self.skin_box)
         self.skin_lay.setContentsMargins(0, 0, 0, 0)
-        self.skin_lay.setSpacing(6)
+        self.skin_lay.setSpacing(8)
+        self.skin_lay.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.skin_group = QButtonGroup(self)
-        sl.addWidget(self.skin_box)
+        skins_scroll = QScrollArea()
+        skins_scroll.setWidgetResizable(True)
+        skins_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        skins_scroll.setFrameShape(QScrollArea.NoFrame)
+        skins_scroll.setWidget(self.skin_box)
+        skins_scroll.setMinimumHeight(SKIN_H + 4)
+        skins_scroll.setMaximumHeight(SKIN_H * 2 + 12)
+        sl.addWidget(skins_scroll)
         sl.addWidget(label("INCLUDE", "lbl"))
         self.with_head = QCheckBox("Head")
         self.with_head.setChecked(True)
@@ -184,12 +259,12 @@ class CharactersPage(QWidget):
         for b in self.skin_group.buttons():
             self.skin_group.removeButton(b)
             b.deleteLater()
+        names = op.get("skin_names") or {}
         for i, sk in enumerate(op["skins"]):
-            b = button(skin_label(sk), "chip", checkable=True)
-            b.setProperty("skin", sk)
+            b = SkinTile(op["codename"], sk, names.get(sk) or skin_label(sk))
             b.setChecked(i == 0)
             self.skin_group.addButton(b)
-            self.skin_lay.addWidget(b)
+            self.skin_lay.addWidget(b, i // 3, i % 3)
         self.set_busy(False)
         self._show_models()
 
@@ -219,6 +294,13 @@ class CharactersPage(QWidget):
         ok = bool(self.op) and not busy
         self.go.setEnabled(ok)
         self.only.setEnabled(ok)
+
+    def reload_pictures(self):
+        """After new icons were found or a skin was rendered."""
+        for c in self.cards:
+            c.load_picture()
+        for b in self.skin_group.buttons():
+            b.load_picture()
 
     def refresh(self):
         q = _norm(self.search.text().strip())

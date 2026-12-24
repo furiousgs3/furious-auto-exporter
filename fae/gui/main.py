@@ -269,6 +269,7 @@ class MainWindow(QMainWindow):
         self._icons.start()
 
     def _icons_found(self, found):
+        self.characters.reload_pictures()
         for c in self.weapons.cards:
             if c.weapon["codename"] in found:     # the game's icon wins: same style for every weapon
                 c.set_picture(found[c.weapon["codename"]])
@@ -332,11 +333,32 @@ class MainWindow(QMainWindow):
         self.job.stepped.connect(lambda i, t: (self.overlay.set_title(t), self.overlay.set_detail("")))
         self.overlay.start("Getting " + op["name"] + " ready", "", cancellable=True)
         self.job.done.connect(lambda res: (self.characters.log.appendPlainText("Done: " + res["path"]),
+                                           self.render_skin(op, res.get("files") or [res["path"]]),
                                            self.pill_saluki.set("Saluki · exported", theme.OK), self._end_job()))
         self.job.failed.connect(lambda msg: (self.characters.log.appendPlainText("Failed: " + msg),
                                              self.pill_saluki.set("Saluki · export failed", theme.BAD),
                                              self._end_job()))
         self.job.start()
+
+    def render_skin(self, op, casts):
+        """Front picture of the exported skin for its tile (unless the game's icon is there)."""
+        code, skin = op["codename"], op.get("skin")
+        if not skin or thumbs.skin_icon(code, skin):
+            return
+        body = [c for c in casts if "_body_" in Path(c).name.lower() or "_head_" in Path(c).name.lower()] or casts
+        exe = self.cfg.blender_exe
+
+        def work(job):
+            nonlocal exe
+            exe = exe or (blender.find_blenders() or [(None, None)])[0][0]
+            if not exe:
+                raise RuntimeError("no Blender")
+            return thumbs.render(exe, body, code, out=thumbs.char_thumb(code, skin), kind="character")
+        t = Job(work, self)
+        t.done.connect(lambda _p: self.characters.reload_pictures())
+        t.failed.connect(lambda msg: self.characters.log.appendPlainText("Could not render the skin picture: " + msg[-200:]))
+        self._thumb_jobs = [j for j in getattr(self, "_thumb_jobs", []) if j.isRunning()] + [t]
+        t.start()
 
     def export_done(self, res):
         self.detail.add_log("Done: " + res["path"])

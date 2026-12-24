@@ -11,6 +11,7 @@ from .config import config_path
 _NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 ADDON_MODULE = "bl_ext.user_default.furious_auto_exporter"
 _icon_index = None
+_all_icons = None
 
 
 def thumbs_dir() -> Path:
@@ -20,25 +21,57 @@ def thumbs_dir() -> Path:
 
 
 def index_icons(export_dir) -> dict:
-    """codename -> icon file, from images Saluki exported (any folder under the export dir)."""
-    global _icon_index
-    found = {}
+    """Finds every game icon (ui_rex_icon_*.png) Saluki exported, in any folder under the export dir.
+    Returns the weapon icons (codename -> file); all icons stay available through icon()."""
+    global _icon_index, _all_icons
+    found, every = {}, {}
     root = Path(export_dir)
     skip = {"models", "camos", "merged", "_mat_info", "_images", "sounds", "animations"}
     if root.is_dir():
-        pat = re.compile(r"ui_rex_icon_wpn_(?!color_bp_)([a-z0-9]+_[a-z0-9]+?)(?:_v\d+)?\.(png|tga|dds)$", re.I)
+        pat = re.compile(r"^ui_rex_icon_(.+)\.png$", re.I)
+        wpn = re.compile(r"^wpn_(?!color_bp_|bp_)([a-z]{2}_[a-z0-9]+?)(?:_v\d+)?$")
         for dirpath, dirs, files in os.walk(root):
             dirs[:] = [d for d in dirs if d.lower() not in skip]
             for f in files:
-                m = pat.search(f)
-                if m and f.lower().endswith(".png"):
-                    found.setdefault(m.group(1).lower(), os.path.join(dirpath, f))
-    _icon_index = found
+                m = pat.match(f)
+                if not m:
+                    continue
+                key = m.group(1).lower()
+                every.setdefault(key, os.path.join(dirpath, f))
+                w = wpn.match(key)
+                if w:
+                    found.setdefault(w.group(1), os.path.join(dirpath, f))
+    _icon_index, _all_icons = found, every
     return found
 
 
 def game_icons() -> dict:
     return _icon_index or {}
+
+
+def icon(*keys):
+    """First game icon found for these names (without ui_rex_icon_), or None."""
+    for k in keys:
+        p = (_all_icons or {}).get(k.lower())
+        if p:
+            return p
+    return None
+
+
+def skin_icon(op_code, skin, short=None):
+    """Icon of an operator skin: op_<operator>_<skin> (the icon may use a short operator code)."""
+    names = [f"op_{op_code}_{skin}"] + ([f"op_{short}_{skin}"] if short else [])
+    return icon(*names)
+
+
+def blueprint_icon(codename, version):
+    return icon(f"wpn_bp_{codename}_{version}", f"wpn_color_bp_{codename}_{version}")
+
+
+def char_thumb(op_code, skin) -> Path:
+    d = thumbs_dir() / "characters"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / f"{op_code}_{skin}.png"
 
 
 def picture_for(codename, export_dir=None):
@@ -51,12 +84,15 @@ def picture_for(codename, export_dir=None):
     return (_icon_index or {}).get(codename)
 
 
-def render(blender_exe, cast_path, codename, timeout=300):
-    """Renders the merged weapon with Blender in the background. Returns the picture path."""
-    out = thumbs_dir() / f"{codename}.png"
+def render(blender_exe, cast_path, codename, timeout=300, out=None, kind="weapon"):
+    """Renders the merged weapon (or a character's casts, kind="character") with Blender in the
+    background. Returns the picture path."""
+    out = Path(out) if out else thumbs_dir() / f"{codename}.png"
+    casts = [str(c) for c in cast_path] if isinstance(cast_path, (list, tuple)) else str(cast_path)
+    size = "width=320, height=420, " if kind == "character" else ""
     expr = ("import importlib, sys\n"
             f"t = importlib.import_module({ADDON_MODULE + '.thumbnail'!r})\n"
-            f"t.render_file({str(cast_path)!r}, {str(out)!r})\n")
+            f"t.render_file({casts!r}, {str(out)!r}, {size}kind={kind!r})\n")
     res = subprocess.run([blender_exe, "-b", "--python-exit-code", "1", "--python-expr", expr],
                          capture_output=True, text=True, timeout=timeout, creationflags=_NO_WINDOW)
     if res.returncode != 0 or not out.is_file():

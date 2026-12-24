@@ -12,7 +12,8 @@ from ..partnames import pretty
 import re
 
 VERSION = re.compile(r"_v\d+$")
-from .. import camolib
+from .. import camolib, thumbs
+from PySide6.QtGui import QIcon
 
 SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
               "optic": "Optic", "muzzle": "Muzzle", "underbarrel": "Underbarrel", "handguard": "Handguard",
@@ -231,6 +232,7 @@ class DetailPanel(QWidget):
 
     def show_weapon(self, w, picture=None):
         self.weapon = w
+        self.base_picture = picture
         self.hero.set_picture(picture)
         self.name.setText(w["name"])
         self.sub.setText(f"{w['class']}  ·  {w['codename']}")
@@ -262,6 +264,9 @@ class DetailPanel(QWidget):
         self.bp.addItem("Base weapon (pick the parts)", "")
         for v in bps:
             self.bp.addItem(f"Blueprint {v[1:].lstrip('0') or '0'}", v)
+            ic = thumbs.blueprint_icon(w["codename"], v)
+            if ic:
+                self.bp.setItemIcon(self.bp.count() - 1, QIcon(ic))
             self.bp.setItemData(self.bp.count() - 1, "Parts: " + ", ".join(pretty(VERSION.sub("", m)) for m in bps[v].values()),
                                 Qt.ToolTipRole)
         self.bp.setEnabled(bool(bps))
@@ -287,6 +292,9 @@ class DetailPanel(QWidget):
             for p in parts:
                 cb.addItem(pretty(p), p)
                 cb.setItemData(cb.count() - 1, p, Qt.ToolTipRole)
+                ic = thumbs.icon(f"att_{self.weapon['codename']}_{p}_v0", f"att_{self.weapon['codename']}_{p}")
+                if ic:
+                    cb.setItemIcon(cb.count() - 1, QIcon(ic))
             kit_parts = [p for p in parts if kit and self._kit_of(p) == kit]
             pick = kit_parts[0] if kit_parts else next((p for p in parts if self._kit_of(p) is None), None)
             cb.setCurrentIndex(parts.index(pick) + 1 if pick else 0)
@@ -295,6 +303,8 @@ class DetailPanel(QWidget):
     def _apply_blueprint(self):
         """Puts the blueprint's parts in every slot. Slots the blueprint leaves alone keep the base part."""
         v = self.bp.currentData()
+        ic = thumbs.blueprint_icon(self.weapon["codename"], v) if v else None
+        self.hero.set_picture(QPixmap(ic) if ic else getattr(self, "base_picture", None))
         parts = (self.weapon.get("blueprint_parts") or {}).get(v) if v else None
         if not parts:
             self._fill_parts()

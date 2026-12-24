@@ -1,4 +1,4 @@
-"""Renders a small side-view picture of an imported weapon (the launcher's weapon cards).
+"""Renders small pictures for the launcher cards: a side view of a weapon, a front view of a character.
 
 Run from the launcher as: blender -b --python-expr "...thumbnail.render_file(cast, png)".
 """
@@ -19,12 +19,14 @@ def _bounds(objs):
     return lo, hi
 
 
-def render_file(cast_path, out_png, width=768, height=320, samples=24):
-    """Imports cast_path into an empty scene and writes a transparent side view to out_png."""
+def render_file(cast_path, out_png, width=768, height=320, samples=24, kind="weapon"):
+    """Imports cast_path (one file or a list: body, head...) into an empty scene and writes a
+    transparent picture to out_png: a side view for a weapon, a front view for a character."""
     scene = bpy.context.scene
     for o in list(scene.objects):      # start from an empty scene (keeps the user's add-ons)
         bpy.data.objects.remove(o)
-    importer.import_cast(bpy.context, cast_path)
+    for c in (cast_path if isinstance(cast_path, (list, tuple)) else [cast_path]):
+        importer.import_cast(bpy.context, c)
     meshes = [o for o in scene.objects if o.type == "MESH"]
     if not meshes:
         raise RuntimeError("nothing to render")
@@ -32,15 +34,24 @@ def render_file(cast_path, out_png, width=768, height=320, samples=24):
     lo, hi = _bounds(meshes)
     size = hi - lo
     center = (lo + hi) / 2
-    # The barrel runs along the longest horizontal axis; look at the gun from the side.
-    along = 0 if size.x >= size.y else 1
-    side = Vector((0, 1, 0)) if along == 0 else Vector((-1, 0, 0))
+    aspect = width / height
+    if kind == "character":
+        # Shoulders are wider than the chest is deep: look along the shallow axis, from the front
+        # (CoD characters face +X).
+        along = 1 if size.x <= size.y else 0
+        side = Vector((-1, 0, 0)) if along == 1 else Vector((0, -1, 0))
+        width_ = size[along]
+    else:
+        # The barrel runs along the longest horizontal axis; look at the gun from the side.
+        along = 0 if size.x >= size.y else 1
+        side = Vector((0, 1, 0)) if along == 0 else Vector((-1, 0, 0))
+        width_ = size[along]
     dist = max(size) * 3
 
     cam_data = bpy.data.cameras.new("FAE Thumb")
     cam_data.type = "ORTHO"
-    aspect = width / height
-    cam_data.ortho_scale = max(size[along] * 1.08, size.z * 1.12 * aspect)
+    cam_data.ortho_scale = max(width_ * 1.08, size.z * 1.12 * aspect) if aspect >= 1 else \
+        max(size.z * 1.06, width_ * 1.1 / aspect)
     cam = bpy.data.objects.new("FAE Thumb", cam_data)
     scene.collection.objects.link(cam)
     cam.location = center - side * dist
