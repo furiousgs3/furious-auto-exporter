@@ -270,6 +270,9 @@ class MainWindow(QMainWindow):
 
     def _icons_found(self, found):
         self.characters.reload_pictures()
+        self.detail.set_camos(self.cfg.saluki_export_dir / "camos")     # camo icons in the list
+        if self._camos_loaded:
+            self.camos.load(self.cfg.saluki_export_dir / "camos")
         self.fetch_wiki_pictures()
         for c in self.weapons.cards:
             if c.weapon["codename"] in found:     # the game's icon wins: same style for every weapon

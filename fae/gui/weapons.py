@@ -232,9 +232,16 @@ class DetailPanel(QWidget):
         cur = self.camo.currentData()
         self.camo.clear()
         self.camo.addItem("No camo", "")
-        names = sorted(p.name for p in Path(folder).iterdir() if p.is_dir()) if Path(folder).is_dir() else []
+        names = [p.name for p in Path(folder).iterdir() if p.is_dir()] if Path(folder).is_dir() else []
+        known = camolib.names()
+        # camos with their in-game name first, alphabetical; then the rest by codename
+        names.sort(key=lambda n: (n not in known, camolib.pretty(n).lower() if n in known else n))
         for n in names:
-            self.camo.addItem(camolib.pretty(n), n)
+            gi = camolib.game_icon(n)
+            if gi:
+                self.camo.addItem(QIcon(gi), camolib.pretty(n), n)   # QIcon reads the file only when shown
+            else:
+                self.camo.addItem(camolib.pretty(n), n)
             self.camo.setItemData(self.camo.count() - 1, n, Qt.ToolTipRole)
         i = self.camo.findData(cur)
         self.camo.setCurrentIndex(max(i, 0))

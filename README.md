@@ -15,8 +15,11 @@ Free, with optional donations.
     If you export the game's own weapon icons (`ui_rex_icon_wpn_` in Saluki), those are used too.
   - Attachment names are readable (`fae/partnames.py`: barhvy -> Heavy Barrel). Conversion-kit
     parts (`*_5x28`...) are only offered with their receiver.
-  - Camos: previews from each camo's color texture, filters (animated, named), your own names
-    (`camo_names.json` in the launcher folder, also read by the Blender add-on) and "Use on weapon".
+  - Camos: real in-game names for 113 base camos (and the weapon that unlocks each one, from the
+    wiki; `tools/wiki_camos.py` links them by the game's camo icons), previews from the game's
+    icon (`ui_rex_icon_camo_*`) or the camo's color texture, filters (animated, named), your own
+    names (`camo_names.json` in the launcher folder, also read by the Blender add-on) and
+    "Use on weapon". The weapon panel's camo list shows named camos first, with their icons.
   - Blueprints: pick one and every slot gets that blueprint's part (`blueprint_parts` in the data).
     The Saluki hint lists the exact model names to export.
   - Real skin and blueprint names with rarity come from the fandom wiki (`tools/wiki_skins.py`);

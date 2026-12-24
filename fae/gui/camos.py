@@ -45,7 +45,8 @@ class CamoCard(QPushButton):
 
     def refresh_name(self):
         self.display = camolib.pretty(self.codename)
-        self.setToolTip(self.codename)
+        self.weapon = camolib.info(self.codename).get("weapon", "")
+        self.setToolTip(self.codename + (f"\nUnlocked with the {self.weapon}" if self.weapon else ""))
         self.update()
 
     def set_picture(self, img):
@@ -109,7 +110,7 @@ class CamoCard(QPushButton):
         p.setPen(QColor(theme.MUTED))
         fm = p.fontMetrics()
         p.drawText(QRectF(12, CAMO_H - 28, sw - 4, 18), Qt.AlignLeft | Qt.AlignVCenter,
-                   fm.elidedText(self.codename, Qt.ElideMiddle, int(sw - 4)))
+                   fm.elidedText(self.weapon or self.codename, Qt.ElideMiddle, int(sw - 4)))
 
 
 class CamosPage(QWidget):
@@ -129,7 +130,7 @@ class CamosPage(QWidget):
         head.addWidget(self.count)
         lay.addLayout(head)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search camos by name or codename")
+        self.search.setPlaceholderText("Search camos by name, weapon or codename")
         self.search.addAction(icon("search", theme.MUTED), QLineEdit.LeadingPosition)
         self.search.textChanged.connect(self.refresh)
         lay.addWidget(self.search)
@@ -257,7 +258,7 @@ class CamosPage(QWidget):
                 continue
             if key == "unnamed" and c.codename in known:
                 continue
-            if q and q not in _norm(c.codename) and q not in _norm(c.display):
+            if q and q not in _norm(c.codename) and q not in _norm(c.display) and q not in _norm(c.weapon):
                 continue
             shown.append(c)
         self.grid.set_items(shown)

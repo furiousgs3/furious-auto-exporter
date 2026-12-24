@@ -9,6 +9,7 @@ from .config import config_path
 
 PREFIXES = ("rex_camo_", "jup_camo_", "sat_camo_", "cer_camo_", "camo_")
 _names = None
+_info = None
 
 
 def list_camos(root):
@@ -54,11 +55,30 @@ def _load(path):
         return {}
 
 
+def info(name):
+    """Wiki facts about a camo: {"name", "weapon" (whose challenges unlock it), "wiki_image"}."""
+    global _info
+    if _info is None:
+        try:
+            from .names import DATA
+            _info = json.loads(DATA.read_text(encoding="utf-8")).get("camo_names", {})
+        except (OSError, ValueError):
+            _info = {}
+    return _info.get(name, {})
+
+
+def game_icon(name):
+    """The game's own icon for this camo (ui_rex_icon_camo_base_a_01 for rex_camo_base_a_01), if exported."""
+    from .thumbs import icon
+    return icon(name[4:] if name.startswith("rex_") else name)
+
+
 def names():
-    """codename -> real name: the add-on's list plus the user's own names."""
+    """codename -> real name: wiki names, the add-on's list, then the user's own names."""
     global _names
     if _names is None:
-        _names = {}
+        info("")
+        _names = {k: v["name"] for k, v in _info.items()}
         try:
             from .blender import bundled_zip
             with zipfile.ZipFile(bundled_zip()) as z:
@@ -107,10 +127,11 @@ def preview(root, name, size=160):
     """Path of a small cached preview for one camo (made on first use), or None."""
     from PySide6.QtGui import QImage
     from PySide6.QtCore import Qt
-    dst = preview_dir() / f"{name}.png"
+    gi = game_icon(name)       # the game's icon shows the camo as players know it
+    dst = preview_dir() / f"{name}{'_icon' if gi else ''}.png"
     if dst.is_file():
         return str(dst)
-    src = color_texture(root, name)
+    src = gi or color_texture(root, name)
     if not src:
         return None
     img = QImage(src)

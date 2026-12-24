@@ -5412,5 +5412,572 @@
         }
       }
     }
+  },
+  "camo_names": {
+    "rex_camo_base_a_01": {
+      "name": "Samnim",
+      "weapon": "Kastov 762",
+      "wiki_image": "Samnim Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_02": {
+      "name": "Dark Moss",
+      "weapon": "Oden",
+      "wiki_image": "DarkMoss Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_03": {
+      "name": "Military Camo 3",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo3 Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_04": {
+      "name": "Ponderosa",
+      "weapon": "Hyeon Burst",
+      "wiki_image": "Ponderosa Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_06": {
+      "name": "Deep Space",
+      "weapon": "Oris 8.6",
+      "wiki_image": "DeepSpace Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_07": {
+      "name": "Night Snow",
+      "weapon": "PM-40 Anvil",
+      "wiki_image": "NightSnow Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_08": {
+      "name": "Military Camo 6",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo6 Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_09": {
+      "name": "Military Camo 1",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo1 Camo Icon MW4.png"
+    },
+    "rex_camo_base_a_10": {
+      "name": "Military Camo 8",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo8 Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_01": {
+      "name": "Military Camo 4",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo4 Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_02": {
+      "name": "Military Camo 7",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo7 Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_03": {
+      "name": "Military Camo 5",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo5 Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_04": {
+      "name": "Military Camo 2",
+      "weapon": "",
+      "wiki_image": "MilitaryCamo2 Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_05": {
+      "name": "Ash Pine",
+      "weapon": "Type 73",
+      "wiki_image": "AshPine Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_06": {
+      "name": "Autumn",
+      "weapon": "Sang 9mm",
+      "wiki_image": "Autumn Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_07": {
+      "name": "Sandwash",
+      "weapon": "PILA",
+      "wiki_image": "Sandwash Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_08": {
+      "name": "Tectonic",
+      "weapon": "FGM-148 Javelin",
+      "wiki_image": "Tectonic Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_09": {
+      "name": "Corrupted Clay",
+      "weapon": "Warlord (weapon)",
+      "wiki_image": "CorruptedClay Camo Icon MW4.png"
+    },
+    "rex_camo_base_b_10": {
+      "name": "Digital Fall",
+      "weapon": "PILA",
+      "wiki_image": "DigitalFall Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_01": {
+      "name": "Smoke",
+      "weapon": "Han 86",
+      "wiki_image": "Smoke Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_02": {
+      "name": "Backcountry",
+      "weapon": "Astaroth .57",
+      "wiki_image": "Backcountry Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_03": {
+      "name": "Stormwave",
+      "weapon": "Han 86",
+      "wiki_image": "Stormwave Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_04": {
+      "name": "Struck Oil",
+      "weapon": "Rezi 12",
+      "wiki_image": "StruckOil Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_05": {
+      "name": "Sniper Veil",
+      "weapon": "X-58 Nyx",
+      "wiki_image": "SniperVeil Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_06": {
+      "name": "Sunset Tropic",
+      "weapon": "Axion",
+      "wiki_image": "SunsetTropic Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_07": {
+      "name": "Ice Sheer",
+      "weapon": "Mosin-Nagant",
+      "wiki_image": "IceSheer Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_08": {
+      "name": "Splinter Rock",
+      "weapon": "Axion",
+      "wiki_image": "SplinterRock Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_09": {
+      "name": "Dune Sea",
+      "weapon": "Patriot XMR",
+      "wiki_image": "DuneSea Camo Icon MW4.png"
+    },
+    "rex_camo_base_c_10": {
+      "name": "Shale",
+      "weapon": "Oden",
+      "wiki_image": "Shale Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_01": {
+      "name": "Carbonated",
+      "weapon": "X-58 Nyx",
+      "wiki_image": "Carbonated Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_02": {
+      "name": "Red Rain",
+      "weapon": "Hyeon Burst",
+      "wiki_image": "RedRain Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_03": {
+      "name": "Stellation",
+      "weapon": "PM63",
+      "wiki_image": "Stellation Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_04": {
+      "name": "Raster Lite",
+      "weapon": "Combat Knife",
+      "wiki_image": "RasterLite Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_05": {
+      "name": "Raster Aux",
+      "weapon": "Kastov 762",
+      "wiki_image": "RasterAux Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_06": {
+      "name": "Jungle Shadow",
+      "weapon": "MP7",
+      "wiki_image": "JungleShadow Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_07": {
+      "name": "Scorch",
+      "weapon": "Patriot XMR",
+      "wiki_image": "Scorch Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_09": {
+      "name": "Outcrop",
+      "weapon": "Type 73",
+      "wiki_image": "Outcrop Camo Icon MW4.png"
+    },
+    "rex_camo_base_d_10": {
+      "name": "Frontier",
+      "weapon": "PILA",
+      "wiki_image": "Frontier Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_01": {
+      "name": "Mangrove",
+      "weapon": "MR-28",
+      "wiki_image": "Mangrove Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_02": {
+      "name": "Stone Bits",
+      "weapon": "RPG",
+      "wiki_image": "StoneBits Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_03": {
+      "name": "Mineral",
+      "weapon": "APOC-338",
+      "wiki_image": "Mineral Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_04": {
+      "name": "Thicket",
+      "weapon": "FGM-148 Javelin",
+      "wiki_image": "Thicket Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_05": {
+      "name": "Tension",
+      "weapon": "KG-7 Vulcan",
+      "wiki_image": "Tension Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_06": {
+      "name": "Myriad",
+      "weapon": "M4A1",
+      "wiki_image": "Myriad Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_07": {
+      "name": "Recursive",
+      "weapon": "PM-40 Anvil",
+      "wiki_image": "Recursive Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_08": {
+      "name": "Black Topo",
+      "weapon": "ISO Nightshade",
+      "wiki_image": "BlackTopo Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_09": {
+      "name": "Fire Topo",
+      "weapon": "Oris 8.6",
+      "wiki_image": "FireTopo Camo Icon MW4.png"
+    },
+    "rex_camo_base_e_10": {
+      "name": "Disperse",
+      "weapon": "Patriot XMR",
+      "wiki_image": "Disperse Camo Icon MW4.png"
+    },
+    "rex_camo_base_f_01": {
+      "name": "Green",
+      "weapon": "",
+      "wiki_image": ""
+    },
+    "rex_camo_base_f_02": {
+      "name": "Red",
+      "weapon": "",
+      "wiki_image": ""
+    },
+    "rex_camo_base_f_03": {
+      "name": "Cyan",
+      "weapon": "",
+      "wiki_image": ""
+    },
+    "rex_camo_base_f_04": {
+      "name": "White",
+      "weapon": "",
+      "wiki_image": ""
+    },
+    "rex_camo_base_f_05": {
+      "name": "Yellow",
+      "weapon": "",
+      "wiki_image": ""
+    },
+    "rex_camo_base_f_06": {
+      "name": "Lime",
+      "weapon": "X-58 Nyx",
+      "wiki_image": "Lime Camo Icon MW4.png"
+    },
+    "rex_camo_base_f_07": {
+      "name": "Brown",
+      "weapon": "ISO Nightshade",
+      "wiki_image": "Brown Camo Icon MW4.png"
+    },
+    "rex_camo_base_f_08": {
+      "name": "Gunmetal",
+      "weapon": "MP7",
+      "wiki_image": "Gunmetal Camo Icon MW4.png"
+    },
+    "rex_camo_base_f_09": {
+      "name": "Dark Tan",
+      "weapon": "PM63",
+      "wiki_image": "DarkTan Camo Icon MW4.png"
+    },
+    "rex_camo_base_f_10": {
+      "name": "Iron",
+      "weapon": "PPSh-41",
+      "wiki_image": "Iron Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_01": {
+      "name": "Redshift",
+      "weapon": "Warlord (weapon)",
+      "wiki_image": "Redshift Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_02": {
+      "name": "Asphalt",
+      "weapon": "ISO Nightshade",
+      "wiki_image": "Asphalt Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_03": {
+      "name": "Ghast",
+      "weapon": "MP7",
+      "wiki_image": "Ghast Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_04": {
+      "name": "Off Grid",
+      "weapon": "Krait P68",
+      "wiki_image": "OffGrid Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_05": {
+      "name": "Spidersilk",
+      "weapon": "KG-7 Vulcan",
+      "wiki_image": "Spidersilk Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_06": {
+      "name": "Fungal Grid",
+      "weapon": "MR-28",
+      "wiki_image": "FungalGrid Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_07": {
+      "name": "Dry Brush",
+      "weapon": "Astaroth .57",
+      "wiki_image": "DryBrush Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_08": {
+      "name": "Anaconda",
+      "weapon": "Lynx (weapon)",
+      "wiki_image": "Anaconda Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_09": {
+      "name": "Desert Tactics",
+      "weapon": "FiNN LMG",
+      "wiki_image": "DesertTactics Camo Icon MW4.png"
+    },
+    "rex_camo_base_g_10": {
+      "name": "Blackwell",
+      "weapon": "PPSh-41",
+      "wiki_image": "Blackwell Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_01": {
+      "name": "Oni",
+      "weapon": "Cronen Squall",
+      "wiki_image": "Oni Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_02": {
+      "name": "Bubblegum Ops",
+      "weapon": "RPG",
+      "wiki_image": "BubblegumOps Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_03": {
+      "name": "Miami",
+      "weapon": "Mojave .357",
+      "wiki_image": "Miami Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_04": {
+      "name": "White Pine",
+      "weapon": "Rezi 12",
+      "wiki_image": "WhitePine Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_05": {
+      "name": "Treeline",
+      "weapon": "KG-7 Vulcan",
+      "wiki_image": "Treeline Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_06": {
+      "name": "Sunburn",
+      "weapon": "Lynx (weapon)",
+      "wiki_image": "Sunburn Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_07": {
+      "name": "Hot Rod",
+      "weapon": "Oden",
+      "wiki_image": "HotRod Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_08": {
+      "name": "Phantom Flux",
+      "weapon": "APOC-338",
+      "wiki_image": "PhantomFlux Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_09": {
+      "name": "Digi Bark",
+      "weapon": "RPG",
+      "wiki_image": "DigiBark Camo Icon MW4.png"
+    },
+    "rex_camo_base_h_10": {
+      "name": "Rattlesnake",
+      "weapon": "PM63",
+      "wiki_image": "Rattlesnake Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_01": {
+      "name": "Dread Plague",
+      "weapon": "Astaroth .57",
+      "wiki_image": "DreadPlague Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_02": {
+      "name": "Green Tiger",
+      "weapon": "FiNN LMG",
+      "wiki_image": "GreenTiger Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_03": {
+      "name": "Sticker Shock",
+      "weapon": "Mosin-Nagant",
+      "wiki_image": "StickerShock Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_04": {
+      "name": "Magma Ire",
+      "weapon": "Warlord (weapon)",
+      "wiki_image": "MagmaIre Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_05": {
+      "name": "Thunderhead",
+      "weapon": "FiNN LMG",
+      "wiki_image": "Thunderhead Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_06": {
+      "name": "Night Ops",
+      "weapon": "M4A1",
+      "wiki_image": "NightOps Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_07": {
+      "name": "Optical Reverb",
+      "weapon": "Cronen Squall",
+      "wiki_image": "OpticalReverb Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_08": {
+      "name": "Hibiscus",
+      "weapon": "Oris 8.6",
+      "wiki_image": "Hibiscus Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_09": {
+      "name": "Currents",
+      "weapon": "PPSh-41",
+      "wiki_image": "Currents Camo Icon MW4.png"
+    },
+    "rex_camo_base_i_10": {
+      "name": "Kitty Kaos",
+      "weapon": "Hyeon Burst",
+      "wiki_image": "KittyKaos Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_01": {
+      "name": "Urban Smoke",
+      "weapon": "Cronen Squall",
+      "wiki_image": "UrbanSmoke Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_02": {
+      "name": "Fractal Snow",
+      "weapon": "Mosin-Nagant",
+      "wiki_image": "FractalSnow Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_03": {
+      "name": "Urban Flamingo",
+      "weapon": "Krait P68",
+      "wiki_image": "UrbanFlamingo Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_04": {
+      "name": "Smokescreen",
+      "weapon": "Krait P68",
+      "wiki_image": "Smokescreen Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_05": {
+      "name": "Snakeskin",
+      "weapon": "Sang 9mm",
+      "wiki_image": "Snakeskin Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_06": {
+      "name": "Space Time",
+      "weapon": "Sang 9mm",
+      "wiki_image": "SpaceTime Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_07": {
+      "name": "Wallpaper",
+      "weapon": "Mojave .357",
+      "wiki_image": "Wallpaper Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_08": {
+      "name": "Garland",
+      "weapon": "Mojave .357",
+      "wiki_image": "Garland Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_09": {
+      "name": "Ripplewave",
+      "weapon": "Lynx (weapon)",
+      "wiki_image": "Ripplewave Camo Icon MW4.png"
+    },
+    "rex_camo_base_j_10": {
+      "name": "Splatter Ops",
+      "weapon": "Desert Eagle",
+      "wiki_image": "SplatterOps Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_01": {
+      "name": "Red Tiger",
+      "weapon": "Desert Eagle",
+      "wiki_image": "RedTiger Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_02": {
+      "name": "Blue Tiger",
+      "weapon": "FGM-148 Javelin",
+      "wiki_image": "BlueTiger Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_03": {
+      "name": "Frosted",
+      "weapon": "Desert Eagle",
+      "wiki_image": "Frosted Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_04": {
+      "name": "Tiger Swipe",
+      "weapon": "APOC-338",
+      "wiki_image": "TigerSwipe Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_05": {
+      "name": "Brushstroke",
+      "weapon": "Rezi 12",
+      "wiki_image": "Brushstroke Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_06": {
+      "name": "Foxtrail",
+      "weapon": "Type 73",
+      "wiki_image": "Foxtrail Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_07": {
+      "name": "Stockpile",
+      "weapon": "Combat Knife",
+      "wiki_image": "Stockpile Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_08": {
+      "name": "Deathbed",
+      "weapon": "Combat Knife",
+      "wiki_image": "Deathbed Camo Icon MW4.png"
+    },
+    "rex_camo_base_k_10": {
+      "name": "Urban Standard",
+      "weapon": "PM-40 Anvil",
+      "wiki_image": "UrbanStandard Camo Icon MW4.png"
+    },
+    "rex_camo_base_l_01": {
+      "name": "Polyhedron",
+      "weapon": "Cronen Osprey",
+      "wiki_image": "Polyhedron Camo Icon MW4.png"
+    },
+    "rex_camo_base_l_02": {
+      "name": "Redshift",
+      "weapon": "Cronen Osprey",
+      "wiki_image": "Rind Camo Icon MW4.png"
+    },
+    "rex_camo_base_l_03": {
+      "name": "Black Grip",
+      "weapon": "CSG-35",
+      "wiki_image": "BlackGrip Camo Icon MW4.png"
+    },
+    "rex_camo_base_l_04": {
+      "name": "In the Weeds",
+      "weapon": "Cronen Osprey",
+      "wiki_image": "InTheWeeds Camo Icon MW4.png"
+    },
+    "rex_camo_base_l_05": {
+      "name": "Dark Ichor",
+      "weapon": "Cronen Osprey",
+      "wiki_image": "DarkIchor Camo Icon MW4.png"
+    },
+    "rex_camo_base_l_06": {
+      "name": "Chained",
+      "weapon": "Cronen Osprey",
+      "wiki_image": "Chained Camo Icon MW4.png"
+    }
   }
 }
