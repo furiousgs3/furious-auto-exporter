@@ -24,6 +24,7 @@ from ..names import BUNDLED
 
 from .. import __version__ as VERSION
 DONATE_URL = ""          # set when the donation page exists
+GUIDE_URL = "https://github.com/furiousgs3/furious-auto-exporter/blob/main/GUIDE.md"
 COLORS = {"ok": theme.OK, "wait": theme.WAIT, "bad": theme.BAD, "off": theme.MUTED}
 
 
@@ -187,6 +188,10 @@ class MainWindow(QMainWindow):
         self.nav_buttons["exports"].clicked.connect(self.open_library)
         self.nav_buttons["studio"].clicked.connect(self.open_studio)
         l.addStretch()
+        guide = button("Quick guide", "nav", "search")
+        guide.setToolTip("How to export weapons and skins and make first-person renders")
+        guide.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(GUIDE_URL)))
+        l.addWidget(guide)
         if DONATE_URL:
             d = button("Support the project", "donate")
             d.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(DONATE_URL)))

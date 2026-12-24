@@ -33,10 +33,20 @@ jobs:
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path dist/FuriousAutoExporter -DestinationPath FuriousAutoExporter-win64.zip
+      - name: Installer
+        shell: pwsh
+        run: |
+          $v = python -c "import fae; print(fae.__version__)"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$v" installer\fae.iss
+          Copy-Item dist\FuriousAutoExporter-Setup.exe FuriousAutoExporter-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: FuriousAutoExporter-win64
-          path: FuriousAutoExporter-win64.zip
+          path: |
+            FuriousAutoExporter-win64.zip
+            FuriousAutoExporter-Setup.exe
       - name: Pre-release for this branch
         shell: bash
         env:
@@ -44,7 +54,7 @@ jobs:
         run: |
           tag="build-${GITHUB_REF_NAME//\//-}"
           gh release delete "$tag" --yes --cleanup-tag || true
-          gh release create "$tag" FuriousAutoExporter-win64.zip --prerelease \
+          gh release create "$tag" FuriousAutoExporter-win64.zip FuriousAutoExporter-Setup.exe --prerelease \
             --target "$GITHUB_SHA" --title "Test build ($GITHUB_REF_NAME)" \
             --notes "Automatic build of $GITHUB_SHA. Unzip and run FuriousAutoExporter.exe."
       - name: Release (main only, once per version)
@@ -55,6 +65,6 @@ jobs:
         run: |
           v=$(python -c "import fae; print(fae.__version__)")
           if ! gh release view "v$v" >/dev/null 2>&1; then
-            gh release create "v$v" FuriousAutoExporter-win64.zip --target "$GITHUB_SHA" \
+            gh release create "v$v" FuriousAutoExporter-win64.zip FuriousAutoExporter-Setup.exe --target "$GITHUB_SHA" \
               --title "Furious Auto Exporter v$v" --generate-notes
           fi

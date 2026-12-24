@@ -2,7 +2,7 @@
 
 Launcher to export MW4 weapons, skins and characters to Blender: search by name, load with
 Cordycep, export with Saluki and auto-merge attachments. Inspired by FortnitePorting.
-Free, with optional donations.
+Free, with optional donations. New here? Read the [quick guide](GUIDE.md).
 
 ## Status
 - Stage 1 (done): name database + Cordycep control.
