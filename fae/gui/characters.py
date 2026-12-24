@@ -1,6 +1,6 @@
 """Characters screen: operators and their skins (body, head, first-person arms), exported through Saluki."""
 import json
-from PySide6.QtCore import Qt, Signal, QSize, QRectF
+from PySide6.QtCore import Qt, Signal, QSize, QRectF, QPointF
 from PySide6.QtGui import QPainter, QColor, QPen, QFont, QLinearGradient
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
                                QButtonGroup, QSizePolicy, QPlainTextEdit, QCheckBox, QGridLayout)
@@ -139,7 +139,7 @@ class SkinTile(QPushButton):
         self.setStyleSheet(f"min-height: {SKIN_H}px; max-height: {SKIN_H}px; min-width: {SKIN_W}px; max-width: {SKIN_W}px;")
         self.setFixedSize(SKIN_W, SKIN_H)
         self.setProperty("skin", skin)
-        self.setToolTip(f"{self.text}  ·  {info.get('rarity', '')}\n{skin}".replace("  ·  \n", "\n"))
+        self.setToolTip(" · ".join(x for x in (self.text, info.get("rarity")) if x) + f"\n{skin}")
         self.load_picture()
 
     def load_picture(self):
@@ -151,21 +151,39 @@ class SkinTile(QPushButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         on = self.isChecked()
-        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        p.setPen(QPen(QColor(theme.EMBER if on else "#262A31"), 1.5 if on else 1))
+        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        rc = QColor(RARITY.get(self.info.get("rarity"), "#3A3F48"))
+        # rarity: a soft glow of its color rising from the bottom, and a stroke of the color
+        g = QLinearGradient(r.bottomLeft(), r.topLeft())
+        low = QColor(rc)
+        low.setAlpha(150 if on else 95)
+        mid = QColor(rc)
+        mid.setAlpha(25)
+        g.setColorAt(0, low)
+        g.setColorAt(0.55, mid)
+        g.setColorAt(1, QColor(theme.PANEL if on else theme.CARD))
         p.setBrush(QColor(theme.PANEL if on else theme.CARD))
+        p.setPen(Qt.NoPen)
+        p.drawRoundedRect(r, 10, 10)
+        p.setBrush(g)
+        p.drawRoundedRect(r, 10, 10)
+        stroke = QColor(rc)
+        stroke.setAlpha(255 if on else 150)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(stroke, 2.2 if on else 1.2))
         p.drawRoundedRect(r, 10, 10)
         art = QRectF(6, 6, r.width() - 12, r.height() - 36)
+        if on:                                   # selected: a small ember check in the corner
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(theme.EMBER))
+            p.drawEllipse(QRectF(r.right() - 22, 7, 15, 15))
+            p.setPen(QPen(QColor("#FFFFFF"), 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            p.drawPolyline([QPointF(r.right() - 18.5, 14.5), QPointF(r.right() - 15.5, 17.5), QPointF(r.right() - 10.5, 11.5)])
         if not self.picture.isNull():
             draw_picture(p, self.picture, art)
         else:
             silhouette(p, art.adjusted(art.width() * 0.18, 8, -art.width() * 0.18, 0),
                        "#5A3424" if on else "#2E323A")
-        rc = RARITY.get(self.info.get("rarity"))
-        if rc:
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(rc))
-            p.drawRoundedRect(QRectF(r.width() / 2 - 14, r.height() - 33, 28, 3), 1.5, 1.5)
         f = QFont("Inter")
         f.setPixelSize(11)
         p.setFont(f)
