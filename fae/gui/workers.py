@@ -1,5 +1,5 @@
 """Background jobs so the window never freezes."""
-import threading, time, traceback
+import re, threading, time, traceback
 from pathlib import Path
 from PySide6.QtCore import QThread, Signal
 
@@ -133,11 +133,19 @@ def weapon_short_name(codename):
     return codename.split("_", 1)[1] if "_" in codename else codename
 
 
+def model_names(weapon, chosen):
+    """Full Saluki names of the chosen parts: barhvy -> att_rex_vm_ar_mike4_barhvy_v0."""
+    pre = weapon["viewmodel_prefix"]
+    return [pre + (p if re.search(r"_v\d+$", p) else p + "_v0") for p in chosen.values()]
+
+
 def pick_files(found, weapon, chosen):
     """Keeps the newest export of each chosen part (LOD0 when there are LODs)."""
     code = weapon["codename"]
     out = []
     for slot, part in chosen.items():
+        if not re.search(r"_v\d+$", part):
+            part += "_v0"
         tag = f"_{code}_{part}_"
         hits = [f for f in found if tag in Path(f).name.lower() + "_" or tag in (Path(f).parent.name.lower() + "_")]
         lod0 = [f for f in hits if "lod0" in Path(f).name.lower()]
@@ -166,7 +174,7 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)
     job.hint("In Saluki: press Load Game if it was already open, paste (Ctrl+V) in the search box:\n"
-             f"{query}\n\nThen export: " + ", ".join(chosen.values()))
+             f"{query}\n\nThen export these {len(chosen)} models:\n" + "\n".join(model_names(weapon, chosen)))
     found = saluki.wait_for_new_casts(export_dir, before, expected=len(chosen),
                                       on_found=lambda p: job.say(f"New file: {Path(p).name}"),
                                       should_stop=lambda: job.cancelled)
@@ -203,28 +211,30 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
 
 
 def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
-    """Beta. 1 load the operator's files  2 export in Saluki  3 Blender (no merge needed)."""
+    """1 load the operator's files  2 export the skin's models in Saluki  3 Blender (no merge needed)."""
     export_dir = cfg.saluki_export_dir
     code = op["codename"]
+    models = op.get("models") or []
     job.step(0, "Loading the operator's game files")
     pattern = f"*{code}*"
     if not (cordycep and cordycep.load_pattern(pattern)):
         job.say(f"The launcher can't reach Cordycep. In your Cordycep window type: loadwc {pattern}")
     job.step(1, "Waiting for your export in Saluki")
-    saluki.copy_to_clipboard(code)
+    query = models[0] if len(models) == 1 else code
+    saluki.copy_to_clipboard(query)
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)
-    skin = op.get("skin") or ""
-    which = f" for skin {skin.replace('_', ' variant ')}" if skin else ""
     job.hint("In Saluki: press Load Game, paste (Ctrl+V) in the search box:\n"
-             f"{code}\n\nThen export only the body and head models{which}.")
-    found = saluki.wait_for_new_casts(export_dir, before, expected=1, settle=8.0,
+             f"{query}\n\nThen export these {len(models)} models:\n" + "\n".join(models))
+    found = saluki.wait_for_new_casts(export_dir, before, expected=max(len(models), 1), settle=8.0,
                                       on_found=lambda p: job.say(f"New file: {Path(p).name}"),
                                       should_stop=lambda: job.cancelled)
     job.check()
     if not found:
         raise RuntimeError("No .cast files arrived from Saluki")
     lod0 = [f for f in found if "lod0" in Path(f).name.lower()] or found
+    mine = [f for f in lod0 if any(m in (Path(f).name.lower() + Path(f).parent.name.lower()) for m in models)]
+    lod0 = mine or lod0
     if not send:
         job.step(4, "Done")
         return {"path": str(lod0[0]), "files": [str(f) for f in lod0]}
@@ -239,8 +249,7 @@ def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
         exe = blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
         if not exe:
             raise RuntimeError("No Blender found. Pick one in Settings.")
-        blender.open_with_model(exe, lod0[0])
-        job.say("Opening Blender with " + Path(lod0[0]).name
-                + (f" (import the other {len(lod0) - 1} from the add-on panel)" if len(lod0) > 1 else ""))
+        blender.open_with_model(exe, lod0)
+        job.say("Opening Blender with " + ", ".join(Path(f).name for f in lod0))
     job.step(4, "Done")
     return {"path": str(lod0[0]), "files": [str(f) for f in lod0]}

@@ -10,6 +10,7 @@
         "barrel": [
           "bar_emp",
           "bar_emp_sight",
+          "bar_heli",
           "bar_hvy",
           "bar_lgt",
           "bar_lgt_short",
@@ -26,6 +27,7 @@
           "mag",
           "mag_545s",
           "mag_brkn",
+          "mag_heli",
           "mag_lrg545s",
           "mag_lrg762s"
         ],
@@ -53,13 +55,69 @@
         ]
       },
       "blueprints": [
+        "v01",
+        "v02",
+        "v03",
         "v04",
-        "v07"
+        "v05",
+        "v07",
+        "v08"
       ],
       "viewmodel_prefix": "att_rex_vm_ar_akilo_",
       "wiki_candidates": [
         "Kastov 762"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_lgt_v01",
+          "mag": "mag_v01",
+          "pgrip": "pgrip_v01",
+          "receiver": "rec_545s_v01",
+          "stock": "stock_tac_v01"
+        },
+        "v02": {
+          "barrel": "barrel_v02",
+          "mag": "mag_v02",
+          "pgrip": "pgrip_skel_v02",
+          "receiver": "rec_v02",
+          "stock": "stock_lgt_v02"
+        },
+        "v03": {
+          "barrel": "bar_sil_v0",
+          "mag": "mag_lrg762s_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v04": {
+          "barrel": "bar_emp_v04",
+          "mag": "mag_v04",
+          "pgrip": "pgrip_ass_v04",
+          "receiver": "rec_v04",
+          "stock": "stock_ass_v04"
+        },
+        "v05": {
+          "barrel": "bar_lgt_short_v0",
+          "mag": "mag_545s_v05",
+          "pgrip": "pgrip_v05",
+          "receiver": "rec_545s_v05",
+          "stock": "stock_lgt_tac_v05"
+        },
+        "v07": {
+          "barrel": "barrel_v07",
+          "mag": "drum_762s_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v07",
+          "stock": "stock_ass_v0"
+        },
+        "v08": {
+          "barrel": "bar_sil_v0",
+          "mag": "mag_lrg762s_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        }
+      }
     },
     "ar_kilo2": {
       "codename": "ar_kilo2",
@@ -107,15 +165,75 @@
         ]
       },
       "blueprints": [
+        "v1",
+        "v01",
         "v04",
         "v07",
+        "v08",
         "v10",
+        "v11",
+        "v12",
         "v13"
       ],
       "viewmodel_prefix": "att_rex_vm_ar_kilo2_",
       "wiki_candidates": [
         "Han 86"
-      ]
+      ],
+      "blueprint_parts": {
+        "v1": {
+          "barrel": "bar_hvylng_v1"
+        },
+        "v01": {
+          "mag": "mag_v01"
+        },
+        "v04": {
+          "mag": "mag_lrg_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_20mm_v0"
+        },
+        "v07": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v08": {
+          "barrel": "bar_hvylng_v08",
+          "mag": "mag_drum_v0",
+          "pgrip": "pgrip_v08",
+          "receiver": "rec_v08",
+          "stock": "stock_v08"
+        },
+        "v10": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v11": {
+          "barrel": "bar_lng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v12": {
+          "barrel": "bar_sht_v12",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v12",
+          "stock": "stock_lgt_v12"
+        },
+        "v13": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_lrg_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        }
+      }
     },
     "ar_kilo437": {
       "codename": "ar_kilo437",
@@ -125,6 +243,7 @@
         "barrel": [
           "bar_short",
           "barhvy",
+          "barhvy_bipod",
           "barlng",
           "barrel",
           "barsil"
@@ -154,15 +273,85 @@
         ]
       },
       "blueprints": [
+        "v01",
+        "v04",
+        "v05",
+        "v06",
         "v07",
         "v08",
+        "v09",
         "v11",
         "v12"
       ],
       "viewmodel_prefix": "att_rex_vm_ar_kilo437_",
       "wiki_candidates": [
         "Axion"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "barhvy_v01",
+          "mag": "mag_v01",
+          "pgrip": "pgrip_ske_v01",
+          "receiver": "rec_v01",
+          "stock": "stock_tac_v01"
+        },
+        "v04": {
+          "barrel": "barhvy_v0",
+          "mag": "mag_v04",
+          "pgrip": "pgrip_v04",
+          "receiver": "rec_v04",
+          "stock": "stock_lgt_v04"
+        },
+        "v05": {
+          "barrel": "bar_short_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ske_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v06": {
+          "barrel": "barlng_v0",
+          "mag": "xmag_v06",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        },
+        "v07": {
+          "barrel": "barlng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v08": {
+          "barrel": "barsil_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v09": {
+          "barrel": "barlng_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        },
+        "v11": {
+          "barrel": "bar_short_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_lgt_v0"
+        },
+        "v12": {
+          "barrel": "bar_short_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_lgt_v0"
+        }
+      }
     },
     "ar_mike4": {
       "codename": "ar_mike4",
@@ -170,6 +359,7 @@
       "class": "Assault Rifle",
       "attachments": {
         "barrel": [
+          "bar_m16",
           "barhvy",
           "barhvyshort",
           "barlgt",
@@ -181,20 +371,24 @@
           "drummag",
           "mag",
           "mag_5x28",
+          "mag_m16",
           "xmag"
         ],
         "optic": [
+          "carryhandle_m16",
           "irons_5x28"
         ],
         "pgrip": [
           "pgrip",
           "pgrip_ass",
+          "pgrip_m16",
           "pgrip_ske",
           "pgrip_snp"
         ],
         "receiver": [
           "rec",
-          "rec_5x28"
+          "rec_5x28",
+          "rec_m16"
         ],
         "stock": [
           "stock",
@@ -202,6 +396,7 @@
           "stock_ass",
           "stock_hvy",
           "stock_lgt",
+          "stock_m16",
           "stock_no",
           "stock_tac"
         ],
@@ -210,6 +405,11 @@
         ]
       },
       "blueprints": [
+        "v01",
+        "v02",
+        "v03",
+        "v07",
+        "v08",
         "v09",
         "v10",
         "v11",
@@ -217,7 +417,11 @@
         "v13",
         "v14",
         "v16",
-        "v22"
+        "v17",
+        "v20",
+        "v22",
+        "v24",
+        "v25"
       ],
       "viewmodel_prefix": "att_rex_vm_ar_mike4_",
       "wiki_candidates": [
@@ -225,7 +429,127 @@
       ],
       "aliases": [
         "M4"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "barhvyshort_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v02": {
+          "barrel": "barrel_v02",
+          "mag": "mag_v02",
+          "optic": "irons_v02",
+          "pgrip": "pgrip_v02",
+          "receiver": "rec_v02",
+          "stock": "stock_v02"
+        },
+        "v03": {
+          "barrel": "barlgt_v03",
+          "mag": "mag_v03",
+          "pgrip": "pgrip_ske_v0",
+          "receiver": "rec_v03",
+          "stock": "stock_v03"
+        },
+        "v07": {
+          "mag": "mag_5x28_v07",
+          "pgrip": "pgrip_ske_v07",
+          "receiver": "rec_5x28_v07",
+          "stock": "stock_v07"
+        },
+        "v08": {
+          "barrel": "barhvy_v08",
+          "mag": "xmag_v08",
+          "pgrip": "pgrip_ass_v08",
+          "receiver": "rec_v08",
+          "stock": "stock_v08"
+        },
+        "v09": {
+          "barrel": "barhvy_v0",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v10": {
+          "barrel": "barrel_v10",
+          "mag": "mag_v10",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_ass_v10"
+        },
+        "v11": {
+          "barrel": "barrel_v11",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_no_v11"
+        },
+        "v12": {
+          "barrel": "barrel_v11",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_no_v11"
+        },
+        "v13": {
+          "barrel": "barlgt_v13",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v13",
+          "receiver": "rec_v13",
+          "stock": "stock_tac_v13"
+        },
+        "v14": {
+          "barrel": "barlgtshort_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v16": {
+          "barrel": "barlng_v16",
+          "mag": "mag_v16",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v16"
+        },
+        "v17": {
+          "barrel": "barhvy_v17",
+          "mag": "xmag_v17",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v17",
+          "stock": "stock_tac_v17"
+        },
+        "v20": {
+          "barrel": "bar_m16_v20",
+          "mag": "mag_v20",
+          "optic": "carryhandle_m16_v20",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_m16_v20",
+          "stock": "stock_ass_v20"
+        },
+        "v22": {
+          "barrel": "barlgtshort_v0",
+          "mag": "mag_v22",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v24": {
+          "mag": "mag_5x28_v07",
+          "pgrip": "pgrip_ske_v07",
+          "receiver": "rec_5x28_v07",
+          "stock": "stock_lgt_v07"
+        },
+        "v25": {
+          "mag": "mag_5x28_v07",
+          "pgrip": "pgrip_ske_v07",
+          "receiver": "rec_5x28_v07",
+          "stock": "stock_lgt_v07"
+        }
+      }
     },
     "ar_xar1": {
       "codename": "ar_xar1",
@@ -261,11 +585,78 @@
           "stock_tac"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v03",
+        "v04",
+        "v05",
+        "v06",
+        "v07",
+        "v08",
+        "v10"
+      ],
       "viewmodel_prefix": "att_rex_vm_ar_xar1_",
       "wiki_candidates": [
         "Hyeon Burst"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_hvy_v01",
+          "mag": "xmag_v01",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v01",
+          "stock": "stock_v0"
+        },
+        "v03": {
+          "barrel": "bar_sht_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ske_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        },
+        "v04": {
+          "barrel": "bar_lng_v04",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v05": {
+          "barrel": "bar_lgt_v05",
+          "mag": "mag_v05",
+          "pgrip": "pgrip_v05",
+          "receiver": "rec_apex_v05",
+          "stock": "stock_tac_v05"
+        },
+        "v06": {
+          "barrel": "bar_hvy_v06",
+          "mag": "mag_v06",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v06",
+          "stock": "stock_hvy_v0"
+        },
+        "v07": {
+          "barrel": "bar_lng_v07",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v07",
+          "stock": "stock_lgt_v07"
+        },
+        "v08": {
+          "barrel": "bar_sht_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v10": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        }
+      }
     },
     "br_asierra12": {
       "codename": "br_asierra12",
@@ -285,7 +676,9 @@
           "xmag"
         ],
         "muzzle": [
-          "comp"
+          "comp",
+          "sil_stb",
+          "sil_vsk"
         ],
         "optic": [
           "scope"
@@ -306,11 +699,30 @@
           "bipod"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v03",
+        "v04"
+      ],
       "viewmodel_prefix": "att_rex_vm_br_asierra12_",
       "wiki_candidates": [
         "Oden"
-      ]
+      ],
+      "blueprint_parts": {
+        "v03": {
+          "barrel": "bar_hvylng_v0",
+          "mag": "xmag_v0",
+          "receiver": "rec_v03",
+          "stock": "stock_v0"
+        },
+        "v04": {
+          "barrel": "bar_bip_v0",
+          "mag": "smag_v04",
+          "muzzle": "sil_vsk_v0",
+          "optic": "scope_v04",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        }
+      }
     },
     "br_ngsierra": {
       "codename": "br_ngsierra",
@@ -351,11 +763,53 @@
           "bipod"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v02",
+        "v03",
+        "v04",
+        "v05",
+        "v08"
+      ],
       "viewmodel_prefix": "att_rex_vm_br_ngsierra_",
       "wiki_candidates": [
         "Cronen Squall"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "barrel_v02",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v02",
+          "stock": "comb_tac_v0"
+        },
+        "v03": {
+          "barrel": "bar_hvylng_v0",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0"
+        },
+        "v04": {
+          "barrel": "bar_sht_v04",
+          "mag": "mag_v0",
+          "muzzle": "brake_v0",
+          "pgrip": "pgrip_tac_v04",
+          "receiver": "rec_v04",
+          "stock": "comb_tac_v04"
+        },
+        "v05": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "comb_tac_v0"
+        },
+        "v08": {
+          "barrel": "bar_lgt_v08",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v08"
+        }
+      }
     },
     "br_uxray": {
       "codename": "br_uxray",
@@ -395,11 +849,55 @@
           "bipod"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v02",
+        "v03",
+        "v04",
+        "v05",
+        "v06"
+      ],
       "viewmodel_prefix": "att_rex_vm_br_uxray_",
       "wiki_candidates": [
         "Patriot XMR"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "bar_lgt_v02",
+          "mag": "mag_v02",
+          "pgrip": "pgrip_ass_v02",
+          "receiver": "rec_v02",
+          "stock": "stock_v02"
+        },
+        "v03": {
+          "barrel": "bar_hvylng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v04": {
+          "barrel": "bar_sht_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v05": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v06": {
+          "barrel": "bar_hvylng_v0",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v06",
+          "stock": "stock_v0",
+          "underbarrel": "bipod_v0"
+        }
+      }
     },
     "dm_findia": {
       "codename": "dm_findia",
@@ -450,13 +948,52 @@
         ]
       },
       "blueprints": [
+        "v01",
         "v02",
+        "v03",
         "v04"
       ],
       "viewmodel_prefix": "att_rex_vm_dm_findia_",
       "wiki_candidates": [
         "Oris 8.6"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_sil_v0",
+          "bolt": "bolt_v0",
+          "mag": "smag_v0",
+          "optic": "scope_v0",
+          "pgrip": "pgrip_skel_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        },
+        "v02": {
+          "barrel": "barrel_v02",
+          "bolt": "bolt_v02",
+          "mag": "mag_v02",
+          "optic": "scope_v02",
+          "pgrip": "pgrip_v02",
+          "receiver": "rec_v02",
+          "stock": "stock_v02"
+        },
+        "v03": {
+          "barrel": "barrel_v0",
+          "bolt": "bolt_v0",
+          "mag": "smag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v04": {
+          "barrel": "bar_bip_v0",
+          "bolt": "bolt_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0",
+          "underbarrel": "bipod_v0"
+        }
+      }
     },
     "dm_golf28": {
       "codename": "dm_golf28",
@@ -498,11 +1035,54 @@
           "bipod"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v02",
+        "v05",
+        "v07",
+        "v08",
+        "v10"
+      ],
       "viewmodel_prefix": "att_rex_vm_dm_golf28_",
       "wiki_candidates": [
         "MR-28"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_snp_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        },
+        "v05": {
+          "barrel": "bar_hvy_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v07": {
+          "barrel": "bar_short_v07",
+          "mag": "mag_v07",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v07",
+          "stock": "stock_v07"
+        },
+        "v08": {
+          "barrel": "bar_hvy_v08",
+          "mag": "mag_v08",
+          "pgrip": "pgrip_snp_v0",
+          "receiver": "rec_v08",
+          "stock": "stock_hvy_v08"
+        },
+        "v10": {
+          "barrel": "barrel_v10",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v10"
+        }
+      }
     },
     "dm_moscar": {
       "codename": "dm_moscar",
@@ -523,7 +1103,8 @@
         ],
         "mag": [
           "mag",
-          "mag_lrg762r"
+          "mag_lrg762r",
+          "mag_xlrg762r"
         ],
         "muzzle": [
           "comp",
@@ -555,57 +1136,117 @@
         ]
       },
       "blueprints": [
+        "v04",
+        "v05",
         "v06",
         "v07"
       ],
       "viewmodel_prefix": "att_rex_vm_dm_moscar_",
       "wiki_candidates": [
         "Mosin-Nagant"
-      ]
+      ],
+      "blueprint_parts": {
+        "v04": {
+          "barrel": "bar_lng_v05",
+          "bolt": "bolt_lgt_v05",
+          "receiver": "rec_v05",
+          "stock": "stock_tac_v04"
+        },
+        "v05": {
+          "barrel": "bar_lng_v05",
+          "bolt": "bolt_lgt_v05",
+          "receiver": "rec_v05",
+          "stock": "stock_tac_v05"
+        },
+        "v06": {
+          "barrel": "bar_lng_v0",
+          "bolt": "bolt_hvy_v0",
+          "mag": "mag_v0",
+          "optic": "scope_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v07": {
+          "barrel": "bar_lng_v0",
+          "bolt": "bolt_hvy_v0",
+          "mag": "mag_v0",
+          "optic": "scope_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        }
+      }
     },
     "la_golf94": {
       "codename": "la_golf94",
       "name": "PM-40 Anvil",
       "class": "Launcher",
-      "attachments": {},
+      "attachments": {
+        "receiver": [
+          "rec",
+          "rec_argonaut",
+          "rec_no_irons"
+        ]
+      },
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_la_golf94_",
       "wiki_candidates": [
         "PM-40 Anvil"
-      ]
+      ],
+      "blueprint_parts": {}
     },
     "la_gromeo": {
       "codename": "la_gromeo",
       "name": "PILA",
       "class": "Launcher",
-      "attachments": {},
+      "attachments": {
+        "receiver": [
+          "rec"
+        ]
+      },
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_la_gromeo_",
       "wiki_candidates": [
         "PILA"
-      ]
+      ],
+      "blueprint_parts": {}
     },
     "la_juliet": {
       "codename": "la_juliet",
       "name": "FGM-148 Javelin",
       "class": "Launcher",
-      "attachments": {},
+      "attachments": {
+        "receiver": [
+          "rec"
+        ]
+      },
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_la_juliet_",
       "wiki_candidates": [
         "FGM-148 Javelin"
-      ]
+      ],
+      "blueprint_parts": {}
     },
     "la_rpapa8": {
       "codename": "la_rpapa8",
       "name": "RPG",
       "class": "Launcher",
-      "attachments": {},
-      "blueprints": [],
+      "attachments": {
+        "receiver": [
+          "rec"
+        ]
+      },
+      "blueprints": [
+        "v01"
+      ],
       "viewmodel_prefix": "att_rex_vm_la_rpapa8_",
       "wiki_candidates": [
         "RPG"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "receiver": "rec_v0"
+        }
+      }
     },
     "lm_railgun": {
       "codename": "lm_railgun",
@@ -614,7 +1255,8 @@
       "attachments": {},
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_lm_railgun_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "blueprint_parts": {}
     },
     "lm_recho": {
       "codename": "lm_recho",
@@ -655,13 +1297,54 @@
         ]
       },
       "blueprints": [
+        "v01",
         "v02",
-        "v04"
+        "v04",
+        "v05",
+        "v06"
       ],
       "viewmodel_prefix": "att_rex_vm_lm_recho_",
       "wiki_candidates": [
         "APOC-338"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_sht_v0",
+          "mag": "mag_v01",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v01"
+        },
+        "v02": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v04": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_snp_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v05": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0",
+          "underbarrel": "bipod_v0"
+        },
+        "v06": {
+          "barrel": "bar_lng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_snp_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        }
+      }
     },
     "lm_sierrax": {
       "codename": "lm_sierrax",
@@ -691,7 +1374,8 @@
           "pgrip_snp"
         ],
         "receiver": [
-          "rec"
+          "rec",
+          "rec_adverse_fire"
         ],
         "stock": [
           "stock",
@@ -704,13 +1388,60 @@
       "blueprints": [
         "v02",
         "v03",
+        "v04",
+        "v05",
         "v06",
         "v07"
       ],
       "viewmodel_prefix": "att_rex_vm_lm_sierrax_",
       "wiki_candidates": [
         "FiNN LMG"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "bar_lng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v03": {
+          "barrel": "bar_lgt_v0",
+          "mag": "smag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v03"
+        },
+        "v04": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "muzzle": "flash_v0",
+          "pgrip": "pgrip_ske_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v05": {
+          "barrel": "bar_lng_v05",
+          "mag": "xmag_v05",
+          "pgrip": "pgrip_snp_v0",
+          "receiver": "rec_v05",
+          "stock": "stock_v05"
+        },
+        "v06": {
+          "barrel": "bar_lgt_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v07": {
+          "barrel": "bar_lgt_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        }
+      }
     },
     "lm_tango73": {
       "codename": "lm_tango73",
@@ -747,14 +1478,44 @@
           "stock_tac"
         ],
         "underbarrel": [
-          "bipod"
+          "bipod",
+          "grip_side"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v02",
+        "v03"
+      ],
       "viewmodel_prefix": "att_rex_vm_lm_tango73_",
       "wiki_candidates": [
         "Type 73"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_lgt_v01",
+          "mag": "mag_v01",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v01",
+          "underbarrel": "grip_side_v0"
+        },
+        "v02": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0",
+          "underbarrel": "bipod_v0"
+        },
+        "v03": {
+          "barrel": "bar_hvy_v0",
+          "mag": "smag_apex_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_topload_v0",
+          "stock": "stock_v0"
+        }
+      }
     },
     "me_fist": {
       "codename": "me_fist",
@@ -763,7 +1524,8 @@
       "attachments": {},
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_me_fist_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "blueprint_parts": {}
     },
     "me_knife_tac02": {
       "codename": "me_knife_tac02",
@@ -776,7 +1538,8 @@
       },
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_me_knife_tac02_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "blueprint_parts": {}
     },
     "me_knife_tac05": {
       "codename": "me_knife_tac05",
@@ -785,7 +1548,8 @@
       "attachments": {},
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_me_knife_tac05_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "blueprint_parts": {}
     },
     "me_knife_tac_a": {
       "codename": "me_knife_tac_a",
@@ -794,7 +1558,8 @@
       "attachments": {},
       "blueprints": [],
       "viewmodel_prefix": "att_rex_vm_me_knife_tac_a_",
-      "wiki_candidates": []
+      "wiki_candidates": [],
+      "blueprint_parts": {}
     },
     "pi_decho": {
       "codename": "pi_decho",
@@ -802,6 +1567,7 @@
       "class": "Pistol",
       "attachments": {
         "barrel": [
+          "bar_apex",
           "bar_hvy_lng",
           "bar_lng",
           "bar_sht",
@@ -834,16 +1600,22 @@
           "pgrip_tac"
         ],
         "receiver": [
-          "rec"
+          "rec",
+          "rec_apex"
         ],
         "trigger": [
+          "trig_apex",
           "trig_hair",
           "trig_hvy",
           "trig_lgt",
           "trigger"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v02",
+        "v03"
+      ],
       "viewmodel_prefix": "att_rex_vm_pi_decho_",
       "wiki_candidates": [
         "Desert Eagle"
@@ -851,7 +1623,33 @@
       "aliases": [
         "Desert Eagle",
         "Deagle"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_sht_v0",
+          "mag": "mag_v0",
+          "muzzle": "flash_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "trigger": "trigger_v0"
+        },
+        "v02": {
+          "barrel": "bar_stk_v0",
+          "mag": "xmag_v0",
+          "muzzle": "comp_vert_v0",
+          "pgrip": "pgrip_stk_v0",
+          "receiver": "rec_v0",
+          "trigger": "trigger_v0"
+        },
+        "v03": {
+          "barrel": "bar_hvy_lng_v0",
+          "mag": "xmag_v0",
+          "muzzle": "comp_bal_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "trigger": "trigger_v0"
+        }
+      }
     },
     "pi_hotel45": {
       "codename": "pi_hotel45",
@@ -873,7 +1671,8 @@
           "compbal",
           "comphoz",
           "compvert",
-          "flash"
+          "flash",
+          "muzzle_lasertag"
         ],
         "other": [
           "breacher",
@@ -895,11 +1694,23 @@
           "trigger"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01"
+      ],
       "viewmodel_prefix": "att_rex_vm_pi_hotel45_",
       "wiki_candidates": [
         "Krait P68"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "barlight_v0",
+          "mag": "mag_v0",
+          "muzzle": "compvert_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "trigger": "trigger_v0"
+        }
+      }
     },
     "pi_kilo5": {
       "codename": "pi_kilo5",
@@ -915,7 +1726,9 @@
         ],
         "laser": [
           "laser_ads",
-          "laser_hip"
+          "laser_ads_02",
+          "laser_hip",
+          "laser_hip_02"
         ],
         "mag": [
           "mag",
@@ -948,6 +1761,7 @@
         ]
       },
       "blueprints": [
+        "v01",
         "v02",
         "v03",
         "v04"
@@ -955,7 +1769,37 @@
       "viewmodel_prefix": "att_rex_vm_pi_kilo5_",
       "wiki_candidates": [
         "Sang 9mm"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "trigger": "trig_hvy_v0",
+          "underbarrel": "grip_aim_v0"
+        },
+        "v02": {
+          "barrel": "bar_long_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "trigger": "trig_hair_v0",
+          "underbarrel": "grip_aim_v0"
+        },
+        "v03": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "trigger": "trig_lgt_v0",
+          "underbarrel": "ubsh_v0"
+        },
+        "v04": {
+          "barrel": "bar_long_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "trigger": "trig_hair_v0",
+          "underbarrel": "grip_aim_v0"
+        }
+      }
     },
     "pi_swhiskey": {
       "codename": "pi_swhiskey",
@@ -1000,13 +1844,33 @@
           "trig_lgt"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v02",
+        "v03"
+      ],
       "viewmodel_prefix": "att_rex_vm_pi_swhiskey_",
       "wiki_candidates": [],
       "aliases": [
         "357",
         "revolver"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "muzzle": "comp_vert_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "trigger": "trig_lgt_v0"
+        },
+        "v03": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "muzzle": "comp_vert_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0"
+        }
+      }
     },
     "sh_bmike3": {
       "codename": "sh_bmike3",
@@ -1018,7 +1882,8 @@
           "bar_hvylng",
           "bar_lng",
           "bar_sht",
-          "barrel"
+          "barrel",
+          "barsht_irons"
         ],
         "bolt": [
           "bolt",
@@ -1058,12 +1923,46 @@
       "blueprints": [
         "v02",
         "v03",
+        "v04",
         "v05"
       ],
       "viewmodel_prefix": "att_rex_vm_sh_bmike3_",
       "wiki_candidates": [
         "Rezi 12"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "barhvy_irons_v02",
+          "bolt": "bolt_v02",
+          "handguard": "guard_lgt_v02",
+          "pgrip": "pgrip_skel_v02",
+          "receiver": "rec_v02",
+          "stock": "stock_tac_v02"
+        },
+        "v03": {
+          "barrel": "bar_sht_v0",
+          "bolt": "bolt_v0",
+          "handguard": "guard_apex_v03",
+          "pgrip": "pgrip_ass_v03",
+          "receiver": "rec_v03",
+          "stock": "stock_no_v03"
+        },
+        "v04": {
+          "barrel": "barrel_v0",
+          "bolt": "bolt_v0",
+          "handguard": "guard_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v05": {
+          "barrel": "bar_lng_v0",
+          "bolt": "bolt_v0",
+          "handguard": "guard_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        }
+      }
     },
     "sh_xsh1": {
       "codename": "sh_xsh1",
@@ -1088,6 +1987,7 @@
           "choke",
           "comp_bal",
           "comp_hoz",
+          "comp_vrt",
           "flash",
           "sil_hvy",
           "sil_lgt",
@@ -1112,14 +2012,43 @@
           "stock_tac"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v02",
+        "v04"
+      ],
       "viewmodel_prefix": "att_rex_vm_sh_xsh1_",
       "wiki_candidates": [
         "Warlord (weapon)"
       ],
       "aliases": [
         "Warlord"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_lgt_v0",
+          "bolt": "bolt_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v02": {
+          "barrel": "barrel_v0",
+          "bolt": "bolt_v0",
+          "muzzle": "comp_vrt_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_ass_v0"
+        },
+        "v04": {
+          "barrel": "bar_lng_v04",
+          "bolt": "bolt_v0",
+          "muzzle": "choke_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v04",
+          "stock": "stock_tac_v0"
+        }
+      }
     },
     "sm_mpapa7": {
       "codename": "sm_mpapa7",
@@ -1154,14 +2083,68 @@
           "stock_hvy_sht",
           "stock_lgt",
           "stock_tac"
+        ],
+        "underbarrel": [
+          "grip_fold"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v04",
+        "v05",
+        "v06",
+        "v07",
+        "v08",
+        "v12"
+      ],
       "viewmodel_prefix": "att_rex_vm_sm_mpapa7_",
       "wiki_candidates": [],
       "aliases": [
         "MP7"
-      ]
+      ],
+      "blueprint_parts": {
+        "v04": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v05": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v05",
+          "stock": "stock_tac_v0"
+        },
+        "v06": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_apex_v0",
+          "stock": "stock_apex_v0"
+        },
+        "v07": {
+          "barrel": "bar_lgt_v07",
+          "mag": "mag_v07",
+          "pgrip": "pgrip_v07",
+          "receiver": "rec_v07",
+          "stock": "stock_tac_v07"
+        },
+        "v08": {
+          "barrel": "bar_lng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v12": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        }
+      }
     },
     "sm_pmike63": {
       "codename": "sm_pmike63",
@@ -1199,7 +2182,15 @@
           "stock_tac"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v02",
+        "v03",
+        "v04",
+        "v05",
+        "v06",
+        "v07"
+      ],
       "viewmodel_prefix": "att_rex_vm_sm_pmike63_",
       "wiki_candidates": [
         "PM63"
@@ -1207,7 +2198,65 @@
       "aliases": [
         "PM63",
         "Striga"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "bar_lgt_v0",
+          "handguard": "guard_v01",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v01",
+          "stock": "stock_tac_v0"
+        },
+        "v02": {
+          "barrel": "bar_hvy_v02",
+          "handguard": "guard_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v02",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v03": {
+          "barrel": "bar_lgt_v03",
+          "handguard": "guard_v03",
+          "mag": "mag_v03",
+          "pgrip": "pgrip_tac_v03",
+          "receiver": "rec_v03",
+          "stock": "stock_v0"
+        },
+        "v04": {
+          "barrel": "barrel_v0",
+          "handguard": "guard_v0",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_tac_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        },
+        "v05": {
+          "barrel": "bar_hvy_v0",
+          "handguard": "guard_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v06": {
+          "barrel": "bar_hvy_v0",
+          "handguard": "guard_v0",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_v06",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v07": {
+          "barrel": "bar_lgt_v0",
+          "handguard": "guard_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        }
+      }
     },
     "sm_psierra41": {
       "codename": "sm_psierra41",
@@ -1221,6 +2270,7 @@
           "bar_hvy_lng",
           "bar_lgt",
           "bar_sil",
+          "barhvy_irons",
           "barrel"
         ],
         "mag": [
@@ -1244,8 +2294,11 @@
         ]
       },
       "blueprints": [
+        "v03",
+        "v04",
         "v05",
         "v06",
+        "v07",
         "v09",
         "v10",
         "v12"
@@ -1254,7 +2307,58 @@
       "wiki_candidates": [],
       "aliases": [
         "PPSh"
-      ]
+      ],
+      "blueprint_parts": {
+        "v03": {
+          "barrel": "bar_sil_v03",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v03"
+        },
+        "v04": {
+          "barrel": "bar_hvy_lng_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v05": {
+          "barrel": "bar_sil_v0",
+          "mag": "xsmag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v06": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_hvy_v0"
+        },
+        "v07": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v09": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v09"
+        },
+        "v10": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v09"
+        },
+        "v12": {
+          "barrel": "bar_apex_v12",
+          "mag": "smag_v12",
+          "receiver": "rec_v12",
+          "stock": "stock_tac_v12",
+          "underbarrel": "ubgl_v0"
+        }
+      }
     },
     "sm_spier9": {
       "codename": "sm_spier9",
@@ -1294,9 +2398,13 @@
       },
       "blueprints": [
         "v02",
+        "v03",
         "v04",
+        "v05",
         "v06",
+        "v07",
         "v08",
+        "v09",
         "v11"
       ],
       "viewmodel_prefix": "att_rex_vm_sm_spier9_",
@@ -1305,7 +2413,72 @@
       ],
       "aliases": [
         "Nightshade"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "bar_sht_v02",
+          "mag": "mag_v02",
+          "pgrip": "pgrip_tac_v02",
+          "receiver": "rec_v02",
+          "stock": "stock_tac_v02"
+        },
+        "v03": {
+          "barrel": "barrel_v03",
+          "mag": "drummag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v03",
+          "stock": "stock_tac_v0"
+        },
+        "v04": {
+          "barrel": "bar_lng_v04",
+          "mag": "mag_v04",
+          "pgrip": "pgrip_ass_v04",
+          "receiver": "rec_v04",
+          "stock": "stock_tac_v04"
+        },
+        "v05": {
+          "barrel": "bar_lgt_v05",
+          "mag": "mag_v05",
+          "pgrip": "pgrip_ass_v05",
+          "receiver": "rec_v05",
+          "stock": "stock_no_v0"
+        },
+        "v06": {
+          "barrel": "bar_lgt_v06",
+          "mag": "mag_v06",
+          "pgrip": "pgrip_ass_v06",
+          "receiver": "rec_v06",
+          "stock": "stock_no_v06"
+        },
+        "v07": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v05",
+          "stock": "stock_no_v0"
+        },
+        "v08": {
+          "barrel": "barrel_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgrip_aim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_ass_v0"
+        },
+        "v09": {
+          "barrel": "bar_sht_v0",
+          "mag": "xmag_v09",
+          "pgrip": "pgrip_v09",
+          "receiver": "rec_v0",
+          "stock": "stock_v09"
+        },
+        "v11": {
+          "barrel": "barrel_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_tac_v0"
+        }
+      }
     },
     "sm_xsm1": {
       "codename": "sm_xsm1",
@@ -1344,12 +2517,43 @@
       "blueprints": [
         "v04",
         "v05",
-        "v06"
+        "v06",
+        "v08"
       ],
       "viewmodel_prefix": "att_rex_vm_sm_xsm1_",
       "wiki_candidates": [
         "X-58 Nyx"
-      ]
+      ],
+      "blueprint_parts": {
+        "v04": {
+          "barrel": "bar_lng_v04",
+          "mag": "mag_v04",
+          "pgrip": "pgrip_tac_v04",
+          "receiver": "rec_v04",
+          "stock": "stock_no_v0"
+        },
+        "v05": {
+          "barrel": "bar_hvy_v0",
+          "mag": "xmag_v05",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v05",
+          "stock": "stock_hvy_v05"
+        },
+        "v06": {
+          "barrel": "bar_hvy_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_no_v0"
+        },
+        "v08": {
+          "barrel": "bar_lgt_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_ass_v0",
+          "receiver": "rec_v08",
+          "stock": "stock_v08"
+        }
+      }
     },
     "sn_limax": {
       "codename": "sn_limax",
@@ -1392,10 +2596,12 @@
         ]
       },
       "blueprints": [
+        "v02",
         "v04",
         "v05",
         "v06",
         "v07",
+        "v08",
         "v09",
         "v11"
       ],
@@ -1405,7 +2611,67 @@
       ],
       "aliases": [
         "Lynx"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "barhvy_v0",
+          "mag": "smag_v02",
+          "optic": "scope_v0",
+          "pgrip": "pgripass_v0",
+          "receiver": "rec_v0",
+          "stock": "stockhvy_v0"
+        },
+        "v04": {
+          "barrel": "barrel_v0",
+          "mag": "smag_v0",
+          "pgrip": "pgripaim_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v05": {
+          "barrel": "barsht_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v06": {
+          "barrel": "barlng_v06",
+          "mag": "xmag_v06",
+          "pgrip": "pgripske_v06",
+          "receiver": "rec_v06",
+          "stock": "stock_v0"
+        },
+        "v07": {
+          "barrel": "barlgt_v07",
+          "mag": "mag_v07",
+          "pgrip": "pgripske_v0",
+          "receiver": "rec_v07",
+          "stock": "stocklgt_v0"
+        },
+        "v08": {
+          "barrel": "barlng_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_v0"
+        },
+        "v09": {
+          "barrel": "barlng_v0",
+          "mag": "mag_v0",
+          "optic": "scope_v0",
+          "pgrip": "pgripaim_v0",
+          "receiver": "rec_v0",
+          "stock": "stocktac_v0"
+        },
+        "v11": {
+          "barrel": "barhvy_v0",
+          "mag": "mag_v0",
+          "pgrip": "pgrip_v0",
+          "receiver": "rec_v0",
+          "stock": "stocktac_v0"
+        }
+      }
     },
     "sn_sierra100": {
       "codename": "sn_sierra100",
@@ -1446,11 +2712,39 @@
           "bipod"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v02",
+        "v03"
+      ],
       "viewmodel_prefix": "att_rex_vm_sn_sierra100_",
       "wiki_candidates": [
         "Astaroth .57"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "barrel": "barrel_v0",
+          "mag": "xmag_v0",
+          "pgrip": "pgripsn_v0",
+          "receiver": "rec_v0",
+          "stock": "stockass_v0"
+        },
+        "v02": {
+          "barrel": "barshort_v02",
+          "mag": "xmag_v0",
+          "pgrip": "pgripass_v0",
+          "receiver": "rec_v0",
+          "stock": "stockass_v0"
+        },
+        "v03": {
+          "barrel": "barlong_v03",
+          "mag": "xmag_v0",
+          "pgrip": "pgripass_v03",
+          "receiver": "rec_v03",
+          "stock": "stocktac_v03",
+          "underbarrel": "bipod_v0"
+        }
+      }
     },
     "sn_svictor98": {
       "codename": "sn_svictor98",
@@ -1501,11 +2795,46 @@
           "bipod"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v02",
+        "v03",
+        "v04",
+        "v06"
+      ],
       "viewmodel_prefix": "att_rex_vm_sn_svictor98_",
       "wiki_candidates": [
         "KG-7 Vulcan"
-      ]
+      ],
+      "blueprint_parts": {
+        "v02": {
+          "barrel": "bar_lgt_v02",
+          "bolt": "bolt_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v02",
+          "stock": "stock_tac_v0"
+        },
+        "v03": {
+          "barrel": "bar_long_v0",
+          "bolt": "bolt_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v04": {
+          "barrel": "bar_long_v0",
+          "bolt": "bolt_v0",
+          "mag": "mag_v0",
+          "receiver": "rec_v0",
+          "stock": "stock_lgt_v0"
+        },
+        "v06": {
+          "barrel": "bar_lgt_v06",
+          "bolt": "bolt_v06",
+          "mag": "mag_v0",
+          "receiver": "rec_v06",
+          "stock": "stock_tac_v06"
+        }
+      }
     }
   },
   "camos": [
@@ -1782,5 +3111,1302 @@
     "zimo": [
       "1_1"
     ]
+  },
+  "characters": {
+    "beta": {
+      "name": "Beta",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_beta_1_1",
+          "head": "rex_head_mp_beta_1_1",
+          "arms": "rex_vm_arms_mp_beta_1_1"
+        }
+      }
+    },
+    "blackwell": {
+      "name": "Blackwell",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_blackwell_1_1",
+          "head": "rex_head_mp_blackwell_base",
+          "arms": "rex_vm_arms_mp_blackwell_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_blackwell_2_1",
+          "head": "rex_head_mp_blackwell_2_1_high",
+          "arms": "rex_vm_arms_mp_blackwell_2_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_blackwell_4_1",
+          "head": "rex_head_mp_blackwell_4_1_base",
+          "arms": "rex_vm_arms_mp_blackwell_4_1"
+        }
+      }
+    },
+    "blix": {
+      "name": "Blix",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_blix_1_1",
+          "head": "rex_head_mp_blix_1_1",
+          "arms": "rex_vm_arms_mp_blix_1_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_blix_3_1",
+          "head": "rex_head_mp_blix_3_1",
+          "arms": "rex_vm_arms_mp_blix_3_1"
+        },
+        "3_2": {
+          "body": "rex_body_mp_blix_3_2",
+          "head": "rex_head_mp_blix_3_2_base",
+          "arms": "rex_vm_arms_mp_blix_3_2"
+        },
+        "3_3": {
+          "body": "rex_body_mp_blix_3_3",
+          "head": "rex_head_mp_blix_3_3",
+          "arms": "rex_vm_arms_mp_blix_3_3"
+        },
+        "4_1": {
+          "body": "rex_body_mp_blix_4_1",
+          "head": "rex_head_mp_blix_4_1",
+          "arms": "rex_vm_arms_mp_blix_4_1"
+        },
+        "4_2": {
+          "body": "rex_body_mp_blix_4_2",
+          "head": "rex_head_mp_blix_4_2",
+          "arms": "rex_vm_arms_mp_blix_4_2"
+        }
+      }
+    },
+    "cdl_base": {
+      "name": "CDL Base",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_base_female_away",
+          "head": "rex_head_mp_cdl_base_female_away",
+          "arms": "rex_vm_arms_mp_cdl_base_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_base_female_home",
+          "head": "rex_head_mp_cdl_base_female_home",
+          "arms": "rex_vm_arms_mp_cdl_base_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_base_male_away",
+          "head": "rex_head_mp_cdl_base_male_away",
+          "arms": "rex_vm_arms_mp_cdl_base_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_base_male_home",
+          "head": "rex_head_mp_cdl_base_male_home",
+          "arms": "rex_vm_arms_mp_cdl_base_male_home"
+        }
+      }
+    },
+    "cdl_boston": {
+      "name": "CDL Boston",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_boston_female_away",
+          "head": "rex_head_mp_cdl_boston_female_away",
+          "arms": "rex_vm_arms_mp_cdl_boston_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_boston_female_home",
+          "head": "rex_head_mp_cdl_boston_female_home",
+          "arms": "rex_vm_arms_mp_cdl_boston_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_boston_male_away",
+          "head": "rex_head_mp_cdl_boston_male_away",
+          "arms": "rex_vm_arms_mp_cdl_boston_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_boston_male_home",
+          "head": "rex_head_mp_cdl_boston_male_home",
+          "arms": "rex_vm_arms_mp_cdl_boston_male_home"
+        }
+      }
+    },
+    "cdl_cloud9": {
+      "name": "CDL Cloud9",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_cloud9_female_away",
+          "head": "rex_head_mp_cdl_cloud9_female_away",
+          "arms": "rex_vm_arms_mp_cdl_cloud9_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_cloud9_female_home",
+          "head": "rex_head_mp_cdl_cloud9_female_home",
+          "arms": "rex_vm_arms_mp_cdl_cloud9_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_cloud9_male_away",
+          "head": "rex_head_mp_cdl_cloud9_male_away",
+          "arms": "rex_vm_arms_mp_cdl_cloud9_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_cloud9_male_home",
+          "head": "rex_head_mp_cdl_cloud9_male_home",
+          "arms": "rex_vm_arms_mp_cdl_cloud9_male_home"
+        }
+      }
+    },
+    "cdl_falcons": {
+      "name": "CDL Falcons",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_falcons_female_away",
+          "head": "rex_head_mp_cdl_falcons_female_away",
+          "arms": "rex_vm_arms_mp_cdl_falcons_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_falcons_female_home",
+          "head": "rex_head_mp_cdl_falcons_female_home",
+          "arms": "rex_vm_arms_mp_cdl_falcons_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_falcons_male_away",
+          "head": "rex_head_mp_cdl_falcons_male_away",
+          "arms": "rex_vm_arms_mp_cdl_falcons_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_falcons_male_home",
+          "head": "rex_head_mp_cdl_falcons_male_home",
+          "arms": "rex_vm_arms_mp_cdl_falcons_male_home"
+        }
+      }
+    },
+    "cdl_faze": {
+      "name": "CDL Faze",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_faze_female_away",
+          "head": "rex_head_mp_cdl_faze_female_away",
+          "arms": "rex_vm_arms_mp_cdl_faze_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_faze_female_home",
+          "head": "rex_head_mp_cdl_faze_female_home",
+          "arms": "rex_vm_arms_mp_cdl_faze_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_faze_male_away",
+          "head": "rex_head_mp_cdl_faze_male_away",
+          "arms": "rex_vm_arms_mp_cdl_faze_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_faze_male_home",
+          "head": "rex_head_mp_cdl_faze_male_home",
+          "arms": "rex_vm_arms_mp_cdl_faze_male_home"
+        }
+      }
+    },
+    "cdl_g2": {
+      "name": "CDL G2",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_g2_female_away",
+          "head": "rex_head_mp_cdl_g2_female_away",
+          "arms": "rex_vm_arms_mp_cdl_g2_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_g2_female_home",
+          "head": "rex_head_mp_cdl_g2_female_home",
+          "arms": "rex_vm_arms_mp_cdl_g2_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_g2_male_away",
+          "head": "rex_head_mp_cdl_g2_male_away",
+          "arms": "rex_vm_arms_mp_cdl_g2_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_g2_male_home",
+          "head": "rex_head_mp_cdl_g2_male_home",
+          "arms": "rex_vm_arms_mp_cdl_g2_male_home"
+        }
+      }
+    },
+    "cdl_heretics": {
+      "name": "CDL Heretics",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_heretics_female_away",
+          "head": "rex_head_mp_cdl_heretics_female_away",
+          "arms": "rex_vm_arms_mp_cdl_heretics_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_heretics_female_home",
+          "head": "rex_head_mp_cdl_heretics_female_home",
+          "arms": "rex_vm_arms_mp_cdl_heretics_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_heretics_male_away",
+          "head": "rex_head_mp_cdl_heretics_male_away",
+          "arms": "rex_vm_arms_mp_cdl_heretics_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_heretics_male_home",
+          "head": "rex_head_mp_cdl_heretics_male_home",
+          "arms": "rex_vm_arms_mp_cdl_heretics_male_home"
+        }
+      }
+    },
+    "cdl_koi": {
+      "name": "CDL KOI",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_koi_female_away",
+          "head": "rex_head_mp_cdl_koi_female_away",
+          "arms": "rex_vm_arms_mp_cdl_koi_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_koi_female_home",
+          "head": "rex_head_mp_cdl_koi_female_home",
+          "arms": "rex_vm_arms_mp_cdl_koi_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_koi_male_away",
+          "head": "rex_head_mp_cdl_koi_male_away",
+          "arms": "rex_vm_arms_mp_cdl_koi_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_koi_male_home",
+          "head": "rex_head_mp_cdl_koi_male_home",
+          "arms": "rex_vm_arms_mp_cdl_koi_male_home"
+        }
+      }
+    },
+    "cdl_optic": {
+      "name": "CDL Optic",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_optic_female_away",
+          "head": "rex_head_mp_cdl_optic_female_away",
+          "arms": "rex_vm_arms_mp_cdl_optic_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_optic_female_home",
+          "head": "rex_head_mp_cdl_optic_female_home",
+          "arms": "rex_vm_arms_mp_cdl_optic_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_optic_male_away",
+          "head": "rex_head_mp_cdl_optic_male_away",
+          "arms": "rex_vm_arms_mp_cdl_optic_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_optic_male_home",
+          "head": "rex_head_mp_cdl_optic_male_home",
+          "arms": "rex_vm_arms_mp_cdl_optic_male_home"
+        }
+      }
+    },
+    "cdl_paris": {
+      "name": "CDL Paris",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_paris_female_away",
+          "head": "rex_head_mp_cdl_paris_female_away",
+          "arms": "rex_vm_arms_mp_cdl_paris_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_paris_female_home",
+          "head": "rex_head_mp_cdl_paris_female_home",
+          "arms": "rex_vm_arms_mp_cdl_paris_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_paris_male_away",
+          "head": "rex_head_mp_cdl_paris_male_away",
+          "arms": "rex_vm_arms_mp_cdl_paris_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_paris_male_home",
+          "head": "rex_head_mp_cdl_paris_male_home",
+          "arms": "rex_vm_arms_mp_cdl_paris_male_home"
+        }
+      }
+    },
+    "cdl_ravens": {
+      "name": "CDL Ravens",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_ravens_female_away",
+          "head": "rex_head_mp_cdl_ravens_female_away",
+          "arms": "rex_vm_arms_mp_cdl_ravens_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_ravens_female_home",
+          "head": "rex_head_mp_cdl_ravens_female_home",
+          "arms": "rex_vm_arms_mp_cdl_ravens_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_ravens_male_away",
+          "head": "rex_head_mp_cdl_ravens_male_away",
+          "arms": "rex_vm_arms_mp_cdl_ravens_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_ravens_male_home",
+          "head": "rex_head_mp_cdl_ravens_male_home",
+          "arms": "rex_vm_arms_mp_cdl_ravens_male_home"
+        }
+      }
+    },
+    "cdl_surge": {
+      "name": "CDL Surge",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_surge_female_away",
+          "head": "rex_head_mp_cdl_surge_female_away",
+          "arms": "rex_vm_arms_mp_cdl_surge_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_surge_female_home",
+          "head": "rex_head_mp_cdl_surge_female_home",
+          "arms": "rex_vm_arms_mp_cdl_surge_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_surge_male_away",
+          "head": "rex_head_mp_cdl_surge_male_away",
+          "arms": "rex_vm_arms_mp_cdl_surge_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_surge_male_home",
+          "head": "rex_head_mp_cdl_surge_male_home",
+          "arms": "rex_vm_arms_mp_cdl_surge_male_home"
+        }
+      }
+    },
+    "cdl_thieves": {
+      "name": "CDL Thieves",
+      "skins": {
+        "female_away": {
+          "body": "rex_body_mp_cdl_thieves_female_away",
+          "head": "rex_head_mp_cdl_thieves_female_away",
+          "arms": "rex_vm_arms_mp_cdl_thieves_female_away"
+        },
+        "female_home": {
+          "body": "rex_body_mp_cdl_thieves_female_home",
+          "arms": "rex_vm_arms_mp_cdl_thieves_female_home"
+        },
+        "male_away": {
+          "body": "rex_body_mp_cdl_thieves_male_away",
+          "head": "rex_head_mp_cdl_thieves_male_away",
+          "arms": "rex_vm_arms_mp_cdl_thieves_male_away"
+        },
+        "male_home": {
+          "body": "rex_body_mp_cdl_thieves_male_home",
+          "head": "rex_head_mp_cdl_thieves_male_home",
+          "arms": "rex_vm_arms_mp_cdl_thieves_male_home"
+        }
+      }
+    },
+    "chow": {
+      "name": "Chow",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_chow_1_1",
+          "head": "rex_head_mp_chow_1_1",
+          "arms": "rex_vm_arms_mp_chow_1_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_chow_3_1",
+          "head": "rex_head_mp_chow_3_1",
+          "arms": "rex_vm_arms_mp_chow_3_1"
+        }
+      }
+    },
+    "code": {
+      "name": "Code",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_code_1_1",
+          "head": "rex_head_mp_code_1_1",
+          "arms": "rex_vm_arms_mp_code_1_1",
+          "legs": "rex_viewlegs_mp_code_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_code_2_1",
+          "arms": "rex_vm_arms_mp_code_2_1"
+        }
+      }
+    },
+    "ctsfo": {
+      "name": "CTSFO",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_ctsfo_1_1",
+          "head": "rex_head_mp_ctsfo_1_1",
+          "arms": "rex_vm_arms_mp_ctsfo_1_1"
+        }
+      }
+    },
+    "dallas": {
+      "name": "Dallas",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_dallas_1_1",
+          "head": "rex_head_mp_dallas_1_1_base",
+          "arms": "rex_vm_arms_mp_dallas_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_dallas_2_1",
+          "head": "rex_head_mp_dallas_2_1_base",
+          "arms": "rex_vm_arms_mp_dallas_2_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_dallas_4_1",
+          "head": "rex_head_mp_dallas_4_1_base",
+          "arms": "rex_vm_arms_mp_dallas_4_1"
+        },
+        "6_1": {
+          "body": "rex_body_mp_dallas_6_1",
+          "head": "rex_head_mp_dallas_6_1_base",
+          "arms": "rex_vm_arms_mp_dallas_6_1"
+        },
+        "6_2": {
+          "body": "rex_body_mp_dallas_6_2",
+          "head": "rex_head_mp_dallas_6_2",
+          "arms": "rex_vm_arms_mp_dallas_6_2"
+        },
+        "6_3": {
+          "body": "rex_body_mp_dallas_6_3",
+          "head": "rex_head_mp_dallas_6_3",
+          "arms": "rex_vm_arms_mp_dallas_6_3"
+        }
+      }
+    },
+    "death_mask": {
+      "name": "Death Mask",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_death_mask_1_1",
+          "head": "rex_head_mp_death_mask_1_1_base",
+          "arms": "rex_vm_arms_mp_death_mask_1_1"
+        }
+      }
+    },
+    "dunn": {
+      "name": "Dunn",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_dunn_1_1",
+          "head": "rex_head_mp_dunn_1_1_base",
+          "arms": "rex_vm_arms_mp_dunn_1_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_dunn_3_1",
+          "head": "rex_head_mp_dunn_3_1",
+          "arms": "rex_vm_arms_mp_dunn_3_1"
+        }
+      }
+    },
+    "f_ghillie_hair": {
+      "name": "Ghillie Hair",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_f_ghillie_hair_1_1",
+          "head": "rex_head_mp_f_ghillie_hair_1_1_base",
+          "arms": "rex_vm_arms_mp_f_ghillie_hair_1_1"
+        },
+        "1_2": {
+          "body": "rex_body_mp_f_ghillie_hair_1_2",
+          "head": "rex_head_mp_f_ghillie_hair_1_2_high",
+          "arms": "rex_vm_arms_mp_f_ghillie_hair_1_2"
+        }
+      }
+    },
+    "f_guerilla": {
+      "name": "Guerilla",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_f_guerilla_1_1",
+          "head": "rex_head_mp_f_guerilla_1_1_base",
+          "arms": "rex_vm_arms_mp_f_guerilla_1_1"
+        }
+      }
+    },
+    "ghost": {
+      "name": "Ghost",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_ghost_1_1",
+          "head": "rex_head_mp_ghost_1_1",
+          "arms": "rex_vm_arms_mp_ghost_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_ghost_2_1",
+          "head": "rex_head_mp_ghost_2_1",
+          "arms": "rex_vm_arms_mp_ghost_2_1"
+        },
+        "5_1": {
+          "body": "rex_body_mp_ghost_5_1",
+          "head": "rex_head_mp_ghost_5_1",
+          "arms": "rex_vm_arms_mp_ghost_5_1"
+        }
+      }
+    },
+    "glitch": {
+      "name": "Glitch",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_glitch_1_1",
+          "head": "rex_head_mp_glitch_1_1_base",
+          "arms": "rex_vm_arms_mp_glitch_1_1"
+        }
+      }
+    },
+    "hector": {
+      "name": "Hector",
+      "skins": {
+        "2_1": {
+          "body": "rex_body_mp_hector_2_1",
+          "head": "rex_head_mp_hector_2_1",
+          "arms": "rex_vm_arms_mp_hector_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_hector_3_1",
+          "head": "rex_head_mp_hector_3_1",
+          "arms": "rex_vm_arms_mp_hector_3_1"
+        }
+      }
+    },
+    "hunter_killer": {
+      "name": "Hunter Killer",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_hunter_killer_1_1",
+          "head": "rex_head_mp_hunter_killer_1_1_base",
+          "arms": "rex_vm_arms_mp_hunter_killer_1_1"
+        }
+      }
+    },
+    "infected": {
+      "name": "Infected",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_infected_1_1",
+          "head": "rex_head_mp_infected_1_1",
+          "arms": "rex_vm_arms_mp_infected_1_1"
+        }
+      }
+    },
+    "izzy": {
+      "name": "Izzy",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_izzy_1_1",
+          "head": "rex_head_mp_izzy_1_1_base",
+          "arms": "rex_vm_arms_mp_izzy_1_1"
+        }
+      }
+    },
+    "jae": {
+      "name": "Jae",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_jae_1_1",
+          "head": "rex_head_mp_jae_1_1_base",
+          "arms": "rex_vm_arms_mp_jae_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_jae_2_1",
+          "head": "rex_head_mp_jae_2_1_high",
+          "arms": "rex_vm_arms_mp_jae_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_jae_3_1",
+          "head": "rex_head_mp_jae_3_1_base",
+          "arms": "rex_vm_arms_mp_jae_3_1"
+        }
+      }
+    },
+    "kal": {
+      "name": "Kal",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_kal_1_1",
+          "head": "rex_head_mp_kal_1_1",
+          "arms": "rex_vm_arms_mp_kal_1_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_kal_3_1",
+          "head": "rex_head_mp_kal_3_1",
+          "arms": "rex_vm_arms_mp_kal_3_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_kal_4_1",
+          "head": "rex_head_mp_kal_4_1",
+          "arms": "rex_vm_arms_mp_kal_4_1"
+        }
+      }
+    },
+    "killstreak_argonaut": {
+      "name": "Killstreak Argonaut",
+      "skins": {
+        "default": {
+          "body": "rex_body_mp_killstreak_argonaut",
+          "head": "rex_head_mp_killstreak_argonaut",
+          "arms": "rex_vm_arms_mp_killstreak_argonaut"
+        }
+      }
+    },
+    "kofi": {
+      "name": "Kofi",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_kofi_1_1",
+          "head": "rex_head_mp_kofi_1_1_high",
+          "arms": "rex_vm_arms_mp_kofi_1_1",
+          "legs": "rex_viewlegs_mp_kofi_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_kofi_2_1",
+          "head": "rex_head_mp_kofi_2_1",
+          "arms": "rex_vm_arms_mp_kofi_2_1"
+        },
+        "2_2": {
+          "body": "rex_body_mp_kofi_2_2",
+          "head": "rex_head_mp_kofi_2_2",
+          "arms": "rex_vm_arms_mp_kofi_2_2"
+        },
+        "4_1": {
+          "body": "rex_body_mp_kofi_4_1",
+          "head": "rex_head_mp_kofi_4_1",
+          "arms": "rex_vm_arms_mp_kofi_4_1"
+        }
+      }
+    },
+    "kol": {
+      "name": "Kol",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_kol_1_1",
+          "head": "rex_head_mp_kol_1_1_high",
+          "arms": "rex_vm_arms_mp_kol_1_1"
+        }
+      }
+    },
+    "krampus": {
+      "name": "Krampus",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_krampus_1_1",
+          "head": "rex_head_mp_krampus_1_1_base",
+          "arms": "rex_vm_arms_mp_krampus_1_1",
+          "legs": "rex_viewlegs_mp_krampus_1_1"
+        }
+      }
+    },
+    "luca": {
+      "name": "Luca",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_luca_1_1",
+          "head": "rex_head_mp_luca_1_1",
+          "arms": "rex_vm_arms_mp_luca_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_luca_2_1",
+          "head": "rex_head_mp_luca_2_1",
+          "arms": "rex_vm_arms_mp_luca_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_luca_3_1",
+          "head": "rex_head_mp_luca_3_1_base",
+          "arms": "rex_vm_arms_mp_luca_3_1"
+        },
+        "3_2": {
+          "body": "rex_body_mp_luca_3_2",
+          "head": "rex_head_mp_luca_3_2",
+          "arms": "rex_vm_arms_mp_luca_3_2"
+        },
+        "3_3": {
+          "body": "rex_body_mp_luca_3_3",
+          "head": "rex_head_mp_luca_3_3",
+          "arms": "rex_vm_arms_mp_luca_3_3"
+        }
+      }
+    },
+    "m_banshee": {
+      "name": "Banshee",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_m_banshee_1_1",
+          "head": "rex_head_mp_m_banshee_1_1_base",
+          "arms": "rex_vm_arms_mp_m_banshee_1_1"
+        }
+      }
+    },
+    "m_dark_rituals": {
+      "name": "Dark Rituals",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_m_dark_rituals_1_1",
+          "head": "rex_head_mp_m_dark_rituals_1_1",
+          "arms": "rex_vm_arms_mp_m_dark_rituals_1_1"
+        }
+      }
+    },
+    "m_metal_mask": {
+      "name": "Metal Mask",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_m_metal_mask_1_1",
+          "head": "rex_head_mp_m_metal_mask_1_1_base",
+          "arms": "rex_vm_arms_mp_m_metal_mask_1_1"
+        }
+      }
+    },
+    "m_tacticool": {
+      "name": "Tacticool",
+      "skins": {
+        "2_1": {
+          "body": "rex_body_mp_m_tacticool_2_1",
+          "head": "rex_head_mp_m_tacticool_2_1_base",
+          "arms": "rex_vm_arms_mp_m_tacticool_2_1"
+        }
+      }
+    },
+    "milsim_delta": {
+      "name": "Milsim Delta",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_delta_1_1",
+          "head": "rex_head_mp_milsim_delta_1_1",
+          "arms": "rex_vm_arms_mp_milsim_delta_1_1"
+        }
+      }
+    },
+    "milsim_fr_army_sniper": {
+      "name": "Milsim FR Army Sniper",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_fr_army_sniper_1_1",
+          "head": "rex_head_mp_milsim_fr_army_sniper_1_1",
+          "arms": "rex_vm_arms_mp_milsim_fr_army_sniper_1_1"
+        }
+      }
+    },
+    "milsim_ksk_amphibious": {
+      "name": "Milsim KSK Amphibious",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_ksk_amphibious_1_1",
+          "arms": "rex_vm_arms_mp_milsim_ksk_amphibious_1_1"
+        }
+      }
+    },
+    "milsim_ksk_arctic": {
+      "name": "Milsim KSK Arctic",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_ksk_arctic_1_1",
+          "head": "rex_head_mp_milsim_ksk_arctic_1_1",
+          "arms": "rex_vm_arms_mp_milsim_ksk_arctic_1_1"
+        }
+      }
+    },
+    "milsim_ksm": {
+      "name": "Milsim KSM",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_ksm_1_1",
+          "head": "rex_head_mp_milsim_ksm_1_1",
+          "arms": "rex_vm_arms_mp_milsim_ksm_1_1"
+        },
+        "1_2": {
+          "body": "rex_body_mp_milsim_ksm_1_2",
+          "head": "rex_head_mp_milsim_ksm_1_2",
+          "arms": "rex_vm_arms_mp_milsim_ksm_1_2"
+        }
+      }
+    },
+    "milsim_navy_seal": {
+      "name": "Milsim Navy Seal",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_navy_seal_1_1",
+          "head": "rex_head_mp_milsim_navy_seal_1_1",
+          "arms": "rex_vm_arms_mp_milsim_navy_seal_1_1"
+        }
+      }
+    },
+    "milsim_sas": {
+      "name": "Milsim SAS",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_sas_1_1",
+          "head": "rex_head_mp_milsim_sas_1_1",
+          "arms": "rex_vm_arms_mp_milsim_sas_1_1"
+        }
+      }
+    },
+    "milsim_shadowcomp": {
+      "name": "Milsim Shadowcomp",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_shadowcomp_1_1",
+          "head": "rex_head_mp_milsim_shadowcomp_1_1_base",
+          "arms": "rex_vm_arms_mp_milsim_shadowcomp_1_1"
+        }
+      }
+    },
+    "milsim_sk_ct": {
+      "name": "Milsim SK CT",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_sk_ct_1_1",
+          "head": "rex_head_mp_milsim_sk_ct_1_1_base",
+          "arms": "rex_vm_arms_mp_milsim_sk_ct_1_1"
+        }
+      }
+    },
+    "milsim_sk_sf": {
+      "name": "Milsim SK SF",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_sk_sf_1_1",
+          "head": "rex_head_mp_milsim_sk_sf_1_1",
+          "arms": "rex_vm_arms_mp_milsim_sk_sf_1_1"
+        }
+      }
+    },
+    "milsim_us_sf": {
+      "name": "Milsim US SF",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_us_sf_1_1",
+          "head": "rex_head_mp_milsim_us_sf_1_1_base",
+          "arms": "rex_vm_arms_mp_milsim_us_sf_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_milsim_us_sf_2_1",
+          "head": "rex_head_mp_milsim_us_sf_2_1",
+          "arms": "rex_vm_arms_mp_milsim_us_sf_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_milsim_us_sf_3_1",
+          "head": "rex_head_mp_milsim_us_sf_3_1",
+          "arms": "rex_vm_arms_mp_milsim_us_sf_3_1"
+        }
+      }
+    },
+    "milsim_us_trainning": {
+      "name": "Milsim US Trainning",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_us_trainning_1_1"
+        }
+      }
+    },
+    "milsim_xmas": {
+      "name": "Milsim Xmas",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_milsim_xmas_1_1",
+          "head": "rex_head_mp_milsim_xmas_1_1",
+          "arms": "rex_vm_arms_mp_milsim_xmas_1_1"
+        },
+        "1_2": {
+          "body": "rex_body_mp_milsim_xmas_1_2",
+          "head": "rex_head_mp_milsim_xmas_1_2",
+          "arms": "rex_vm_arms_mp_milsim_xmas_1_2"
+        }
+      }
+    },
+    "minhee": {
+      "name": "Minhee",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_minhee_1_1",
+          "head": "rex_head_mp_minhee_1_1_base",
+          "arms": "rex_vm_arms_mp_minhee_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_minhee_2_1",
+          "head": "rex_head_mp_minhee_2_1_base",
+          "arms": "rex_vm_arms_mp_minhee_2_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_minhee_4_1",
+          "head": "rex_head_mp_minhee_4_1_high",
+          "arms": "rex_vm_arms_mp_minhee_4_1"
+        },
+        "5_1": {
+          "body": "rex_body_mp_minhee_5_1",
+          "head": "rex_head_mp_minhee_5_1_base",
+          "arms": "rex_vm_arms_mp_minhee_5_1"
+        },
+        "5_2": {
+          "body": "rex_body_mp_minhee_5_2",
+          "head": "rex_head_mp_minhee_5_2",
+          "arms": "rex_vm_arms_mp_minhee_5_2"
+        },
+        "5_3": {
+          "body": "rex_body_mp_minhee_5_3",
+          "head": "rex_head_mp_minhee_5_3",
+          "arms": "rex_vm_arms_mp_minhee_5_3"
+        }
+      }
+    },
+    "niklaus": {
+      "name": "Niklaus",
+      "skins": {
+        "1_2": {
+          "body": "rex_body_mp_niklaus_1_2",
+          "head": "rex_head_mp_niklaus_1_2_base",
+          "arms": "rex_vm_arms_mp_niklaus_1_2"
+        },
+        "2_1": {
+          "body": "rex_body_mp_niklaus_2_1",
+          "head": "rex_head_mp_niklaus_2_1",
+          "arms": "rex_vm_arms_mp_niklaus_2_1"
+        }
+      }
+    },
+    "nk_boss": {
+      "name": "NK Boss",
+      "skins": {
+        "default": {
+          "body": "rex_body_mp_nk_boss",
+          "head": "rex_head_mp_nk_boss"
+        }
+      }
+    },
+    "ohji": {
+      "name": "Ohji",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_ohji_1_1",
+          "head": "rex_head_mp_ohji_base",
+          "arms": "rex_vm_arms_mp_ohji_1_1"
+        },
+        "1_2": {
+          "body": "rex_body_mp_ohji_1_2",
+          "head": "rex_head_mp_ohji_1_2",
+          "arms": "rex_vm_arms_mp_ohji_1_2"
+        },
+        "3_1": {
+          "body": "rex_body_mp_ohji_3_1",
+          "head": "rex_head_mp_ohji_base",
+          "arms": "rex_vm_arms_mp_ohji_3_1",
+          "legs": "rex_viewlegs_mp_ohji_3_1"
+        },
+        "5_1": {
+          "body": "rex_body_mp_ohji_5_1",
+          "head": "rex_head_mp_ohji_5_1_base",
+          "arms": "rex_vm_arms_mp_ohji_5_1"
+        },
+        "5_2": {
+          "body": "rex_body_mp_ohji_5_2",
+          "head": "rex_head_mp_ohji_5_2",
+          "arms": "rex_vm_arms_mp_ohji_5_2"
+        }
+      }
+    },
+    "park": {
+      "name": "Park",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_park_1_1",
+          "arms": "rex_vm_arms_mp_park_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_park_2_1",
+          "head": "rex_head_mp_park_2_1",
+          "arms": "rex_vm_arms_mp_park_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_park_3_1",
+          "head": "rex_head_mp_park_3_1_high",
+          "arms": "rex_vm_arms_mp_park_3_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_park_4_1",
+          "head": "rex_head_mp_park_4_1_base",
+          "arms": "rex_vm_arms_mp_park_4_1"
+        },
+        "4_2": {
+          "body": "rex_body_mp_park_4_2",
+          "head": "rex_head_mp_park_4_2",
+          "arms": "rex_vm_arms_mp_park_4_2"
+        }
+      }
+    },
+    "prestige": {
+      "name": "Prestige",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_prestige_1_1",
+          "head": "rex_head_mp_prestige_1_1_base",
+          "arms": "rex_vm_arms_mp_prestige_1_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_prestige_3_1",
+          "head": "rex_head_mp_prestige_3_1",
+          "arms": "rex_vm_arms_mp_prestige_3_1"
+        },
+        "3_2": {
+          "body": "rex_body_mp_prestige_3_2",
+          "head": "rex_head_mp_prestige_3_2",
+          "arms": "rex_vm_arms_mp_prestige_3_2"
+        },
+        "5_1": {
+          "body": "rex_body_mp_prestige_5_1",
+          "head": "rex_head_mp_prestige_5_1",
+          "arms": "rex_vm_arms_mp_prestige_5_1"
+        },
+        "5_2": {
+          "body": "rex_body_mp_prestige_5_2",
+          "head": "rex_head_mp_prestige_5_2",
+          "arms": "rex_vm_arms_mp_prestige_5_2"
+        },
+        "7_1": {
+          "body": "rex_body_mp_prestige_7_1",
+          "head": "rex_head_mp_prestige_7_1",
+          "arms": "rex_vm_arms_mp_prestige_7_1"
+        },
+        "7_2": {
+          "body": "rex_body_mp_prestige_7_2",
+          "head": "rex_head_mp_prestige_7_2",
+          "arms": "rex_vm_arms_mp_prestige_7_2"
+        },
+        "9_1": {
+          "body": "rex_body_mp_prestige_9_1",
+          "head": "rex_head_mp_prestige_9_1",
+          "arms": "rex_vm_arms_mp_prestige_9_1"
+        },
+        "9_2": {
+          "body": "rex_body_mp_prestige_9_2",
+          "head": "rex_head_mp_prestige_9_2",
+          "arms": "rex_vm_arms_mp_prestige_9_2"
+        }
+      }
+    },
+    "price": {
+      "name": "Price",
+      "skins": {
+        "3_1": {
+          "body": "rex_body_mp_price_3_1",
+          "head": "rex_head_mp_price_3_1_high",
+          "arms": "rex_vm_arms_mp_price_3_1"
+        }
+      }
+    },
+    "price_vault": {
+      "name": "Price Vault",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_price_vault_1_1",
+          "head": "rex_head_mp_price_vault_1_1_base"
+        }
+      }
+    },
+    "reece": {
+      "name": "Reece",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_reece_1_1",
+          "head": "rex_head_mp_reece_1_1",
+          "arms": "rex_vm_arms_mp_reece_1_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_reece_4_1",
+          "head": "rex_head_mp_reece_4_1",
+          "arms": "rex_vm_arms_mp_reece_4_1"
+        }
+      }
+    },
+    "scorpio": {
+      "name": "Scorpio",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_scorpio_1_1",
+          "head": "rex_head_mp_scorpio_1_1",
+          "arms": "rex_vm_arms_mp_scorpio_1_1"
+        }
+      }
+    },
+    "simone": {
+      "name": "Simone",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_simone_1_1",
+          "head": "rex_head_mp_simone_1_1_base",
+          "arms": "rex_vm_arms_mp_simone_1_1"
+        },
+        "1_2": {
+          "body": "rex_body_mp_simone_1_2",
+          "head": "rex_head_mp_simone_1_2",
+          "arms": "rex_vm_arms_mp_simone_1_2"
+        },
+        "2_1": {
+          "body": "rex_body_mp_simone_2_1",
+          "head": "rex_head_mp_simone_base",
+          "arms": "rex_vm_arms_mp_simone_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_simone_3_1",
+          "head": "rex_head_mp_simone_3_1_base",
+          "arms": "rex_vm_arms_mp_simone_3_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_simone_4_1",
+          "head": "rex_head_mp_simone_4_1_base",
+          "arms": "rex_vm_arms_mp_simone_4_1"
+        },
+        "5_1": {
+          "body": "rex_body_mp_simone_5_1",
+          "head": "rex_head_mp_simone_5_1_base",
+          "arms": "rex_vm_arms_mp_simone_5_1"
+        }
+      }
+    },
+    "snake": {
+      "name": "Snake",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_snake_1_1",
+          "head": "rex_head_mp_snake_1_1_high",
+          "arms": "rex_vm_arms_mp_snake_1_1"
+        }
+      }
+    },
+    "uctf": {
+      "name": "UCTF",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_uctf_1_1",
+          "head": "rex_head_mp_uctf_1_1_base",
+          "arms": "rex_vm_arms_mp_uctf_1_1",
+          "legs": "rex_viewlegs_mp_uctf_1_1"
+        }
+      }
+    },
+    "valen": {
+      "name": "Valen",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_valen_1_1",
+          "head": "rex_head_mp_valen_1_1_base",
+          "arms": "rex_vm_arms_mp_valen_1_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_valen_4_1",
+          "head": "rex_head_mp_valen_4_1",
+          "arms": "rex_vm_arms_mp_valen_4_1"
+        },
+        "5_1": {
+          "body": "rex_body_mp_valen_5_1",
+          "head": "rex_head_mp_valen_5_1_high",
+          "arms": "rex_vm_arms_mp_valen_5_1"
+        }
+      }
+    },
+    "valeria": {
+      "name": "Valeria",
+      "skins": {
+        "2_1": {
+          "body": "rex_body_mp_valeria_2_1",
+          "head": "rex_head_mp_valeria_2_1",
+          "arms": "rex_vm_arms_mp_valeria_2_1"
+        },
+        "4_1": {
+          "body": "rex_body_mp_valeria_4_1",
+          "head": "rex_head_mp_valeria_4_1_base"
+        }
+      }
+    },
+    "velikan": {
+      "name": "Velikan",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_velikan_1_1",
+          "head": "rex_head_mp_velikan_1_1",
+          "arms": "rex_vm_arms_mp_velikan_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_velikan_2_1",
+          "head": "rex_head_mp_velikan_2_1",
+          "arms": "rex_vm_arms_mp_velikan_2_1"
+        },
+        "3_1": {
+          "body": "rex_body_mp_velikan_3_1",
+          "head": "rex_head_mp_velikan_3_1",
+          "arms": "rex_vm_arms_mp_velikan_3_1"
+        },
+        "3_2": {
+          "body": "rex_body_mp_velikan_3_2",
+          "head": "rex_head_mp_velikan_3_2",
+          "arms": "rex_vm_arms_mp_velikan_3_2"
+        },
+        "3_3": {
+          "body": "rex_body_mp_velikan_3_3",
+          "arms": "rex_vm_arms_mp_velikan_3_3"
+        },
+        "4_1": {
+          "body": "rex_body_mp_velikan_4_1",
+          "head": "rex_head_mp_velikan_4_1",
+          "arms": "rex_vm_arms_mp_velikan_4_1"
+        }
+      }
+    },
+    "west": {
+      "name": "West",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_west_1_1",
+          "head": "rex_head_mp_west_1_1_base",
+          "arms": "rex_vm_arms_mp_west_1_1"
+        }
+      }
+    },
+    "xero": {
+      "name": "Xero",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_xero_1_1",
+          "head": "rex_head_mp_xero_1_1",
+          "arms": "rex_vm_arms_mp_xero_1_1"
+        },
+        "1_2": {
+          "body": "rex_body_mp_xero_1_2",
+          "head": "rex_head_mp_xero_1_2",
+          "arms": "rex_vm_arms_mp_xero_1_2"
+        },
+        "1_3": {
+          "body": "rex_body_mp_xero_1_3",
+          "head": "rex_head_mp_xero_1_3_base",
+          "arms": "rex_vm_arms_mp_xero_1_3"
+        }
+      }
+    },
+    "yara": {
+      "name": "Yara",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_yara_1_1",
+          "arms": "rex_vm_arms_mp_yara_1_1"
+        }
+      }
+    },
+    "zimo": {
+      "name": "Zimo",
+      "skins": {
+        "1_1": {
+          "body": "rex_body_mp_zimo_1_1",
+          "head": "rex_head_mp_zimo_1_1_base",
+          "arms": "rex_vm_arms_mp_zimo_1_1",
+          "legs": "rex_viewlegs_mp_zimo_1_1"
+        },
+        "2_1": {
+          "body": "rex_body_mp_zimo_2_1",
+          "head": "rex_head_mp_zimo_2_1_high",
+          "arms": "rex_vm_arms_mp_zimo_2_1"
+        }
+      }
+    }
   }
 }

@@ -9,6 +9,9 @@ from PySide6.QtCore import QRectF
 from .widgets import label, title, button, icon, WeaponCard, FlowGrid, restyle, gun_outline, draw_picture
 from ..names import _norm, matches
 from ..partnames import pretty
+import re
+
+VERSION = re.compile(r"_v\d+$")
 from .. import camolib
 
 SLOT_NAMES = {"receiver": "Receiver", "barrel": "Barrel", "mag": "Magazine", "pgrip": "Grip", "stock": "Stock",
@@ -170,6 +173,13 @@ class DetailPanel(QWidget):
         lay.addWidget(self.name)
         lay.addWidget(self.sub)
         lay.addSpacing(6)
+        lay.addWidget(label("BLUEPRINT", "lbl"))
+        self.bp = QComboBox()
+        self.bp.setToolTip("Builds the weapon with the parts of one of its blueprints. "
+                           "You can still change any part below.")
+        self.bp.currentIndexChanged.connect(lambda _i: self._apply_blueprint())
+        lay.addWidget(self.bp)
+        lay.addSpacing(6)
         lay.addWidget(label("ATTACHMENTS", "lbl"))
         self.slots = QGridLayout()
         self.slots.setHorizontalSpacing(12)
@@ -246,10 +256,21 @@ class DetailPanel(QWidget):
                 cb.setItemData(cb.count() - 1, p, Qt.ToolTipRole)
             cb.currentIndexChanged.connect(lambda _i: self._fill_parts())
         self._fill_parts()
+        bps = w.get("blueprint_parts") or {}
+        self.bp.blockSignals(True)
+        self.bp.clear()
+        self.bp.addItem("Base weapon (pick the parts)", "")
+        for v in bps:
+            self.bp.addItem(f"Blueprint {v[1:].lstrip('0') or '0'}", v)
+            self.bp.setItemData(self.bp.count() - 1, "Parts: " + ", ".join(pretty(VERSION.sub("", m)) for m in bps[v].values()),
+                                Qt.ToolTipRole)
+        self.bp.setEnabled(bool(bps))
+        self.bp.blockSignals(False)
         self.go.setEnabled(not self._busy)
         self.only.setEnabled(not self._busy)
 
     def _kit_of(self, part):
+        part = VERSION.sub("", part)
         return next((k for k in self.kits if part.endswith("_" + k)), None)
 
     def _fill_parts(self):
@@ -270,6 +291,41 @@ class DetailPanel(QWidget):
             pick = kit_parts[0] if kit_parts else next((p for p in parts if self._kit_of(p) is None), None)
             cb.setCurrentIndex(parts.index(pick) + 1 if pick else 0)
             cb.blockSignals(False)
+
+    def _apply_blueprint(self):
+        """Puts the blueprint's parts in every slot. Slots the blueprint leaves alone keep the base part."""
+        v = self.bp.currentData()
+        parts = (self.weapon.get("blueprint_parts") or {}).get(v) if v else None
+        if not parts:
+            self._fill_parts()
+            return
+        rec = parts.get("receiver")
+        if rec and "receiver" in self.combos:
+            self._select(self.combos["receiver"], rec, signals=False)
+        self._fill_parts()
+        kit = self._kit_of(rec or "")
+        for slot, cb in self.combos.items():
+            if slot == "receiver":
+                continue
+            if slot in parts:
+                self._select(cb, parts[slot])
+            elif kit and self._kit_of(cb.currentData() or "") != kit:
+                cb.setCurrentIndex(0)   # a conversion kit brings its own part (e.g. no separate barrel)
+
+    def _select(self, cb, model, signals=True):
+        """Selects a part; a blueprint version of it (barhvy_v08) is added as its own entry."""
+        base = VERSION.sub("", model)
+        data = base if model.endswith("_v0") else model
+        i = cb.findData(data)
+        if i < 0:
+            cb.blockSignals(True)
+            cb.addItem(f"{pretty(base)}  ·  blueprint", data)
+            cb.setItemData(cb.count() - 1, model, Qt.ToolTipRole)
+            cb.blockSignals(False)
+            i = cb.count() - 1
+        cb.blockSignals(not signals)
+        cb.setCurrentIndex(i)
+        cb.blockSignals(False)
 
     def chosen(self):
         return {s: cb.currentData() for s, cb in self.combos.items() if cb.currentData()}

@@ -1,5 +1,5 @@
 """User settings (game and tool paths), stored as JSON."""
-import json, os
+import json, os, re
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 
@@ -10,7 +10,7 @@ def config_path() -> Path:
 @dataclass
 class Config:
     game_dir: str = r"X:\Games\steamapps\common\Call of Duty HQ"   # HQ root, no trailing slash
-    cordycep_dir: str = r"X:\COD 3D\ToolsMW4\Cordycep-2.9.4.0"
+    cordycep_dir: str = r"X:\COD 3D\ToolsMW4\S1R\Cordycep-2.9.6.0"
     saluki_exe: str = r"X:\COD 3D\ToolsMW4\S1R\Saluki.exe"
     handler: str = "mw7"            # MW4 multiplayer
     locale_prefix: str = "eng_"
@@ -28,8 +28,13 @@ class Config:
         p = config_path()
         if p.is_file():
             data = json.loads(p.read_text(encoding="utf-8"))
-            return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
-        return cls()
+            cfg = cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+        else:
+            cfg = cls()
+        newer = newest_cordycep([Path(cfg.cordycep_dir).parent, Path(cfg.saluki_exe).parent], cfg.cordycep_dir)
+        if newer:
+            cfg.cordycep_dir = str(newer)
+        return cfg
 
     @classmethod
     def exists(cls) -> bool:
@@ -39,3 +44,21 @@ class Config:
         p = config_path()
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(asdict(self), indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _version(folder):
+    return tuple(int(x) for x in re.findall(r"\d+", Path(folder).name)) or (0,)
+
+
+def newest_cordycep(roots, current=""):
+    """A Cordycep-x.y.z folder next to the current one or next to Saluki that is newer than current."""
+    best = Path(current) if current and (Path(current) / "Cordycep.CLI.exe").is_file() else None
+    for root in roots:
+        try:
+            dirs = [d for d in Path(root).iterdir() if d.is_dir() and d.name.lower().startswith("cordycep")]
+        except OSError:
+            continue
+        for d in dirs:
+            if (d / "Cordycep.CLI.exe").is_file() and (best is None or _version(d) > _version(best)):
+                best = d
+    return best if best and str(best) != str(current) else None

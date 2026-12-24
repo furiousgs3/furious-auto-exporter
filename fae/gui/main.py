@@ -140,8 +140,6 @@ class MainWindow(QMainWindow):
         for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
                           ("exports", "Exports"), ("settings", "Settings")):
             b = button(text, "nav", key, checkable=key in ("weapons", "camos", "characters", "settings"))
-            if key == "characters":
-                b.setText(f"{text}   ·  beta")
             self.nav.addButton(b)
             self.nav_buttons[key] = b
             l.addWidget(b)

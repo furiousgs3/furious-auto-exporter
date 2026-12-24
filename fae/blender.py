@@ -125,17 +125,19 @@ ADDON_MODULE = "bl_ext.user_default.furious_auto_exporter"
 
 def open_with_model(exe, cast_path, camo=None):
     """Starts a new Blender that imports the model (and camo) through the add-on once it is ready.
-    Used when no linked Blender is running."""
-    msg = {"cmd": "import", "path": str(cast_path)}
+    cast_path can be a list (a character's body, head and arms). Used when no linked Blender is running."""
+    paths = cast_path if isinstance(cast_path, (list, tuple)) else [cast_path]
+    msgs = [{"cmd": "import", "path": str(p)} for p in paths]
     if camo:
-        msg["camo"] = camo
+        msgs[0]["camo"] = camo
     expr = ("import bpy, importlib, json\n"
             "def _fae_go():\n"
             "    cube = bpy.data.objects.get('Cube')\n"
             "    if cube and not bpy.data.filepath:\n"
             "        bpy.data.objects.remove(cube)  # the startup file's default cube\n"
             f"    link = importlib.import_module({ADDON_MODULE + '.link'!r})\n"
-            f"    print('FAE:', link._run(json.loads({json.dumps(msg)!r})))\n"
+            f"    for m in json.loads({json.dumps(msgs)!r}):\n"
+            "        print('FAE:', link._run(m))\n"
             "bpy.app.timers.register(_fae_go, first_interval=1.0)\n")
     return subprocess.Popen([exe, "--python-expr", expr])
 

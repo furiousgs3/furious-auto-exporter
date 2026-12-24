@@ -9,7 +9,7 @@ Free, with optional donations.
 - Stage 2 (done): attachment picker + automatic .cast merge.
 - Stage 3 (in progress): Blender add-on. Own .cast importer + PBR shader work, and the
   launcher installs the add-on by itself. Camos work. The live link is next.
-- Launcher window (PySide6): Weapons, Camos and Characters (beta) screens.
+- Launcher window (PySide6): Weapons, Camos and Characters screens.
   - Weapon cards show a picture: after each export, Blender renders a side view in the
     background (`thumbnail.py` in the add-on, saved to `%APPDATA%\FuriousAutoExporter\thumbs`).
     If you export the game's own weapon icons (`ui_rex_icon_wpn_` in Saluki), those are used too.
@@ -17,13 +17,20 @@ Free, with optional donations.
     parts (`*_5x28`...) are only offered with their receiver.
   - Camos: previews from each camo's color texture, filters (animated, named), your own names
     (`camo_names.json` in the launcher folder, also read by the Blender add-on) and "Use on weapon".
-  - Characters (beta): loads `*<operator>*` with Cordycep and imports what you export from Saluki.
-    MW4 character model names are not mapped yet.
+  - Blueprints: pick one and every slot gets that blueprint's part (`blueprint_parts` in the data).
+    The Saluki hint lists the exact model names to export.
+  - Characters: 74 operators and 186 skins. Pick a skin; the launcher lists its body, head and
+    (optionally) first-person arms, loads `*<operator>*` with Cordycep and imports them into Blender.
+  - Cordycep: the newest `Cordycep-x.y.z` folder next to the configured one or next to Saluki is used.
+    Don't use `loadall`: it takes about 6 GB and Saluki crashes on Load Game. The launcher loads
+    the common files, then each weapon or operator when you export it.
 
 - `data/mw7_names.json`: 37 MW4 weapons with codename, class, attachments per slot and
   blueprints, plus 130 camos and 29 operators (codenames only for now).
   - Parts come from the UI icon names `ui_rex_icon_att_<weapon>_<part>_v0` in
     [cod-name-db](https://github.com/echo000/cod-name-db).
+  - Blueprints and character models come from the XModel names a running Cordycep has loaded
+    (`tools/models_from_cordycep.py`, list read with `probe/fae_probe_names2.py`).
   - Real names come from the Call of Duty fandom wiki. Still missing: lm_railgun and some melee
     weapons (they have no parts to export and are hidden).
 - `fae/cordycep.py`: starts `Cordycep.CLI.exe`, sends commands and waits for each one to finish.

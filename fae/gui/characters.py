@@ -1,9 +1,9 @@
-"""Characters screen (beta): operators from the game's icon list, exported through Saluki."""
+"""Characters screen: operators and their skins (body, head, first-person arms), exported through Saluki."""
 import json
 from PySide6.QtCore import Qt, Signal, QSize, QRectF
 from PySide6.QtGui import QPainter, QColor, QPen, QFont, QLinearGradient
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
-                               QButtonGroup, QSizePolicy, QPlainTextEdit)
+                               QButtonGroup, QSizePolicy, QPlainTextEdit, QCheckBox)
 from . import theme
 from .widgets import label, title, button, icon, FlowGrid
 from ..names import _norm, DATA
@@ -13,16 +13,22 @@ SPECIAL = {"ctsfo": "CTSFO", "sas": "SAS", "uctf": "UCTF", "code": "Code", "infe
 
 
 def operators():
+    """Operators with their skins: {"1_1": {"body": ..., "head": ..., "arms": ...}} (data "characters")."""
     data = json.loads(DATA.read_text(encoding="utf-8"))
     ops = []
-    for code, skins in sorted(data.get("operators", {}).items()):
-        ops.append({"codename": code, "name": SPECIAL.get(code, code.title()), "skins": skins})
-    return ops
+    for code, info in data.get("characters", {}).items():
+        ops.append({"codename": code, "name": SPECIAL.get(code, info.get("name") or code.title()),
+                    "skins": info["skins"]})
+    # story operators first, then Milsim, then the CDL team kits
+    group = lambda o: 2 if o["codename"].startswith("cdl_") else 1 if o["codename"].startswith("milsim_") else 0
+    return sorted(ops, key=lambda o: (group(o), o["name"].lower()))
 
 
 def skin_label(s):
-    """1_1 -> Skin 1, 3_2 -> Skin 3 · variant 2 (from the game's op_<name>_<skin>_<variant> icons)."""
+    """1_1 -> Skin 1, 3_2 -> Skin 3 · variant 2, male_home -> Male Home."""
     a, _, b = s.partition("_")
+    if not a.isdigit():
+        return s.replace("_", " ").title()
     return f"Skin {a}" + (f" · variant {b}" if b and b != "1" else "")
 
 
@@ -101,13 +107,10 @@ class CharactersPage(QWidget):
         lay.setSpacing(14)
         head = QHBoxLayout()
         head.addWidget(label("CHARACTERS", "lbl"))
-        beta = label("BETA", "lbl")
-        beta.setStyleSheet(f"color: {theme.EMBER_TEXT};")
-        head.addWidget(beta)
         head.addStretch()
         lay.addLayout(head)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search operators (Price, Ghost, Park...)")
+        self.search.setPlaceholderText("Search operators (Price, Blackwell, Milsim...)")
         self.search.addAction(icon("search", theme.MUTED), QLineEdit.LeadingPosition)
         self.search.textChanged.connect(self.refresh)
         lay.addWidget(self.search)
@@ -146,10 +149,18 @@ class CharactersPage(QWidget):
         self.skin_lay.setSpacing(6)
         self.skin_group = QButtonGroup(self)
         sl.addWidget(self.skin_box)
-        note = label("Beta: character file names in MW4 are not mapped yet. The launcher loads the files "
-                     "named after the operator, puts the name on your clipboard for Saluki's search and "
-                     "imports whatever you export into Blender.", "muted", wrap=True)
-        sl.addWidget(note)
+        sl.addWidget(label("INCLUDE", "lbl"))
+        self.with_head = QCheckBox("Head")
+        self.with_head.setChecked(True)
+        self.with_arms = QCheckBox("First-person arms (for FPP renders)")
+        for c in (self.with_head, self.with_arms):
+            sl.addWidget(c)
+        self.models = label("", "muted", wrap=True)
+        self.models.setStyleSheet("font-family: Consolas; font-size: 11px;")
+        sl.addWidget(self.models)
+        self.skin_group.buttonToggled.connect(lambda *_: self._show_models())
+        self.with_head.toggled.connect(lambda *_: self._show_models())
+        self.with_arms.toggled.connect(lambda *_: self._show_models())
         sl.addStretch()
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
@@ -180,11 +191,29 @@ class CharactersPage(QWidget):
             self.skin_group.addButton(b)
             self.skin_lay.addWidget(b)
         self.set_busy(False)
+        self._show_models()
+
+    def picked(self):
+        """Model names to export for the chosen skin and options."""
+        b = self.skin_group.checkedButton()
+        if not (self.op and b):
+            return "", []
+        sk = b.property("skin")
+        m = self.op["skins"][sk]
+        keys = ["body"] + (["head"] if self.with_head.isChecked() else []) + \
+               (["arms"] if self.with_arms.isChecked() else [])
+        return sk, [m[k] for k in keys if m.get(k)]
+
+    def _show_models(self):
+        _sk, models = self.picked()
+        self.models.setText("\n".join(models))
+        if self.op:
+            self.with_arms.setEnabled(any(s.get("arms") for s in self.op["skins"].values()))
 
     def _export(self, send):
         if self.op:
-            b = self.skin_group.checkedButton()
-            self.export_clicked.emit(dict(self.op, skin=b.property("skin") if b else ""), send)
+            sk, models = self.picked()
+            self.export_clicked.emit(dict(self.op, skin=sk, models=models), send)
 
     def set_busy(self, busy):
         ok = bool(self.op) and not busy
