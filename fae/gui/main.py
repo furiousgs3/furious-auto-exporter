@@ -10,12 +10,13 @@ from .widgets import StatusPill, button, label, logo_pixmap, icon, app_icon, Fad
 from .weapons import WeaponsPage, DetailPanel
 from .setup import SetupPage
 from .camos import CamosPage
-from .characters import CharactersPage
+from .characters import CharactersPage, skin_picture
+from .exports import ExportsPage
 from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow, character_flow
 from ..config import Config
 from ..names import NameDB
-from .. import thumbs, blender
+from .. import thumbs, blender, history, camolib, link
 
 VERSION = "0.1.0"
 DONATE_URL = ""          # set when the donation page exists
@@ -88,6 +89,10 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.characters)
         self.characters.export_clicked.connect(self.export_character)
 
+        self.exports = ExportsPage(self.export_picture)
+        self.stack.addWidget(self.exports)
+        self.exports.reopen.connect(self.reopen_export)
+
         self.setup = None
         self.link = LinkWatcher(self)
         self.link.changed.connect(self.link_changed)
@@ -139,7 +144,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons = {}
         for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
                           ("exports", "Exports"), ("settings", "Settings")):
-            b = button(text, "nav", key, checkable=key in ("weapons", "camos", "characters", "settings"))
+            b = button(text, "nav", key, checkable=True)
             self.nav.addButton(b)
             self.nav_buttons[key] = b
             l.addWidget(b)
@@ -151,7 +156,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons["characters"].clicked.connect(lambda: self.stack.setCurrentWidget(self.characters))
         self.nav_buttons["camos"].clicked.connect(self.open_camos)
         self.nav_buttons["settings"].clicked.connect(self.open_setup)
-        self.nav_buttons["exports"].clicked.connect(self.open_exports)
+        self.nav_buttons["exports"].clicked.connect(self.open_library)
         l.addStretch()
         if DONATE_URL:
             d = button("Support the project", "donate")
@@ -199,6 +204,46 @@ class MainWindow(QMainWindow):
             self.detail.camo.setCurrentIndex(i)
         self.nav_buttons["weapons"].setChecked(True)
         self.stack.setCurrentIndex(0)
+
+    def open_library(self):
+        names = {(w.get("name") or w["codename"]).replace(" ", "_"): w for w in self.weapons.weapons}
+        try:
+            history.scan_merged(self.cfg.saluki_export_dir, names)
+        except OSError:
+            pass
+        self.exports.load()
+        self.stack.setCurrentWidget(self.exports)
+
+    def export_picture(self, entry):
+        key = entry.get("picture_key") or entry.get("codename")
+        if entry.get("kind") == "character":
+            path = skin_picture(key, small=True)
+            return QPixmap(path) if path else QPixmap()
+        return self.weapons.picture_of(key)
+
+    def reopen_export(self, entry):
+        if self.job:
+            return
+        files, camo = entry.get("files", []), entry.get("camo") or None
+        exe = self.cfg.blender_exe
+
+        def work(job):
+            if link.ping():
+                for i, f in enumerate(files):
+                    reply = link.send_model(f, camo if i == 0 else None)
+                    if not reply.get("ok"):
+                        raise RuntimeError(reply.get("error", "Blender refused the model"))
+                return "Sent to your open Blender"
+            b = exe or (blender.find_blenders() or [(None, None)])[0][0]
+            if not b:
+                raise RuntimeError("No Blender found. Pick one in Settings.")
+            blender.open_with_model(b, files, camo)
+            return "Opening Blender..."
+        self.overlay.start("Opening " + entry.get("name", "") + " in Blender", "")
+        self.job = Job(work, self)
+        self.job.done.connect(lambda msg: (history.touch(entry["id"]), self.exports.sel.setText(msg), self._end_job()))
+        self.job.failed.connect(lambda msg: (self.exports.sel.setText("Could not open it: " + msg[-200:]), self._end_job()))
+        self.job.start()
 
     def open_exports(self):
         folder = self.cfg.saluki_export_dir / "merged"
@@ -345,6 +390,7 @@ class MainWindow(QMainWindow):
         if self.job:
             return
         w = self._export_weapon = self.weapon
+        self._export_camo = camo
         self.detail.log.clear()
         if not getattr(self, "game_loaded", False):
             self.detail.add_log("Note: the game files are not loaded yet; Saluki needs them.")
@@ -374,6 +420,9 @@ class MainWindow(QMainWindow):
         self.job.stepped.connect(lambda i, t: (self.overlay.set_title(t), self.overlay.set_detail("")))
         self.overlay.start("Getting " + op["name"] + (" · " + op["skin_name"] if op.get("skin_name") else "") + " ready", "", cancellable=True)
         self.job.done.connect(lambda res: (self.characters.log.appendPlainText("Done: " + res["path"]),
+                                           history.add("character", op["name"], res.get("files") or [res["path"]],
+                                                       op["codename"], op.get("skin_name", ""),
+                                                       picture_key=op.get("skin", "")),
                                            self.render_skin(op, res.get("files") or [res["path"]]),
                                            self.pill_saluki.set("Saluki · exported", theme.OK), self._end_job()))
         self.job.failed.connect(lambda msg: (self.characters.log.appendPlainText("Failed: " + msg),
@@ -403,6 +452,9 @@ class MainWindow(QMainWindow):
 
     def export_done(self, res):
         self.detail.add_log("Done: " + res["path"])
+        w, camo = self._export_weapon, getattr(self, "_export_camo", "")
+        history.add("weapon", w.get("name") or w["codename"], [res["path"]], w["codename"], w.get("class", ""),
+                    camo, camo_name=camolib.pretty(camo) if camo else "")
         self.render_picture(self._export_weapon, res["path"])
         self.pill_saluki.set("Saluki · exported", theme.OK)
         self._end_job()
