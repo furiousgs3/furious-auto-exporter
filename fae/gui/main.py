@@ -2,7 +2,7 @@
 import os, re, sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QUrl
-from PySide6.QtGui import QIcon, QDesktopServices
+from PySide6.QtGui import QPixmap, QIcon, QDesktopServices
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget,
                                QButtonGroup, QLabel)
 from . import theme
@@ -244,7 +244,7 @@ class MainWindow(QMainWindow):
     # -- export -----------------------------------------------------------------------------
     def pick_weapon(self, w):
         self.weapon = w
-        self.detail.show_weapon(w, self.weapons.picture_of(w["codename"]))
+        self.detail.show_weapon(w, self.hero_picture(w["codename"]))
 
     def update_addon(self):
         exe = self.cfg.blender_exe
@@ -274,7 +274,12 @@ class MainWindow(QMainWindow):
             if c.weapon["codename"] in found:     # the game's icon wins: same style for every weapon
                 c.set_picture(found[c.weapon["codename"]])
         if self.weapon:
-            self.detail.hero.set_picture(self.weapons.picture_of(self.weapon["codename"]))
+            self.detail.hero.set_picture(self.hero_picture(self.weapon["codename"]))
+
+    def hero_picture(self, code):
+        """The game's showcase render of the weapon if it was exported, else the card picture."""
+        show = thumbs.icon(f"wpn_showcase_{code}")
+        return QPixmap(show) if show else self.weapons.picture_of(code)
 
     def render_picture(self, w, cast_path):
         exe = self.cfg.blender_exe

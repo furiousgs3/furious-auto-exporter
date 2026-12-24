@@ -29,7 +29,7 @@ def index_icons(export_dir) -> dict:
     skip = {"models", "camos", "merged", "_mat_info", "_images", "sounds", "animations"}
     if root.is_dir():
         pat = re.compile(r"^ui_rex_icon_(.+)\.png$", re.I)
-        wpn = re.compile(r"^wpn_(?!color_bp_|bp_)([a-z]{2}_[a-z0-9]+?)(?:_v\d+)?$")
+        wpn = re.compile(r"^wpn_(?!color_bp_|bp_)([a-z]{2}_[a-z0-9_]+?)(?:_v\d+)?$")
         for dirpath, dirs, files in os.walk(root):
             dirs[:] = [d for d in dirs if d.lower() not in skip]
             for f in files:
@@ -46,7 +46,7 @@ def index_icons(export_dir) -> dict:
             found[code] = every[f"wpn_color_{code}"]
     # The operator busts are 1336x1688 (2-5 MB): keep a small copy so the cards load fast.
     for key, path in list(every.items()):
-        if key.startswith("op_") and key.endswith("_mid"):
+        if (key.startswith("op_") and key.endswith("_mid")) or key.startswith("wpn_showcase_"):
             every[key] = small_copy(path) or path
     _icon_index, _all_icons = found, every
     return found
