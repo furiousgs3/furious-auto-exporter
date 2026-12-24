@@ -215,6 +215,7 @@ class SkinTile(Animated, QPushButton):
 
 class CharactersPage(QWidget):
     export_clicked = Signal(dict, bool)    # operator, send to Blender
+    queue_clicked = Signal(dict)           # operator (with the picked skin), for the export queue
 
     def __init__(self):
         super().__init__()
@@ -306,10 +307,16 @@ class CharactersPage(QWidget):
         sl.addWidget(self.log)
         self.go = button("Export and send to Blender", "primary")
         self.only = button("Export only (.cast)")
+        self.queue_btn = button("Add to queue")
         self.go.clicked.connect(lambda: self._export(True))
         self.only.clicked.connect(lambda: self._export(False))
+        self.queue_btn.clicked.connect(lambda: self._export(None))
         sl.addWidget(self.go)
-        sl.addWidget(self.only)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self.only, 1)
+        row.addWidget(self.queue_btn, 1)
+        sl.addLayout(row)
         outer.addWidget(side)
         self.set_busy(False)
         self.refresh()
@@ -370,13 +377,17 @@ class CharactersPage(QWidget):
         if self.op:
             sk, models = self.picked()
             info = self.op["skins"].get(sk, {})
-            self.export_clicked.emit(dict(self.op, skin=sk, models=models, model_op=info.get("model_op"),
-                                          skin_name=skin_label(sk, info)), send)
+            op = dict(self.op, skin=sk, models=models, model_op=info.get("model_op"), skin_name=skin_label(sk, info))
+            if send is None:
+                self.queue_clicked.emit(op)
+            else:
+                self.export_clicked.emit(op, send)
 
     def set_busy(self, busy):
         ok = bool(self.op) and not busy
         self.go.setEnabled(ok)
         self.only.setEnabled(ok)
+        self.queue_btn.setEnabled(bool(self.op))
 
     def reload_pictures(self):
         """After new icons were found or a skin was rendered."""

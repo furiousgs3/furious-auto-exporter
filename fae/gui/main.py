@@ -1,10 +1,10 @@
 """Main window: header with status, sidebar, Weapons and Setup screens."""
 import os, re, sys
 from pathlib import Path
-from PySide6.QtCore import Qt, QSize, QUrl
+from PySide6.QtCore import Qt, QSize, QUrl, QTimer
 from PySide6.QtGui import QPixmap, QIcon, QDesktopServices, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget,
-                               QButtonGroup, QLabel)
+                               QButtonGroup, QLabel, QMenu)
 from . import theme
 from .widgets import StatusPill, button, label, logo_pixmap, icon, app_icon, FadeStack
 from .weapons import WeaponsPage, DetailPanel
@@ -79,6 +79,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(wpage)
         self.weapons.selected.connect(self.pick_weapon)
         self.detail.export_clicked.connect(self.export)
+        self.detail.queue_clicked.connect(self.queue_weapon)
         self.detail.starred.connect(self.weapons.refresh_cards)
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
         self.detail.set_step(0, loaded=False)
@@ -95,6 +96,7 @@ class MainWindow(QMainWindow):
         self.characters = CharactersPage()
         self.stack.addWidget(self.characters)
         self.characters.export_clicked.connect(self.export_character)
+        self.characters.queue_clicked.connect(self.queue_character)
 
         self.exports = ExportsPage(self.export_picture)
         self.stack.addWidget(self.exports)
@@ -132,6 +134,12 @@ class MainWindow(QMainWindow):
         find.clicked.connect(lambda: self.palette.open())
         l.addWidget(find)
         l.addSpacing(6)
+        self.queue, self._queue_running, self._queue_total = [], False, 0
+        self.pill_queue = StatusPill("Queue")
+        self.pill_queue.setToolTip("Exports lined up: click to start them or edit the list")
+        self.pill_queue.clicked.connect(self.queue_menu)
+        self.pill_queue.hide()
+        l.addWidget(self.pill_queue)
         self.pill_game = StatusPill("Game files not loaded")
         self.pill_game.setToolTip("Click to load (or reload) the game files with Cordycep")
         self.pill_game.clicked.connect(self.load_game)
@@ -452,10 +460,76 @@ class MainWindow(QMainWindow):
             self.detail.hero.set_picture(card.picture)
         self.detail.add_log("Saved a picture of the weapon for its card.")
 
-    def export(self, chosen, camo, send):
+    # -- export queue --------------------------------------------------------------------
+    def queue_weapon(self, chosen, camo):
+        w = self.weapon
+        name = w.get("name") or w["codename"]
+        self.queue.append({"kind": "weapon", "weapon": w, "chosen": chosen, "camo": camo,
+                           "label": name + (" · " + camolib.pretty(camo) if camo else "")})
+        self._queue_changed(f"Added {name} to the queue.")
+
+    def queue_character(self, op):
+        self.queue.append({"kind": "character", "op": op,
+                           "label": op["name"] + (" · " + op["skin_name"] if op.get("skin_name") else "")})
+        self._queue_changed(f"Added {op['name']} to the queue.")
+
+    def _queue_changed(self, note=""):
+        n = len(self.queue)
+        self.pill_queue.setVisible(bool(n) or self._queue_running)
+        if self._queue_running:
+            done = self._queue_total - n
+            self.pill_queue.set(f"Queue · {done} of {self._queue_total}", theme.WAIT)
+        else:
+            self.pill_queue.set(f"Queue · {n} ready", theme.EMBER)
+        if note:
+            self.detail.add_log(note)
+            self.characters.log.appendPlainText(note)
+
+    def queue_menu(self):
+        m = QMenu(self)
+        for i, item in enumerate(self.queue):
+            sub = m.addMenu(f"{i + 1}.  {item['label']}")
+            sub.addAction("Remove", lambda i=i: (self.queue.pop(i), self._queue_changed()))
+        if self.queue:
+            m.addSeparator()
+            start = m.addAction(f"Start the queue ({len(self.queue)})", self.run_queue)
+            start.setEnabled(not self.job and not self._queue_running)
+            m.addAction("Clear the queue", lambda: (self.queue.clear(), self._queue_changed()))
+        if self._queue_running:
+            m.addAction("Stop after the current one", self.stop_queue)
+        m.exec(self.pill_queue.mapToGlobal(self.pill_queue.rect().bottomLeft()))
+
+    def run_queue(self):
+        if self.job or not self.queue:
+            return
+        self._queue_running, self._queue_total = True, len(self.queue)
+        self._queue_next()
+
+    def stop_queue(self):
+        self._queue_running = False
+        self._queue_changed()
+
+    def _queue_next(self):
+        if not (self._queue_running and self.queue) or self.job:
+            self._queue_running = False
+            self._queue_changed()
+            return
+        item = self.queue.pop(0)
+        self._queue_changed()
+        if item["kind"] == "weapon":
+            self.export(item["chosen"], item["camo"], True, weapon=item["weapon"])
+        else:
+            self.export_character(item["op"], True)
+
+    def _queue_prefix(self):
+        if not self._queue_running:
+            return ""
+        return f"{self._queue_total - len(self.queue)} of {self._queue_total}  ·  "
+
+    def export(self, chosen, camo, send, weapon=None):
         if self.job:
             return
-        w = self._export_weapon = self.weapon
+        w = self._export_weapon = weapon or self.weapon
         self._export_camo = camo
         self.detail.log.clear()
         if not getattr(self, "game_loaded", False):
@@ -468,7 +542,8 @@ class MainWindow(QMainWindow):
         self.job.hinted.connect(self.overlay.set_detail)
         self.job.stepped.connect(lambda i, t: (self.detail.set_step(i), self.detail.add_log(t + "..."),
                                                self.overlay.set_title(t), self.overlay.set_detail("")))
-        self.overlay.start("Getting " + (w.get("name") or w["codename"]) + " ready", "", cancellable=True)
+        self.overlay.start(self._queue_prefix() + "Getting " + (w.get("name") or w["codename"]) + " ready", "",
+                           cancellable=True)
         self.job.done.connect(self.export_done)
         self.job.failed.connect(self.export_failed)
         self.job.start()
@@ -484,7 +559,8 @@ class MainWindow(QMainWindow):
         self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
         self.job.hinted.connect(self.overlay.set_detail)
         self.job.stepped.connect(lambda i, t: (self.overlay.set_title(t), self.overlay.set_detail("")))
-        self.overlay.start("Getting " + op["name"] + (" · " + op["skin_name"] if op.get("skin_name") else "") + " ready", "", cancellable=True)
+        self.overlay.start(self._queue_prefix() + "Getting " + op["name"]
+                           + (" · " + op["skin_name"] if op.get("skin_name") else "") + " ready", "", cancellable=True)
         self.job.done.connect(lambda res: (self.characters.log.appendPlainText("Done: " + res["path"]),
                                            history.add("character", op["name"], res.get("files") or [res["path"]],
                                                        op["codename"], op.get("skin_name", ""),
@@ -531,6 +607,7 @@ class MainWindow(QMainWindow):
         self._end_job()
 
     def cancel_job(self):
+        self._queue_running = False      # cancelling also stops the queue (what is left stays in it)
         if self.job:
             self.job.cancelled = True
             self.overlay.cancel.setEnabled(False)
@@ -541,6 +618,10 @@ class MainWindow(QMainWindow):
         self.job = None
         self.detail.set_busy(False)
         self.characters.set_busy(False)
+        if self._queue_running:
+            QTimer.singleShot(600, self._queue_next)
+        else:
+            self._queue_changed()
 
     def closeEvent(self, e):
         self.link.requestInterruption()

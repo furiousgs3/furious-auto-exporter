@@ -165,6 +165,7 @@ class Hero(Animated, QWidget):
 
 class DetailPanel(QWidget):
     export_clicked = Signal(dict, str, bool)   # chosen parts, camo, send to Blender
+    queue_clicked = Signal(dict, str)          # chosen parts, camo
 
     def __init__(self):
         super().__init__()
@@ -246,13 +247,22 @@ class DetailPanel(QWidget):
         lay.addWidget(self.log)
         self.go = button("Export and send to Blender", "primary")
         self.only = button("Export only (.cast)")
+        self.queue_btn = button("Add to queue")
+        self.queue_btn.setToolTip("Line up several weapons and skins, then export them all in one Saluki session")
         self.go.clicked.connect(lambda: self._export(True))
         self.only.clicked.connect(lambda: self._export(False))
+        self.queue_btn.clicked.connect(lambda: self.weapon and self.queue_clicked.emit(
+            self.chosen(), self.camo.currentData() or ""))
         lay.addWidget(self.go)
-        lay.addWidget(self.only)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self.only, 1)
+        row.addWidget(self.queue_btn, 1)
+        lay.addLayout(row)
         self.set_busy(False)
         self.go.setEnabled(False)
         self.only.setEnabled(False)
+        self.queue_btn.setEnabled(False)
 
     def set_camos(self, folder):
         cur = self.camo.currentData()
@@ -333,6 +343,7 @@ class DetailPanel(QWidget):
         self.bp.blockSignals(False)
         self.go.setEnabled(not self._busy)
         self.only.setEnabled(not self._busy)
+        self.queue_btn.setEnabled(True)
 
     def _kit_of(self, part):
         part = VERSION.sub("", part)
@@ -409,6 +420,7 @@ class DetailPanel(QWidget):
         ok = bool(self.weapon) and not busy
         self.go.setEnabled(ok)
         self.only.setEnabled(ok)
+        self.queue_btn.setEnabled(bool(self.weapon))
         self.go.setText("Working..." if busy else "Export and send to Blender")
 
     def set_step(self, i, loaded=True):
