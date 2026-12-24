@@ -1,8 +1,11 @@
 """Name database: real name <-> codename <-> parts."""
 import json, unicodedata
 from pathlib import Path
+from .updater import pick_data
 
-DATA = Path(__file__).resolve().parent.parent / "data" / "mw7_names.json"
+BUNDLED = Path(__file__).resolve().parent.parent / "data" / "mw7_names.json"
+# a newer list downloaded from GitHub (fae/updater.py) wins over the one shipped with the launcher
+DATA = pick_data(BUNDLED)
 
 def _norm(s):
     return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower().replace("-", " ")

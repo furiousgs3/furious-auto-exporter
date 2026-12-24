@@ -8,7 +8,7 @@ probe/fae_probe_names2.py after `loadall`. Names look like:
   att_rex_vm_ar_mike4_mag_v01::att_rex_vm_ar_mike4_mag_v0     blueprint part that reuses another model
   rex_body_mp_blackwell_2_1 / rex_head_mp_blackwell_2_1_high / rex_vm_arms_mp_blackwell_2_1
 """
-import json, re, sys
+import time, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -105,6 +105,7 @@ def main(xmodels, out="data/mw7_names.json"):
         w["blueprint_parts"] = info["blueprints"]
         w["blueprints"] = sorted(set(w.get("blueprints", [])) | set(info["blueprints"]), key=lambda v: int(v[1:]))
     db["characters"] = characters(names)
+    db["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())   # lets launchers pick it up
     Path(out).write_text(json.dumps(db, indent=2, ensure_ascii=False), encoding="utf-8")
     nb = sum(len(i["blueprints"]) for i in wm.values())
     ns = sum(len(o["skins"]) for o in db["characters"].values())

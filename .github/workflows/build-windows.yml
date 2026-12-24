@@ -47,3 +47,14 @@ jobs:
           gh release create "$tag" FuriousAutoExporter-win64.zip --prerelease \
             --target "$GITHUB_SHA" --title "Test build ($GITHUB_REF_NAME)" \
             --notes "Automatic build of $GITHUB_SHA. Unzip and run FuriousAutoExporter.exe."
+      - name: Release (main only, once per version)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python -c "import fae; print(fae.__version__)")
+          if ! gh release view "v$v" >/dev/null 2>&1; then
+            gh release create "v$v" FuriousAutoExporter-win64.zip --target "$GITHUB_SHA" \
+              --title "Furious Auto Exporter v$v" --generate-notes
+          fi

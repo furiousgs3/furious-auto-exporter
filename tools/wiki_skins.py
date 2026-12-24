@@ -7,7 +7,7 @@ blueprints with their version (v08 -> "Burning Circuity"). Characters are regrou
 operator who wears them: a skin can use another model line (Blackwell's "Cold Turkey" is
 milsim_us_sf_2_1). Run after models_from_cordycep.py.
 """
-import json, re, sys, urllib.parse, urllib.request
+import time, json, re, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 API = "https://callofduty.fandom.com/api.php"
@@ -89,6 +89,7 @@ def main(path="data/mw7_names.json"):
                     w["blueprint_names"] = names
                     n += len(names)
                 break
+    db["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())   # lets launchers pick it up
     Path(path).write_text(json.dumps(db, indent=2, ensure_ascii=False), encoding="utf-8")
     named = sum(1 for o in db["characters"].values() for s in o["skins"].values() if s.get("name"))
     print(f"{len(db['characters'])} operators, {named} named skins, {n} named blueprints")

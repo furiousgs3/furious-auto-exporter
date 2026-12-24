@@ -9,7 +9,18 @@ Free, with optional donations.
 - Stage 2 (done): attachment picker + automatic .cast merge.
 - Stage 3 (in progress): Blender add-on. Own .cast importer + PBR shader work, and the
   launcher installs the add-on by itself. Camos work. The live link is next.
-- Launcher window (PySide6): Weapons, Camos and Characters screens.
+- Launcher window (PySide6): Weapons, Camos, Characters and Exports screens.
+  - Ctrl+K searches everything (weapons, operators, skins, camos) and shows your recent picks and
+    favorites. Star weapons and operators (or Ctrl+D in the search); weapons have a Favorites filter.
+  - Exports: a library of everything exported through the launcher (`exports.json` next to
+    `config.json`) with its picture, camo and time; open it in Blender again, show it in its
+    folder or take it off the list (the files stay).
+  - Export queue: "Add to queue" on weapons and skins, then start the queue from the header pill;
+    they run one after another (Saluki still needs you for each export).
+  - Updates: the name list (`data/mw7_names.json`, `schema` + `updated` stamps) is refreshed from the
+    main branch at start (used next time), and a newer GitHub release (tag `vX.Y.Z`, made by CI on
+    main) shows an "Update" button that downloads it and restarts the launcher. Both need the
+    repository to be public.
   - Weapon cards show a picture: after each export, Blender renders a side view in the
     background (`thumbnail.py` in the add-on, saved to `%APPDATA%\FuriousAutoExporter\thumbs`).
     If you export the game's own weapon icons (`ui_rex_icon_wpn_` in Saluki), those are used too.

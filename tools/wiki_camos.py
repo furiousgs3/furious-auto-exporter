@@ -7,7 +7,7 @@ folders (rex_camo_base_a_01). The wiki's camo page has the names, the weapon tha
 camo and the icon file, but no game codes. The wiki's icon files are the game's icons uploaded
 unchanged, so an exact byte-size match links a wiki name to a game camo.
 """
-import json, re, sys
+import time, json, re, sys
 from pathlib import Path
 from wiki_skins import _get, wikitext
 
@@ -50,6 +50,7 @@ def main(images, db="data/mw7_names.json"):
         out.setdefault(f"rex_camo_base_{k}", {"name": name, "weapon": "", "wiki_image": ""})
     data = json.loads(Path(db).read_text(encoding="utf-8"))
     data["camo_names"] = dict(sorted(out.items()))
+    data["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())   # lets launchers pick it up
     Path(db).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     # the Blender add-on's Apply Camo list uses the same names
     addon = Path(__file__).resolve().parent.parent / "blender" / "furious_auto_exporter" / "camo_names.json"

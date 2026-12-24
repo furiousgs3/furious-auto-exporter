@@ -18,9 +18,10 @@ from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow, character_flow
 from ..config import Config
 from ..names import NameDB
-from .. import thumbs, blender, history, camolib, link
+from .. import thumbs, blender, history, camolib, link, updater
+from ..names import BUNDLED
 
-VERSION = "0.1.0"
+from .. import __version__ as VERSION
 DONATE_URL = ""          # set when the donation page exists
 COLORS = {"ok": theme.OK, "wait": theme.WAIT, "bad": theme.BAD, "off": theme.MUTED}
 
@@ -111,6 +112,7 @@ class MainWindow(QMainWindow):
         else:
             self.weapons.select_first()
             self.load_game()
+        QTimer.singleShot(4000, self.check_updates)
 
     # -- layout pieces ------------------------------------------------------------
     def _header(self):
@@ -182,6 +184,10 @@ class MainWindow(QMainWindow):
             d = button("Support the project", "donate")
             d.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(DONATE_URL)))
             l.addWidget(d)
+        self.update_btn = button("Update available", "primary")
+        self.update_btn.hide()
+        self.update_btn.clicked.connect(self.install_update)
+        l.addWidget(self.update_btn)
         v = label(f"v{VERSION} · free and open source", "muted")
         v.setAlignment(Qt.AlignCenter)
         l.addWidget(v)
@@ -224,6 +230,48 @@ class MainWindow(QMainWindow):
             self.detail.camo.setCurrentIndex(i)
         self.nav_buttons["weapons"].setChecked(True)
         self.stack.setCurrentIndex(0)
+
+    # -- updates ---------------------------------------------------------------------------
+    def check_updates(self):
+        def work(job):
+            return {"data": updater.update_data(BUNDLED), "release": updater.latest_release()}
+        self._update_job = Job(work, self)
+        self._update_job.done.connect(self._updates_found)
+        self._update_job.start()
+
+    def _updates_found(self, res):
+        if res.get("data"):
+            self.detail.add_log("A newer name list was downloaded. It is used the next time you open the launcher.")
+        rel = res.get("release")
+        if rel and updater.install_dir():
+            self._release = rel
+            self.update_btn.setText(f"Update to v{rel['version']}")
+            self.update_btn.setToolTip(rel.get("notes", "")[:600])
+            self.update_btn.show()
+
+    def install_update(self):
+        rel = getattr(self, "_release", None)
+        if not rel or self.job:
+            return
+        self.overlay.start(f"Downloading v{rel['version']}", "The launcher restarts by itself when it is done.")
+
+        def work(job):
+            return str(updater.download_and_stage(rel["url"], lambda f: job.say(f"{int(f * 100)}%")))
+        self.job = Job(work, self)
+        self.job.message.connect(self.overlay.set_status)
+        self.job.done.connect(self._apply_update)
+        self.job.failed.connect(lambda msg: (self._end_job(), self.detail.add_log("Update failed: " + msg[-300:])))
+        self.job.start()
+
+    def _apply_update(self, new_dir):
+        try:
+            updater.apply_and_restart(new_dir)
+        except Exception as e:
+            self._end_job()
+            self.detail.add_log(f"Update failed: {e}")
+            return
+        self.job = None
+        self.close()
 
     # -- Ctrl+K ----------------------------------------------------------------------------
     def palette_entries(self):
@@ -631,6 +679,9 @@ class MainWindow(QMainWindow):
             self.cordycep.wait(15000)
         self.link.wait(2000)
         self._closing = True
+        up = getattr(self, "_update_job", None)
+        if up is not None and up.isRunning():
+            up.wait(17000)           # two GitHub requests with an 8 s timeout each
         for j in [getattr(self, "_wiki_job", None), getattr(self, "_icons", None)] + getattr(self, "_thumb_jobs", []):
             if j is not None and j.isRunning():
                 j.wait(3000)
