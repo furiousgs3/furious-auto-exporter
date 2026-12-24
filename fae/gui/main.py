@@ -12,13 +12,14 @@ from .setup import SetupPage
 from .camos import CamosPage
 from .characters import CharactersPage, skin_picture
 from .exports import ExportsPage
+from .studio import StudioPage
 from .palette import Palette, Entry
 from .characters import skin_label
 from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, export_flow, character_flow
 from ..config import Config
 from ..names import NameDB
-from .. import thumbs, blender, history, camolib, link, updater
+from .. import thumbs, blender, history, camolib, link, updater, studio
 from ..names import BUNDLED
 
 from .. import __version__ as VERSION
@@ -103,6 +104,11 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.exports)
         self.exports.reopen.connect(self.reopen_export)
 
+        self.studio = StudioPage(self.cfg)
+        self.stack.addWidget(self.studio)
+        self.studio.build_clicked.connect(self.studio_build)
+        self.studio.render_clicked.connect(self.studio_render)
+
         self.setup = None
         self.link = LinkWatcher(self)
         self.link.changed.connect(self.link_changed)
@@ -165,7 +171,7 @@ class MainWindow(QMainWindow):
         self.nav = QButtonGroup(self)
         self.nav_buttons = {}
         for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
-                          ("exports", "Exports"), ("settings", "Settings")):
+                          ("exports", "Exports"), ("studio", "Studio"), ("settings", "Settings")):
             b = button(text, "nav", key, checkable=True)
             self.nav.addButton(b)
             self.nav_buttons[key] = b
@@ -179,6 +185,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons["camos"].clicked.connect(self.open_camos)
         self.nav_buttons["settings"].clicked.connect(self.open_setup)
         self.nav_buttons["exports"].clicked.connect(self.open_library)
+        self.nav_buttons["studio"].clicked.connect(self.open_studio)
         l.addStretch()
         if DONATE_URL:
             d = button("Support the project", "donate")
@@ -194,6 +201,77 @@ class MainWindow(QMainWindow):
         return s
 
     # -- screens ------------------------------------------------------------------------
+    def open_studio(self):
+        self.nav_buttons["studio"].setChecked(True)
+        self.studio.refresh()
+        self.stack.setCurrentWidget(self.studio)
+
+    def _blender_exe(self):
+        return self.cfg.blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
+
+    def studio_build(self, msg):
+        if self.job:
+            return
+        self.studio.log.clear()
+        self.studio.set_busy(True)
+
+        def work(job):
+            if link.ping():
+                job.say("Building the scene in your Blender...")
+                reply = studio.send_to_blender(msg)
+                if not reply.get("ok"):
+                    raise RuntimeError(reply.get("error", "Blender could not build the scene"))
+                moved = reply.get("settled", {}).get("le")
+                return ("Scene ready in Blender: " + str(reply.get("bones", 0)) + " bones posed"
+                        + (f", left hand moved {moved} cm off the handguard" if moved else ""))
+            exe = self._blender_exe()
+            if not exe:
+                raise RuntimeError("No Blender found. Pick one in Settings.")
+            studio.open_new_blender(exe, msg)
+            return "Opening Blender with the scene..."
+        self.job = Job(work, self)
+        self.job.message.connect(self.studio.log.appendPlainText)
+        self.job.done.connect(lambda text: (self.studio.log.appendPlainText(text), self._end_studio()))
+        self.job.failed.connect(lambda m: (self.studio.log.appendPlainText("Failed: " + m), self._end_studio()))
+        self.job.start()
+
+    def studio_render(self, msg, out, video):
+        if self.job:
+            return
+        self.studio.log.clear()
+        self.studio.set_busy(True)
+        what = "video" if video else "picture"
+        self.overlay.start(f"Rendering the {what}", "Blender renders in the background; this can take a few minutes.",
+                           cancellable=True)
+
+        def work(job):
+            exe = self._blender_exe()
+            if not exe:
+                raise RuntimeError("No Blender found. Pick one in Settings.")
+            frames = {"n": 0}
+
+            def line(text):
+                p = studio.progress_of(text)
+                if p is not None:
+                    job.stepped.emit(int(p * 100), "")
+                if text.startswith("Fra:") or "Saved:" in text:
+                    if "Saved:" in text:
+                        frames["n"] += 1
+                        job.say(f"Frame {frames['n']} done" if video else "Saved")
+            return studio.render(exe, msg, out, video, on_line=line, should_stop=lambda: job.cancelled)
+        self.job = Job(work, self)
+        self.job.stepped.connect(lambda pct, _t: self.studio.bar.setValue(pct))
+        self.job.message.connect(lambda t: ("\n" not in t and self.overlay.set_status(t),
+                                            self.studio.log.appendPlainText(t[-400:])))
+        self.job.done.connect(lambda path: (self.studio.render_done(path), self._end_studio()))
+        self.job.failed.connect(lambda m: (self.studio.log.appendPlainText("Failed: " + m[-600:]), self._end_studio()))
+        self.job.start()
+
+    def _end_studio(self):
+        self.overlay.stop()
+        self.job = None
+        self.studio.set_busy(False)
+
     def open_setup(self):
         if self.setup is None:
             self.setup = SetupPage(self.cfg)

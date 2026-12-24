@@ -97,6 +97,13 @@ In Blender: File > Import > Furious Auto Exporter (.cast), or the **FAE** tab in
 sidebar (N). "Rebuild Shaders" redoes the shaders of the selected objects.
 Characters get skin, hair, eye and glass shaders, and the head snaps onto the body.
 
+**Studio** (launcher page): pick an exported weapon, camo, arms (an operator's `rex_vm_arms_*` or the
+default viewhands) and a pose from the weapon's exported animations (idle, aim down sights, inspect,
+reload, sprint...), a camera (game view or showcase), light and format (16:9, 9:16, 1:1, 4:5,
+transparent PNG). "Open in Blender" builds the scene there; "Render picture" / "Render video" render it
+in the background into `exported_files/<game>/renders`. To get a weapon's animations, search
+`vm_p01_<codename>` in Saluki (for example `vm_p01_ar_mike4`) and export them.
+
 **FPP Scene**: import first-person arms (`rex_vm_arms_*` or `viewhands_*`) and the merged weapon,
 press "FPP Scene" and pick a weapon animation exported with Saluki (for example
 `animations/vm_p01_ar_mike4_idle.cast`). The arms and weapon are posed from the animation, the

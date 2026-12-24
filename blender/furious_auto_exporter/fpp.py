@@ -259,7 +259,7 @@ def _parent_to_bone(obj, arm, bone, world):
 _CAM_FROM_VIEW = Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
-def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 0.0, 0.0), roll=0.0):
+def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 0.0, 0.0), roll=0.0, ads=False):
     arms, weapon = find_rigs(context)
     if arms is None:
         raise RuntimeError("Import first-person arms first (an armature with tag_view)")
@@ -298,13 +298,24 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
         sc.collection.objects.link(cam)
     cam.data.lens = lens
     cam.data.clip_start, cam.data.clip_end = 0.005, 200.0
-    eye = arms.matrix_world @ arms.pose.bones[view].matrix
-    # On the eye with an 80 degree field of view (21.5 mm) it looks like the game. offset (cm: forward,
-    # left, up), pitch, yaw and roll move it from there for other framings.
-    tilt = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(-pitch), 4, "Y")
-            @ Matrix.Rotation(math.radians(roll), 4, "X"))
-    loc, rot, _ = (eye @ Matrix.Translation(Vector(offset)) @ tilt @ _CAM_FROM_VIEW).decompose()
-    _parent_to_bone(cam, arms, view, Matrix.LocRotScale(loc, rot, None))
+    sight = "tag_sight_on"
+    if ads and weapon is not None and sight in weapon.pose.bones:
+        # aiming: the game lines the weapon's sight up with the eye. tag_sight_on sits a little under
+        # the iron sight line, so the eye goes 12 cm behind it and 2.2 cm up (rear aperture centered)
+        eye = weapon.matrix_world @ weapon.pose.bones[sight].matrix
+        cam.data.lens = lens * 1.2
+        if tuple(offset) == (0.0, 0.0, 0.0):
+            offset = (-12.0, 0.0, 2.2)
+        loc, rot, _ = (eye @ Matrix.Translation(Vector(offset)) @ _CAM_FROM_VIEW).decompose()
+        _parent_to_bone(cam, weapon, sight, Matrix.LocRotScale(loc, rot, None))
+    else:
+        eye = arms.matrix_world @ arms.pose.bones[view].matrix
+        # On the eye with an 80 degree field of view (21.5 mm) it looks like the game. offset (cm:
+        # forward, left, up), pitch, yaw and roll move it from there for other framings.
+        tilt = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(-pitch), 4, "Y")
+                @ Matrix.Rotation(math.radians(roll), 4, "X"))
+        loc, rot, _ = (eye @ Matrix.Translation(Vector(offset)) @ tilt @ _CAM_FROM_VIEW).decompose()
+        _parent_to_bone(cam, arms, view, Matrix.LocRotScale(loc, rot, None))
     sc.camera = cam
 
     context.view_layer.update()

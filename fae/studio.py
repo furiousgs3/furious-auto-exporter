@@ -4,7 +4,7 @@ import json, os, re, subprocess
 from pathlib import Path
 from . import link
 from .blender import ADDON_MODULE
-from .names import DATA
+from .names import NameDB
 
 _NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
@@ -15,7 +15,6 @@ ASPECTS = ("16:9", "9:16", "1:1", "4:5")
 # words in an animation name -> what to call it; the first match wins
 _POSES = (
     ("idle_non_loop", "Idle"), ("idle_active_non_loop", "Idle (active)"), ("idle", "Idle"),
-    ("ads_up", "Aim down sights"), ("ads_down", "Aim (lowering)"),
     ("inspect_empty", "Inspect (empty)"), ("inspect", "Inspect"),
     ("reload_empty_fast", "Fast reload (empty)"), ("reload_fast", "Fast reload"),
     ("reload_empty", "Reload (empty)"), ("reload", "Reload"),
@@ -25,12 +24,19 @@ _POSES = (
     ("melee", "Melee"),
 )
 # helpers the game layers on top (hand poses per attachment, transitions); not poses on their own
-_HELPERS = re.compile(r"_(pose_[lr]|transition|offset|additive|hybrid|select|branched|checkpoint|nvg)(_|$)")
+_HELPERS = re.compile(r"_(pose_[lr]|transition|offset|additive|hybrid|select|branched|checkpoint|nvg|ads|ubgl|ubsh|stream)(_|$)")
+ADS = "#ads"        # added to an idle animation's path: aim down the sights
 
 
 def anim_roots(export_dir):
+    """export_dir is Saluki's exported_files/<game> folder (a parent of it works too)."""
     root = Path(export_dir or ".")
-    return [d for d in root.glob("*/animations") if d.is_dir()]
+    return [d for d in [root / "animations", *root.glob("*/animations")] if d.is_dir()]
+
+
+def _model_roots(export_dir):
+    root = Path(export_dir or ".")
+    return [d for d in [root / "models", *root.glob("*/models")] if d.is_dir()]
 
 
 def weapon_anims(export_dir, codename):
@@ -52,12 +58,14 @@ def weapon_anims(export_dir, codename):
         return (hit, rest)
     found.sort(key=rank)
     seen, out = set(), []
-    for label, path, rest in found:
-        if label in seen:                       # keep "Reload (xmag)" etc. apart from the plain one
-            extra = rest.replace("_", " ")
-            label = f"{label} · {extra}"
+    for label, path, _rest in found:
+        if label in seen:                       # the looping copy of an idle etc.
+            continue
         seen.add(label)
         out.append((label, path))
+    idle = next((p for l, p in out if l == "Idle"), None)
+    if idle:
+        out.insert(1, ("Aim down sights", idle + ADS))
     return out
 
 
@@ -78,7 +86,11 @@ def anim_search(codename):
 
 def _arms_names():
     out = {}
-    for op in (DATA.get("characters") or {}).values():
+    try:
+        chars = NameDB().data.get("characters") or {}
+    except (OSError, ValueError):
+        chars = {}
+    for op in chars.values():
         for skin in (op.get("skins") or {}).values():
             if skin.get("arms"):
                 out[skin["arms"].lower()] = f"{op.get('name', '')} · {skin.get('name', '')}".strip(" ·")
@@ -89,8 +101,8 @@ def find_arms(export_dir):
     """[(label, path)] of exported first-person arms (an operator's rex_vm_arms_* or viewhands_*)."""
     names = _arms_names()
     out = []
-    root = Path(export_dir or ".")
-    for f in root.glob("*/models/**/*.cast"):
+    files = [f for d in _model_roots(export_dir) for f in d.glob("**/*.cast")]
+    for f in files:
         stem = f.stem.lower()
         if not (stem.startswith("rex_vm_arms_") or stem.startswith("viewhands_")):
             continue
@@ -105,9 +117,11 @@ def find_arms(export_dir):
 
 def studio_msg(arms, weapon, anim, camo="", camera="game", look="dark", aspect="16:9",
                transparent=True, quality="final"):
-    return {"cmd": "studio", "arms": str(arms), "weapon": str(weapon), "anim": str(anim), "camo": camo or "",
-            "camera": camera, "look": look, "aspect": aspect, "transparent": bool(transparent),
-            "quality": quality}
+    anim = str(anim)
+    ads = anim.endswith(ADS)
+    return {"cmd": "studio", "arms": str(arms), "weapon": str(weapon), "anim": anim[:-len(ADS)] if ads else anim,
+            "camo": camo or "", "camera": camera, "look": look, "aspect": aspect,
+            "transparent": bool(transparent), "quality": quality, "ads": ads}
 
 
 def send_to_blender(msg):
@@ -132,7 +146,8 @@ def render(exe, msg, out, video=False, on_line=None, should_stop=None):
             f"s = importlib.import_module({ADDON_MODULE + '.studio'!r})\n"
             f"m = json.loads({json.dumps(msg)!r})\n"
             "s.build(bpy.context, m['arms'], m['weapon'], m['anim'], camo=m['camo'], camera=m['camera'],\n"
-            "        look=m['look'], aspect=m['aspect'], transparent=m['transparent'], quality=m['quality'])\n"
+            "        look=m['look'], aspect=m['aspect'], transparent=m['transparent'], quality=m['quality'],\n"
+            "        ads=m.get('ads', False))\n"
             f"s.render(bpy.context, {str(out)!r}, video={bool(video)!r})\n")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen([exe, "-b", "--python-exit-code", "1", "--python-expr", expr],

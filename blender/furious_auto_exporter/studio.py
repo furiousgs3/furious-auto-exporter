@@ -125,7 +125,7 @@ def _gpu(scene):
 
 
 def build(context, arms_path, weapon_path, anim_path, camo="", camera="game", look="dark",
-          aspect="16:9", transparent=True, quality="final"):
+          aspect="16:9", transparent=True, quality="final", ads=False):
     """Imports the arms and weapon (with camo) into a fresh scene, poses them with the animation and
     sets camera, lights and output. Returns a summary dict."""
     from . import apply_named_camo
@@ -149,7 +149,10 @@ def build(context, arms_path, weapon_path, anim_path, camo="", camera="game", lo
         camo_done = apply_named_camo(ctx, camo)
     cam = dict(CAMERAS.get(camera, CAMERAS["game"]))
     shift, roll = cam.pop("shift"), cam.pop("roll")
-    info = fpp.build_scene(ctx, anim_path, roll=roll, **cam)
+    if ads:
+        cam = dict(lens=21.5)
+        roll, shift = 0.0, (0.0, 0.0)
+    info = fpp.build_scene(ctx, anim_path, roll=roll, ads=ads, **cam)
     ctx.scene.camera.data.shift_x, ctx.scene.camera.data.shift_y = shift
     look_and_output(ctx.scene, look, aspect, transparent, quality)
     info.update(scene=ctx.scene.name, camo_materials=camo_done)

@@ -218,6 +218,11 @@ class FAE_OT_fpp_scene(bpy.types.Operator, ImportHelper):
     bl_options = {"REGISTER", "UNDO"}
     filename_ext = ".cast"
     filter_glob: StringProperty(default="*.cast", options={"HIDDEN"})
+    camera: EnumProperty(name="Camera", items=(
+        ("game", "Game view", "From the eye, like in the game"),
+        ("showcase", "Showcase", "Weapon on the right, room on the left for a face or title"),
+        ("ads", "Aim down sights", "Look through the weapon's sights"),
+    ))
 
     def invoke(self, context, event):
         arms, _weapon = fpp.find_rigs(context)
@@ -231,7 +236,14 @@ class FAE_OT_fpp_scene(bpy.types.Operator, ImportHelper):
 
     def execute(self, context):
         try:
-            info = fpp.build_scene(context, self.filepath)
+            from . import studio
+            if self.camera == "ads":
+                info = fpp.build_scene(context, self.filepath, ads=True)
+            else:
+                cam = dict(studio.CAMERAS[self.camera])
+                shift = cam.pop("shift")
+                info = fpp.build_scene(context, self.filepath, **cam)
+                context.scene.camera.data.shift_x, context.scene.camera.data.shift_y = shift
         except (OSError, ValueError, RuntimeError) as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}

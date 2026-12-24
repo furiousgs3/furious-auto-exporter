@@ -73,7 +73,7 @@ def _run(msg):
         return reply
     if cmd == "studio":
         from . import studio
-        keys = ("camo", "camera", "look", "aspect", "transparent", "quality")
+        keys = ("camo", "camera", "look", "aspect", "transparent", "quality", "ads")
         info = studio.build(bpy.context, msg["arms"], msg["weapon"], msg["anim"],
                             **{k: msg[k] for k in keys if k in msg})
         return {"ok": True, **info}
