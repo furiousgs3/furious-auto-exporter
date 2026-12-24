@@ -71,6 +71,15 @@ def _run(msg):
                 o.select_set(o in objs)
             reply["camo_materials"] = apply_named_camo(ctx, camo)
         return reply
+    if cmd == "studio":
+        from . import studio
+        keys = ("camo", "camera", "look", "aspect", "transparent", "quality")
+        info = studio.build(bpy.context, msg["arms"], msg["weapon"], msg["anim"],
+                            **{k: msg[k] for k in keys if k in msg})
+        return {"ok": True, **info}
+    if cmd == "render":
+        from . import studio
+        return {"ok": True, "path": studio.render(bpy.context, msg["out"], bool(msg.get("video")))}
     if cmd == "camo":
         return {"ok": True, "camo_materials": apply_named_camo(bpy.context, msg.get("camo", ""))}
     return {"ok": False, "error": "unknown command"}

@@ -1,0 +1,165 @@
+"""Studio (launcher side): finds what a first-person scene needs in the export folder (arms,
+weapon animations) and builds or renders the scene through Blender (live link or background)."""
+import json, os, re, subprocess
+from pathlib import Path
+from . import link
+from .blender import ADDON_MODULE
+from .names import DATA
+
+_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+
+CAMERAS = (("game", "Game view"), ("showcase", "Showcase (room on the left)"))
+LOOKS = (("dark", "Studio dark"), ("hdri", "Outdoor light"))
+ASPECTS = ("16:9", "9:16", "1:1", "4:5")
+
+# words in an animation name -> what to call it; the first match wins
+_POSES = (
+    ("idle_non_loop", "Idle"), ("idle_active_non_loop", "Idle (active)"), ("idle", "Idle"),
+    ("ads_up", "Aim down sights"), ("ads_down", "Aim (lowering)"),
+    ("inspect_empty", "Inspect (empty)"), ("inspect", "Inspect"),
+    ("reload_empty_fast", "Fast reload (empty)"), ("reload_fast", "Fast reload"),
+    ("reload_empty", "Reload (empty)"), ("reload", "Reload"),
+    ("super_sprint_loop", "Tactical sprint"), ("sprint_loop", "Sprint"), ("jog_loop", "Jog"), ("walk_loop", "Walk"),
+    ("raise_first", "First raise"), ("raise", "Raise"), ("drop", "Put away"),
+    ("fidget_large", "Fidget"), ("fidget_small", "Small fidget"), ("fire_last", "Fire (last shot)"), ("fire", "Fire"),
+    ("melee", "Melee"),
+)
+# helpers the game layers on top (hand poses per attachment, transitions); not poses on their own
+_HELPERS = re.compile(r"_(pose_[lr]|transition|offset|additive|hybrid|select|branched|checkpoint|nvg)(_|$)")
+
+
+def anim_roots(export_dir):
+    root = Path(export_dir or ".")
+    return [d for d in root.glob("*/animations") if d.is_dir()]
+
+
+def weapon_anims(export_dir, codename):
+    """[(label, path)] of the weapon's exported viewmodel animations, idle first."""
+    short = codename.split("_", 1)[1] if "_" in codename else codename
+    found = []
+    for d in anim_roots(export_dir):
+        for f in d.glob("vm_*.cast"):
+            stem = f.stem.lower()
+            m = re.match(r"vm_[a-z0-9]+_[a-z]+_" + re.escape(short.lower()) + r"_(.+)$", stem)
+            if not m or _HELPERS.search("_" + m.group(1)):
+                continue
+            found.append((pose_label(m.group(1)), str(f), m.group(1)))
+    order = {k: i for i, (k, _l) in enumerate(_POSES)}
+
+    def rank(item):
+        rest = item[2]
+        hit = next((i for k, i in order.items() if rest.startswith(k)), len(order))
+        return (hit, rest)
+    found.sort(key=rank)
+    seen, out = set(), []
+    for label, path, rest in found:
+        if label in seen:                       # keep "Reload (xmag)" etc. apart from the plain one
+            extra = rest.replace("_", " ")
+            label = f"{label} · {extra}"
+        seen.add(label)
+        out.append((label, path))
+    return out
+
+
+def pose_label(rest):
+    for key, label in _POSES:
+        if rest.startswith(key):
+            tail = rest[len(key):].strip("_")
+            if tail and tail not in ("loop", "01", "non_loop"):
+                return f"{label} ({tail.replace('_', ' ')})"
+            return label
+    return rest.replace("_", " ").capitalize()
+
+
+def anim_search(codename):
+    """What to type in Saluki to list a weapon's viewmodel animations."""
+    return "vm_p01_" + codename
+
+
+def _arms_names():
+    out = {}
+    for op in (DATA.get("characters") or {}).values():
+        for skin in (op.get("skins") or {}).values():
+            if skin.get("arms"):
+                out[skin["arms"].lower()] = f"{op.get('name', '')} · {skin.get('name', '')}".strip(" ·")
+    return out
+
+
+def find_arms(export_dir):
+    """[(label, path)] of exported first-person arms (an operator's rex_vm_arms_* or viewhands_*)."""
+    names = _arms_names()
+    out = []
+    root = Path(export_dir or ".")
+    for f in root.glob("*/models/**/*.cast"):
+        stem = f.stem.lower()
+        if not (stem.startswith("rex_vm_arms_") or stem.startswith("viewhands_")):
+            continue
+        if "_lod" in stem and not stem.endswith("_lod0"):
+            continue
+        base = re.sub(r"_lod\d+$", "", stem)
+        label = names.get(base) or ("Default arms" if base.startswith("viewhands_base") else base)
+        out.append((label, str(f)))
+    out.sort(key=lambda x: (x[0] == "Default arms", x[0]))     # operators first
+    return out
+
+
+def studio_msg(arms, weapon, anim, camo="", camera="game", look="dark", aspect="16:9",
+               transparent=True, quality="final"):
+    return {"cmd": "studio", "arms": str(arms), "weapon": str(weapon), "anim": str(anim), "camo": camo or "",
+            "camera": camera, "look": look, "aspect": aspect, "transparent": bool(transparent),
+            "quality": quality}
+
+
+def send_to_blender(msg):
+    """Builds the scene in the linked Blender. Returns the add-on's reply."""
+    return link.send(msg, timeout=600)
+
+
+def open_new_blender(exe, msg):
+    """Opens a new Blender that builds the scene once the add-on is ready."""
+    expr = ("import bpy, importlib, json\n"
+            "def _fae_go():\n"
+            f"    link = importlib.import_module({ADDON_MODULE + '.link'!r})\n"
+            f"    print('FAE:', link._run(json.loads({json.dumps(msg)!r})))\n"
+            "bpy.app.timers.register(_fae_go, first_interval=1.0)\n")
+    return subprocess.Popen([exe, "--python-expr", expr])
+
+
+def render(exe, msg, out, video=False, on_line=None, should_stop=None):
+    """Builds the scene in a background Blender and renders it to out (PNG, or MP4 when video).
+    on_line gets Blender's output lines (progress). Returns out."""
+    expr = ("import bpy, importlib, json\n"
+            f"s = importlib.import_module({ADDON_MODULE + '.studio'!r})\n"
+            f"m = json.loads({json.dumps(msg)!r})\n"
+            "s.build(bpy.context, m['arms'], m['weapon'], m['anim'], camo=m['camo'], camera=m['camera'],\n"
+            "        look=m['look'], aspect=m['aspect'], transparent=m['transparent'], quality=m['quality'])\n"
+            f"s.render(bpy.context, {str(out)!r}, video={bool(video)!r})\n")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.Popen([exe, "-b", "--python-exit-code", "1", "--python-expr", expr],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            creationflags=_NO_WINDOW)
+    tail = []
+    for line in proc.stdout:
+        line = line.rstrip()
+        tail = (tail + [line])[-30:]
+        if on_line:
+            on_line(line)
+        if should_stop and should_stop():
+            proc.kill()
+            raise RuntimeError("Render cancelled")
+    proc.wait()
+    if proc.returncode != 0 or not Path(out).is_file():
+        raise RuntimeError("\n".join(tail)[-800:] or "Blender could not render")
+    return str(out)
+
+
+def progress_of(line):
+    """0..1 from a Blender render log line ("Sample 12/256", "Fra:3 ..."), or None."""
+    m = re.search(r"Sample (\d+)/(\d+)", line) or re.search(r"Rendered (\d+)/(\d+) Tiles", line)
+    if m:
+        return int(m.group(1)) / max(1, int(m.group(2)))
+    return None
+
+
+def renders_dir(export_dir):
+    return Path(export_dir or ".") / "renders"

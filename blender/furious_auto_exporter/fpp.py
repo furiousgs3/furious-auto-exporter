@@ -67,6 +67,11 @@ def _rest_local(bone):
     return (bone.parent.matrix_local.inverted() @ bone.matrix_local) if bone.parent else bone.matrix_local.copy()
 
 
+# MW4 arms (rex_vm_arms_*) carry the torso 22.7 cm under the eye; older viewhands (viewhands_base_iw8)
+# 30 cm. The animations are made for MW4's, so older rigs get MW4's rest offset for that bone.
+_MW4_REST = {"tag_torso": Vector((-6.2, 0.0, -22.7))}
+
+
 def apply_anim(arm_obj, anim, rate=30.0, skip=(), name="FAE Pose"):
     """Keys the animation on the armature's pose bones that it has. Returns how many bones moved."""
     act = bpy.data.actions.new(name)
@@ -79,6 +84,8 @@ def apply_anim(arm_obj, anim, rate=30.0, skip=(), name="FAE Pose"):
             continue
         rest = _rest_local(pb.bone)
         r_loc, r_rot, _ = rest.decompose()
+        if pb.name in _MW4_REST:
+            r_loc = _MW4_REST[pb.name].copy()
         frames = sorted({f for c in curves.values() for f in c[1]})
         pb.rotation_mode = "QUATERNION"
         for f in frames:
@@ -150,7 +157,7 @@ def _depth(tree, pts, d):
     return n, total
 
 
-def _two_bone_ik(arms, upper, lower, end, target):
+def _two_bone_ik(arms, upper, lower, end, target, rotation=None):
     """Moves the end bone's head to target (armature space) by turning upper and lower in the plane
     the arm already bends in; the end bone keeps its orientation."""
     pu, pl, pe = (arms.pose.bones[n] for n in (upper, lower, end))
@@ -172,7 +179,7 @@ def _two_bone_ik(arms, upper, lower, end, target):
     pivot = Matrix.Translation(e_new) @ r2 @ Matrix.Translation(-e_new)
     pl.matrix = pivot @ pl.matrix
     bpy.context.view_layer.update()
-    pe.matrix = Matrix.LocRotScale(target, keep.to_quaternion(), keep.to_scale())
+    pe.matrix = Matrix.LocRotScale(target, rotation or keep.to_quaternion(), keep.to_scale())
     bpy.context.view_layer.update()
 
 
@@ -252,7 +259,7 @@ def _parent_to_bone(obj, arm, bone, world):
 _CAM_FROM_VIEW = Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
-def build_scene(context, anim_path, lens=22.0, pitch=-22.0, yaw=-12.0, offset=(-5.0, 10.0, 4.0)):
+def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 0.0, 0.0), roll=0.0):
     arms, weapon = find_rigs(context)
     if arms is None:
         raise RuntimeError("Import first-person arms first (an armature with tag_view)")
@@ -292,10 +299,10 @@ def build_scene(context, anim_path, lens=22.0, pitch=-22.0, yaw=-12.0, offset=(-
     cam.data.lens = lens
     cam.data.clip_start, cam.data.clip_end = 0.005, 200.0
     eye = arms.matrix_world @ arms.pose.bones[view].matrix
-    # The game draws the viewmodel with its own field of view and hip offset, which are not in the
-    # files: a camera exactly on the eye looks straight down the top of the weapon. Move it a little
-    # back, left and up (offset, cm: forward, left, up), then tilt down and turn toward the weapon.
-    tilt = Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(-pitch), 4, "Y")
+    # On the eye with an 80 degree field of view (21.5 mm) it looks like the game. offset (cm: forward,
+    # left, up), pitch, yaw and roll move it from there for other framings.
+    tilt = (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(-pitch), 4, "Y")
+            @ Matrix.Rotation(math.radians(roll), 4, "X"))
     loc, rot, _ = (eye @ Matrix.Translation(Vector(offset)) @ tilt @ _CAM_FROM_VIEW).decompose()
     _parent_to_bone(cam, arms, view, Matrix.LocRotScale(loc, rot, None))
     sc.camera = cam
