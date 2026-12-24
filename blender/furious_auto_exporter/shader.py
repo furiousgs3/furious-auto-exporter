@@ -246,7 +246,71 @@ def build_material(mat, textures):
         if img is not None:
             tex = _tex(nt, img, key, (-400, y)); y -= 300
             nt.links.new(tex.outputs["Color"], grp.inputs[sock])
+    kind = textures.get("kind", "weapon")
+    if kind != "weapon":
+        _character(mat, grp, out, textures, kind, y)
     return mat
+
+
+def _blend(mat, mode):
+    """EEVEE transparency settings that exist in this Blender version."""
+    for attr, val in (("surface_render_method", "DITHERED" if mode == "HASHED" else "BLENDED"),
+                      ("blend_method", mode)):
+        if hasattr(mat, attr):
+            try:
+                setattr(mat, attr, val)
+            except (TypeError, ValueError):
+                pass
+
+
+def _character(mat, grp, out, textures, kind, y):
+    """Skin, hair, eyes, tear film and glass on top of the FAE Weapon group:
+    no metal from the albedo alpha, then scatter / cut-out / transparency as the kind needs."""
+    nt = mat.node_tree
+    grp.label = "FAE " + kind.title()
+    grp.inputs["Metal From Alpha"].default_value = 0.0
+    mat["fae_kind"] = kind
+    shader = grp.outputs["BSDF"]
+    if kind == "skin" and "sss" in textures:
+        img = _image(textures["sss"], False)
+        if img is not None:
+            tex = _tex(nt, img, "sss", (-400, y))
+            sss = nt.nodes.new("ShaderNodeSubsurfaceScattering"); sss.location = (100, -250)
+            sss.inputs["Scale"].default_value = 0.4          # models are in centimeters
+            sss.inputs["Radius"].default_value = (1.0, 0.35, 0.2)
+            alb = next((n for n in nt.nodes if n.type == "TEX_IMAGE" and n.name == "albedo"), None)
+            nt.links.new((alb or tex).outputs["Color"], sss.inputs["Color"])
+            amount = nt.nodes.new("ShaderNodeMath"); amount.operation = "MULTIPLY"; amount.location = (100, -450)
+            nt.links.new(tex.outputs["Alpha"], amount.inputs[0])
+            amount.inputs[1].default_value = 0.35
+            amount.label = "Skin scatter amount"
+            mix = nt.nodes.new("ShaderNodeMixShader"); mix.location = (300, 0)
+            nt.links.new(amount.outputs[0], mix.inputs["Fac"])
+            nt.links.new(shader, mix.inputs[1]); nt.links.new(sss.outputs[0], mix.inputs[2])
+            shader = mix.outputs[0]
+    elif kind == "hair" and "opacity" in textures:
+        img = _image(textures["opacity"], True)
+        if img is not None:
+            tex = _tex(nt, img, "opacity", (-400, y))
+            shader = _cutout(nt, shader, tex.outputs["Color"])
+            _blend(mat, "HASHED")
+    elif kind == "eye":
+        grp.inputs["Gloss Strength"].default_value = 1.15
+    elif kind in ("wet", "glass"):
+        alpha = 0.0 if kind == "wet" else 0.35
+        val = nt.nodes.new("ShaderNodeValue"); val.location = (-100, -300); val.label = "Opacity"
+        val.outputs[0].default_value = alpha
+        shader = _cutout(nt, shader, val.outputs[0])
+        _blend(mat, "BLEND")
+    nt.links.new(shader, out.inputs["Surface"])
+
+
+def _cutout(nt, shader, alpha):
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.location = (100, -200)
+    mix = nt.nodes.new("ShaderNodeMixShader"); mix.location = (300, 0)
+    nt.links.new(alpha, mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1]); nt.links.new(shader, mix.inputs[2])
+    return mix.outputs[0]
 
 
 def apply_camo(mat, camo):

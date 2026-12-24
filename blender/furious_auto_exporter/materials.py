@@ -8,7 +8,30 @@ material's texture list as `semantic,image_name`. For MW4 (mw7) weapons:
 """
 import os
 
-SEMANTICS = {"47": "albedo", "48": "nog", "61": "lbm1", "71": "lbm2", "a": "damage", "12": "decal"}
+SEMANTICS = {"47": "albedo", "48": "nog", "61": "lbm1", "71": "lbm2", "a": "damage", "12": "decal",
+             "4a": "opacity", "4e": "sss"}
+# Characters (heads, from rex_head_mp_dallas_1_1):
+#   4a -> grayscale opacity (hair cards, eyebrows, eyelashes); on eyes it is the iris mask
+#   4e -> skin scatter color (red, alpha = amount); on hair cards it repeats the albedo
+#   the head albedo's alpha is not metal (skin is never metallic)
+
+
+def kind_of(name):
+    """weapon | skin | hair | eye | wet | glass: picks the shader recipe for a material."""
+    n = name.lower().replace("\\", "/").split("/")[-1]
+    if any(k in n for k in ("haircard", "eyebrow", "eyelash", "beard", "stubble", "_hair")):
+        return "hair"
+    if "meniscus" in n or "tearline" in n or "eye_wet" in n:
+        return "wet"
+    if n.endswith("_eyes") or "_eye_" in n or n.endswith("_eye"):
+        return "eye"
+    if "glass" in n or "lens" in n or "visor" in n:
+        return "glass"
+    if (n.startswith(("rex_head_", "rex_arms_", "base_male_arm", "base_female_arm")) or "_skin" in n
+            or "inside_mouth" in n or "teeth" in n):
+        return "skin"
+    return "weapon"
+
 
 
 def _mat_info_path(albedo_path, material_name):
@@ -96,5 +119,6 @@ def texture_sets(cast_path, castfile):
                         entry[key] = candidate
                 if "nog" not in entry or "lbm1" not in entry:
                     _positional_fallback(mat, files, base, entry)
+                entry["kind"] = kind_of(name)
                 sets[name] = entry
     return sets
