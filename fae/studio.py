@@ -8,8 +8,49 @@ from .names import NameDB
 
 _NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
-CAMERAS = (("game", "Game view"), ("showcase", "Showcase (room on the left)"))
-LOOKS = (("dark", "Studio dark"), ("hdri", "Outdoor light"))
+CAMERAS = (("furious", "Furious FPP"), ("game", "Game view"), ("showcase", "Showcase (room on the left)"))
+LOOKS = (("furious", "Furious look (sky + rim light)"), ("dark", "Studio dark"), ("hdri", "Outdoor light"))
+
+# the Furious look's sky (Poly Haven, CC0), fetched once into the app data folder
+HDRI_ID = "kloofendal_48d_partly_cloudy_puresky"
+HDRI_URL = f"https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/{HDRI_ID}_2k.hdr"
+HDRI_API = f"https://api.polyhaven.com/files/{HDRI_ID}"
+
+
+def hdri_dir():
+    base = os.environ.get("APPDATA") or str(Path.home() / ".config")
+    return Path(base) / "FuriousAutoExporter" / "hdri"
+
+
+def ensure_hdri(msg, timeout=60):
+    """Downloads the Furious look's HDRI when a message uses it. Returns its path, or None when it
+    is not needed or the download fails (Blender then falls back to its own courtyard sky)."""
+    if msg.get("look") != "furious":
+        return None
+    folder = hdri_dir()
+    have = sorted(folder.glob(HDRI_ID + "*.hdr")) if folder.is_dir() else []
+    if have:
+        return have[-1]
+    import urllib.request
+    url = HDRI_URL
+    try:
+        with urllib.request.urlopen(HDRI_API, timeout=timeout) as r:
+            url = json.load(r)["hdri"]["2k"]["hdr"]["url"]
+    except Exception:
+        pass
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / f"{HDRI_ID}_2k.hdr"
+    part = out.with_suffix(".part")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "FuriousAutoExporter"})
+        with urllib.request.urlopen(req, timeout=timeout) as r, open(part, "wb") as f:
+            while chunk := r.read(1 << 16):
+                f.write(chunk)
+        part.replace(out)
+        return out
+    except Exception:
+        part.unlink(missing_ok=True)
+        return None
 ASPECTS = ("16:9", "9:16", "1:1", "4:5")
 
 # words in an animation name -> what to call it; the first match wins
@@ -115,7 +156,7 @@ def find_arms(export_dir):
     return out
 
 
-def studio_msg(arms, weapon, anim, camo="", camera="game", look="dark", aspect="16:9",
+def studio_msg(arms, weapon, anim, camo="", camera="furious", look="furious", aspect="16:9",
                transparent=True, quality="final"):
     anim = str(anim)
     ads = anim.endswith(ADS)
@@ -124,7 +165,7 @@ def studio_msg(arms, weapon, anim, camo="", camera="game", look="dark", aspect="
             "transparent": bool(transparent), "quality": quality, "ads": ads}
 
 
-def character_msg(body, head, arms, weapon, anim, camo="", look="dark", aspect="4:5", transparent=True,
+def character_msg(body, head, arms, weapon, anim, camo="", look="furious", aspect="4:5", transparent=True,
                   quality="final", angle=35.0):
     anim = str(anim)
     if anim.endswith(ADS):
@@ -142,11 +183,13 @@ def character_parts(files):
 
 def send_to_blender(msg):
     """Builds the scene in the linked Blender. Returns the add-on's reply."""
+    ensure_hdri(msg)
     return link.send(msg, timeout=600)
 
 
 def open_new_blender(exe, msg):
     """Opens a new Blender that builds the scene once the add-on is ready."""
+    ensure_hdri(msg)
     expr = ("import bpy, importlib, json\n"
             "def _fae_go():\n"
             f"    link = importlib.import_module({ADDON_MODULE + '.link'!r})\n"
@@ -158,6 +201,7 @@ def open_new_blender(exe, msg):
 def render(exe, msg, out, video=False, on_line=None, should_stop=None):
     """Builds the scene in a background Blender and renders it to out (PNG, or MP4 when video).
     on_line gets Blender's output lines (progress). Returns out."""
+    ensure_hdri(msg)
     expr = ("import bpy, importlib, json\n"
             f"s = importlib.import_module({ADDON_MODULE + '.studio'!r})\n"
             f"m = json.loads({json.dumps(msg)!r})\n"

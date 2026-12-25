@@ -82,7 +82,7 @@ class StudioPage(QWidget):
         self.pose = self._combo(lay, "POSE", "The weapon's animations you exported with Saluki")
         self.pose_hint = label("", "muted", wrap=True)
         lay.addWidget(self.pose_hint)
-        self.copy_search = button("Copy the Saluki search for its animations")
+        self.copy_search = button("Get its animations from Saluki")
         self.copy_search.clicked.connect(self._copy_search)
         lay.addWidget(self.copy_search)
         self.camera = self._combo(lay, "CAMERA", "Game view: from the eye like in the game. "
@@ -283,7 +283,14 @@ class StudioPage(QWidget):
         w = self.weapon.currentData()
         if w:
             QGuiApplication.clipboard().setText(studio.anim_search(w["codename"]))
-            self.log.appendPlainText("Copied: " + studio.anim_search(w["codename"]))
+            self.log.appendPlainText("Copied: " + studio.anim_search(w["codename"]) + "\nIn Saluki paste it in the "
+                                     "search box, select all and press Export Selected. The poses show up here "
+                                     "by themselves.")
+            try:
+                from .. import saluki
+                saluki.open_saluki(self.cfg.saluki_exe)
+            except Exception as e:                      # not on Windows, or Saluki missing
+                self.log.appendPlainText(f"Could not open Saluki: {e}")
 
     def message(self):
         w = self.weapon.currentData()

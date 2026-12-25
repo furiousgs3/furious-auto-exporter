@@ -16,11 +16,12 @@ from .studio import StudioPage
 from .palette import Palette, Entry
 from .characters import skin_label
 from .busy import BusyOverlay
-from .workers import Job, CordycepJob, LinkWatcher, export_flow, character_flow
+from .workers import Job, CordycepJob, LinkWatcher, ExportWatcher, export_flow, character_flow, auto_flow
 from ..config import Config
 from ..names import NameDB
 from .. import thumbs, blender, history, camolib, link, updater, studio
 from ..names import BUNDLED
+from ..autodetect import skin_label as skin_label_auto
 
 from .. import __version__ as VERSION
 DONATE_URL = "https://paypal.me/FuriousGS"
@@ -114,6 +115,10 @@ class MainWindow(QMainWindow):
         self.link = LinkWatcher(self)
         self.link.changed.connect(self.link_changed)
         self.link.start()
+        self.watcher = ExportWatcher(self.cfg.saluki_export_dir, self)
+        self.watcher.batch.connect(self.exported_by_hand)
+        self.watcher.start()
+        self._auto_job = None
         if self.first_run:
             self.open_setup()
         else:
@@ -157,9 +162,52 @@ class MainWindow(QMainWindow):
         self.pill_saluki.setToolTip("Open the export folder")
         self.pill_blender = StatusPill("Blender · not linked")
         self.pill_blender.setToolTip("Open Blender with the Furious Auto Exporter add-on to link it")
-        for p in (self.pill_game, self.pill_saluki, self.pill_blender):
+        self.pill_auto = StatusPill("")
+        self.pill_auto.setToolTip("When on, whatever you export in Saluki yourself is picked up: weapon parts "
+                                  "are merged and models go straight to Blender")
+        self.pill_auto.clicked.connect(self.toggle_auto)
+        self._show_auto()
+        for p in (self.pill_game, self.pill_saluki, self.pill_auto, self.pill_blender):
             l.addWidget(p)
         return h
+
+    def _show_auto(self):
+        self.pill_auto.set("Auto-send · on" if self.cfg.auto_send else "Auto-send · off",
+                           theme.OK if self.cfg.auto_send else theme.MUTED)
+
+    def toggle_auto(self):
+        self.cfg.auto_send = not self.cfg.auto_send
+        self.cfg.save()
+        self._show_auto()
+
+    def exported_by_hand(self, files):
+        """New .cast files that Saluki wrote outside a launcher export."""
+        if self.job is not None or (self._auto_job is not None and self._auto_job.isRunning()):
+            return
+        names = NameDB()
+
+        def work(job):
+            return auto_flow(job, self.cfg, files, names)
+        self._auto_job = Job(work, self)
+        self._auto_job.message.connect(lambda t: self.pill_saluki.set("Saluki · " + t, theme.WAIT))
+        self._auto_job.done.connect(self._auto_done)
+        self._auto_job.failed.connect(lambda m: self.pill_saluki.set("Saluki · could not use the export", theme.BAD))
+        self._auto_job.start()
+
+    def _auto_done(self, res):
+        bits = [w["weapon"].get("name") or w["codename"] for w in res["weapons"]]
+        bits += [skin_label_auto(s) for s in res["characters"]]
+        if res["animations"]:
+            bits.append(f"{res['animations']} animation{'s' if res['animations'] != 1 else ''}")
+            self.studio.refresh()
+        if not bits:
+            return
+        sent = f", {res['sent']} sent to Blender" if res["sent"] else ""
+        self.pill_saluki.set("Saluki · got " + ", ".join(bits)[:60] + sent, theme.OK)
+        for w in res["weapons"]:
+            if w["weapon"]:
+                self.render_picture(w["weapon"], w["path"])
+        self.exports.refresh() if hasattr(self.exports, "refresh") else None
 
     def _sidebar(self):
         s = QWidget()
@@ -293,6 +341,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons["weapons"].setChecked(True)
         self.stack.setCurrentIndex(0)
         self.detail.set_camos(self.cfg.saluki_export_dir / "camos")
+        self.watcher.folder = self.cfg.saluki_export_dir
         self._camos_loaded = False
         if self.first_run:
             self.first_run = False
@@ -667,6 +716,7 @@ class MainWindow(QMainWindow):
             self.detail.add_log("Note: the game files are not loaded yet; Saluki needs them.")
         self.detail.set_busy(True)
         self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
+        self.watcher.muted = True
         self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe, self.cordycep), self)
         self.job.message.connect(self.detail.add_log)
         self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
@@ -685,6 +735,7 @@ class MainWindow(QMainWindow):
         self.characters.log.clear()
         self.characters.set_busy(True)
         self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
+        self.watcher.muted = True
         self.job = Job(lambda job: character_flow(job, self.cfg, op, send, self.cfg.blender_exe, self.cordycep), self)
         self.job.message.connect(self.characters.log.appendPlainText)
         self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
@@ -747,6 +798,7 @@ class MainWindow(QMainWindow):
     def _end_job(self):
         self.overlay.stop()
         self.job = None
+        self.watcher.muted = False
         self.detail.set_busy(False)
         self.characters.set_busy(False)
         if self._queue_running:
@@ -756,6 +808,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, e):
         self.link.requestInterruption()
+        self.watcher.requestInterruption()
+        self.watcher.wait(3000)
         self.camos.stop()
         if self.cordycep:
             self.cordycep.stop()

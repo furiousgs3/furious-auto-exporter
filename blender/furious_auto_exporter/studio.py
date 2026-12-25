@@ -14,7 +14,45 @@ CAMERAS = {
     "game": dict(lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 0.0, 0.0), shift=(0.0, 0.0), roll=0.0),
     # thumbnail style: weapon on the right with the barrel up, left half free for a face or title
     "showcase": dict(lens=22.0, pitch=-20.0, yaw=-25.0, offset=(-6.0, 14.0, 10.0), shift=(-0.15, 0.02), roll=-15.0),
+    # Furious FPP: Arturo's own first-person setup (eye camera, 21 mm, shifted right)
+    "furious": dict(lens=21.0, pitch=0.0, yaw=0.0, offset=(0.0, 0.0, 0.0), shift=(0.12, 0.0), roll=0.0),
 }
+
+# Furious look: sky HDRI + three area lights, placed in camera space around the weapon.
+# Offsets are from the light target in camera axes (x right, y up, z back), for a target 0.495 m away.
+FURIOUS_HDRI = "kloofendal_48d_partly_cloudy_puresky"
+FURIOUS_LIGHTS = (("Key", 12.0, 0.4, (1.0, 1.0, 1.0), (-0.171, 0.398, 0.354)),
+                  ("Rim", 30.0, 0.3, (0.9, 0.85, 1.0), (0.349, 0.201, -0.466)),
+                  ("Fill", 0.0, 0.5, (1.0, 1.0, 1.0), (0.361, -0.221, 0.283)))
+
+
+def furious_hdri():
+    """The Furious look's HDRI, downloaded by the launcher into its app data folder ('' if missing)."""
+    base = os.environ.get("APPDATA") or os.path.expanduser("~/.config")
+    folder = os.path.join(base, "FuriousAutoExporter", "hdri")
+    if os.path.isdir(folder):
+        for name in sorted(os.listdir(folder), reverse=True):
+            if name.startswith(FURIOUS_HDRI) and name.endswith((".hdr", ".exr")):
+                return os.path.join(folder, name)
+    return ""
+
+
+def furious_lights(scene, target=None):
+    """Moves the FAE key / rim / fill lights to the Furious layout around the camera's subject."""
+    from mathutils import Vector
+    cam = scene.camera
+    aim = bpy.data.objects.get("FAE Light Target")
+    if cam is None or aim is None:
+        return
+    target = Vector(target) if target is not None else aim.matrix_world.translation.copy()
+    cam_loc, cam_rot, _s = cam.matrix_world.decompose()
+    k = max(0.2, (target - cam_loc).length / 0.495)
+    for name, watts, size, color, off in FURIOUS_LIGHTS:
+        obj = bpy.data.objects.get("FAE " + name)
+        if obj is None:
+            continue
+        obj.data.energy, obj.data.size, obj.data.color = watts * k * k, size * k, color
+        obj.location = target + (cam_rot @ Vector(off)) * k
 
 
 def _engine_eevee():
@@ -30,13 +68,16 @@ def _world(scene, look):
     out = nt.nodes.new("ShaderNodeOutputWorld")
     bg = nt.nodes.new("ShaderNodeBackground")
     nt.links.new(bg.outputs[0], out.inputs[0])
-    if look == "hdri":
+    if look in ("hdri", "furious"):
         path = os.path.join(bpy.utils.system_resource("DATAFILES"), "studiolights", "world", "courtyard.exr")
+        strength = 1.0
+        if look == "furious":
+            path, strength = furious_hdri() or path, 1.3
         if os.path.isfile(path):
             env = nt.nodes.new("ShaderNodeTexEnvironment")
             env.image = bpy.data.images.load(path, check_existing=True)
             nt.links.new(env.outputs[0], bg.inputs[0])
-            bg.inputs[1].default_value = 1.0
+            bg.inputs[1].default_value = strength
         else:
             bg.inputs[0].default_value = (0.4, 0.42, 0.45, 1)
             bg.inputs[1].default_value = 0.6
@@ -48,6 +89,13 @@ def _world(scene, look):
 
 def _color(scene, look):
     vs = scene.view_settings
+    if look == "furious":                            # Filmic High Contrast, exposure 0.1, gamma 0.95
+        try:
+            vs.view_transform, vs.look = "Filmic", "High Contrast"
+            vs.exposure, vs.gamma = 0.1, 0.95
+            return
+        except TypeError:
+            pass
     for transform in ("AgX", "Filmic"):
         try:
             vs.view_transform = transform
@@ -60,12 +108,14 @@ def _color(scene, look):
             break
         except TypeError:
             continue
-    vs.exposure = 0.1 if look == "hdri" else 0.0
+    vs.exposure, vs.gamma = (0.1 if look == "hdri" else 0.0), 1.0
 
 
 def look_and_output(scene, look="dark", aspect="16:9", transparent=True, quality="final", reframe=True):
     _world(scene, look)
     _color(scene, look)
+    if look == "furious":
+        furious_lights(scene)
     scene.render.film_transparent = bool(transparent)
     w, h = ASPECTS.get(aspect, ASPECTS["16:9"])
     scene.render.resolution_x, scene.render.resolution_y = w, h

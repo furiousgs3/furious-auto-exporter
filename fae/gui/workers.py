@@ -111,6 +111,38 @@ class CordycepJob(QThread):
             self.session.close()
 
 
+class ExportWatcher(QThread):
+    """Watches Saluki's export folder for .cast files you export yourself. Emits each batch once
+    it has stopped growing. While `muted` (a launcher export is running) new files are absorbed."""
+    batch = Signal(list)
+
+    def __init__(self, folder, parent=None, settle=5.0):
+        super().__init__(parent)
+        self.folder, self.settle, self.muted = folder, settle, False
+
+    def run(self):
+        before = saluki.snapshot(self.folder)
+        pending, last = {}, None
+        while not self.isInterruptionRequested():
+            for _ in range(20):
+                if self.isInterruptionRequested():
+                    return
+                time.sleep(0.1)
+            try:
+                now = saluki.snapshot(self.folder)
+            except OSError:
+                continue
+            if self.muted:
+                before, pending, last = now, {}, None
+                continue
+            new = {p: m for p, m in now.items() if before.get(p) != m}
+            if new != pending:
+                pending, last = new, time.monotonic()
+            elif pending and time.monotonic() - last >= self.settle:
+                self.batch.emit(sorted(str(p) for p in pending))
+                before, pending, last = now, {}, None
+
+
 class LinkWatcher(QThread):
     """Pings the add-on inside Blender every few seconds."""
     changed = Signal(object)   # Blender version string or None
@@ -126,6 +158,38 @@ class LinkWatcher(QThread):
                 if self.isInterruptionRequested():
                     return
                 time.sleep(0.1)
+
+
+def auto_flow(job, cfg, files, names):
+    """Handles a batch the ExportWatcher found: merges weapon parts, records skins, sends to Blender."""
+    from .. import autodetect, history
+    groups = autodetect.classify(files)
+    export_dir = Path(cfg.saluki_export_dir)
+    send = cfg.auto_send and link.ping()
+    res = {"weapons": [], "characters": [], "animations": len(groups["animations"]), "sent": 0}
+    for code, parts in groups["weapons"].items():
+        rec = autodetect.receiver_for(export_dir / "models", code, parts)
+        parts = parts + ([rec] if rec else [])
+        w = names.get(code) or {}
+        name = (w.get("name") or code).replace(" ", "_").replace("/", "-")
+        out = export_dir / "merged" / f"{name}_merged.cast"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        merge_parts([str(p) for p in parts], out)
+        job.say(f"Merged {len(parts)} {w.get('name') or code} parts")
+        history.add("weapon", w.get("name") or code, [str(out)], code, w.get("class", ""))
+        res["weapons"].append({"codename": code, "path": str(out), "weapon": w})
+        if send and link.send_model(out, None).get("ok"):
+            res["sent"] += 1
+    for skin, parts in groups["characters"].items():
+        parts = sorted(parts, key=lambda p: ("_body_" not in p.name, "_head_" not in p.name))
+        op_name, skin_name = autodetect.skin_names(names, parts) or (autodetect.skin_label(skin), "")
+        history.add("character", op_name, [str(p) for p in parts], skin.split("_")[0], skin_name, picture_key=skin)
+        res["characters"].append(skin)
+        bodies = [p for p in parts if "_vm_arms_" not in p.name] or parts
+        if send:
+            for p in bodies:
+                res["sent"] += bool(link.send_model(p, None).get("ok"))
+    return res
 
 
 def weapon_short_name(codename):

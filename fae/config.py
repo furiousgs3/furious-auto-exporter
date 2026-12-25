@@ -17,6 +17,8 @@ class Config:
     extra_load_patterns: list = field(default_factory=list)  # e.g. ["*camo*"]
     export_dir: str = ""            # Saluki's export folder; empty = next to Saluki.exe
     blender_exe: str = ""           # Blender used for "Send to Blender"; empty = newest found
+    auto_send: bool = True          # models you export in Saluki yourself go straight to Blender
+    language: str = ""              # UI language: "" = the system's, "en", "es"
 
     @property
     def saluki_export_dir(self) -> Path:
