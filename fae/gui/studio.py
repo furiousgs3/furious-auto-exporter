@@ -85,11 +85,12 @@ class StudioPage(QWidget):
         self.copy_search = button("Get its animations from Saluki")
         self.copy_search.clicked.connect(self._copy_search)
         lay.addWidget(self.copy_search)
-        self.camera = self._combo(lay, "CAMERA", "Game view: from the eye like in the game. "
-                                  "Showcase: weapon on the right, room on the left for a face or title.")
+        self.camera = self._combo(lay, "CAMERA", "Furious FPP: your own first-person setup. Game view: from the eye like in "
+                                  "the game. Showcase: weapon on the right, room on the left for a face or title.")
         for key, text in studio.CAMERAS:
             self.camera.addItem(text, key)
-        self.look = self._combo(lay, "LIGHT", "Studio dark: black background with key, rim and fill lights")
+        self.look = self._combo(lay, "LIGHT", "Furious look: sky HDRI, key and white rim light, Filmic High Contrast. "
+                                 "Studio dark: black background with key, rim and fill lights")
         for key, text in studio.LOOKS:
             self.look.addItem(text, key)
 

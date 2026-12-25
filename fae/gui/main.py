@@ -19,7 +19,7 @@ from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, ExportWatcher, export_flow, character_flow, auto_flow
 from ..config import Config
 from ..names import NameDB
-from .. import thumbs, blender, history, camolib, link, updater, studio
+from .. import thumbs, blender, history, camolib, link, updater, studio, i18n
 from ..names import BUNDLED
 from ..autodetect import skin_label as skin_label_auto
 
@@ -171,6 +171,14 @@ class MainWindow(QMainWindow):
             l.addWidget(p)
         return h
 
+    def switch_language(self, lang):
+        self.cfg.language = lang
+        self.cfg.save()
+        from PySide6.QtCore import QProcess
+        args = sys.argv[1:] if getattr(sys, "frozen", False) else sys.argv
+        QProcess.startDetached(sys.executable, args)
+        self.close()
+
     def _show_auto(self):
         self.pill_auto.set("Auto-send · on" if self.cfg.auto_send else "Auto-send · off",
                            theme.OK if self.cfg.auto_send else theme.MUTED)
@@ -240,6 +248,11 @@ class MainWindow(QMainWindow):
         guide.setToolTip("How to export weapons and skins and make first-person renders")
         guide.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(GUIDE_URL)))
         l.addWidget(guide)
+        other = "en" if i18n.current() == "es" else "es"
+        lang = button("English" if other == "en" else "Español", "nav", "settings")
+        lang.setToolTip("Language: the launcher restarts in the other language")
+        lang.clicked.connect(lambda: self.switch_language(other))
+        l.addWidget(lang)
         if DONATE_URL:
             d = button("Support the project", "donate")
             d.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(DONATE_URL)))
@@ -833,6 +846,9 @@ def run():
         except Exception:
             pass
     app = QApplication.instance() or QApplication(sys.argv)
+    cfg = Config.load()
+    i18n.set_language(cfg.language or i18n.system_language())
+    i18n.install(app)
     theme.load_fonts()
     app.setStyleSheet(theme.QSS)
     app.setWindowIcon(app_icon())
