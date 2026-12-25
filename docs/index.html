@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furious Auto Exporter</title>
+<meta name="description" content="Free launcher that exports Call of Duty weapons, skins and camos to Blender in one click, with first-person scenes and renders.">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face { font-family: "Space Grotesk"; src: url(fonts/SpaceGrotesk-700.ttf); font-weight: 700; }
+@font-face { font-family: Inter; src: url(fonts/Inter-400.ttf); font-weight: 400; }
+@font-face { font-family: Inter; src: url(fonts/Inter-600.ttf); font-weight: 600; }
+:root { --ember: #FF5A1F; --ember2: #FFA24D; --ground: #0E0F12; --panel: #1E2127; --line: #2A2E36;
+        --bone: #F5F5F4; --muted: #9AA0AA; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--bone); font: 400 16px/1.6 Inter, system-ui, sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header { display: flex; align-items: center; gap: 12px; padding: 22px 0; }
+header img { width: 34px; height: 34px; }
+.word { font: 700 18px "Space Grotesk", sans-serif; letter-spacing: .5px; }
+.word span { color: var(--ember2); font-size: 12px; letter-spacing: 3px; margin-left: 6px; }
+header nav { margin-left: auto; display: flex; gap: 18px; align-items: center; font-size: 14px; color: var(--muted); }
+header nav a { text-decoration: none; }
+header nav a:hover { color: var(--bone); }
+.lang { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; background: none; color: var(--bone);
+        font: inherit; cursor: pointer; }
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 56px 0 72px; }
+h1 { font: 700 54px/1.05 "Space Grotesk", sans-serif; margin: 0 0 18px; letter-spacing: -1px; }
+h1 em { font-style: normal; background: linear-gradient(90deg, var(--ember2), var(--ember)); -webkit-background-clip: text;
+        background-clip: text; color: transparent; }
+.lead { color: #C9CCD2; font-size: 18px; margin: 0 0 30px; max-width: 520px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 12px; text-decoration: none;
+       font-weight: 600; border: 1px solid var(--line); }
+.btn.primary { background: linear-gradient(180deg, #FF7A3D, var(--ember)); border-color: transparent; color: #1A0A02; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:hover { border-color: #444a55; }
+.small { color: var(--muted); font-size: 13px; margin-top: 14px; }
+.shot { border-radius: 16px; border: 1px solid var(--line); width: 100%; display: block;
+        box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02); }
+section { padding: 64px 0; border-top: 1px solid #1A1C21; }
+h2 { font: 700 32px "Space Grotesk", sans-serif; margin: 0 0 10px; }
+.sub { color: var(--muted); margin: 0 0 36px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.card h3 { margin: 0 0 6px; font: 700 17px "Space Grotesk", sans-serif; }
+.card p { margin: 0; color: #B7BBC3; font-size: 15px; }
+.num { color: var(--ember); font: 700 13px "Space Grotesk"; letter-spacing: 2px; }
+.split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: center; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: s; padding: 0 0 18px 46px; position: relative; color: #C9CCD2; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 9px;
+                    background: #2A1A12; color: var(--ember2); display: grid; place-items: center; font-weight: 600; }
+.steps b { color: var(--bone); }
+.donate { text-align: center; }
+.donate .btn { margin-top: 8px; }
+footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; border-top: 1px solid #1A1C21; }
+footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+[data-es] { }
+@media (max-width: 860px) {
+  .hero, .split { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+  h1 { font-size: 40px; }
+  header nav a.hide-m { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="img/mark.svg" alt="">
+    <div class="word">FURIOUS<span>AUTO EXPORTER</span></div>
+    <nav>
+      <a class="hide-m" href="#features" data-es="Funciones">Features</a>
+      <a class="hide-m" href="#how" data-es="Cómo funciona">How it works</a>
+      <a href="https://github.com/furiousgs3/furious-auto-exporter">GitHub</a>
+      <button class="lang" id="lang" type="button">Español</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1 data-es-html="Tus armas de CoD en Blender, <em>en un clic</em>.">Your CoD weapons in Blender, <em>in one click</em>.</h1>
+      <p class="lead" data-es="Busca un arma o skin por su nombre del juego, exporta con Cordycep y Saluki, y llega a Blender armada, con texturas y camo. Luego haz escenas en primera persona y renders sin tocar un nodo.">
+        Search a weapon or skin by its in-game name, export it with Cordycep and Saluki, and it lands in Blender
+        assembled, textured and with its camo. Then make first-person scenes and renders without touching a node.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/furiousgs3/furious-auto-exporter/releases/latest/download/FuriousAutoExporter-Setup.exe" data-es="Descargar para Windows">Download for Windows</a>
+        <a class="btn" href="https://github.com/furiousgs3/furious-auto-exporter/blob/main/GUIDE.md" data-es="Guía rápida">Quick guide</a>
+      </div>
+      <p class="small" data-es="Gratis y de código abierto · Windows 10/11 · Blender 4.2 o más nuevo · se actualiza solo">Free and open source · Windows 10/11 · Blender 4.2 or newer · updates itself</p>
+    </div>
+    <img class="shot" id="hero-shot" src="img/weapons.jpg" alt="The launcher's weapons screen">
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2 data-es="Todo en un solo lugar">Everything in one place</h2>
+    <p class="sub" data-es="Sin instalar nada aparte: el add-on de Blender viene adentro y se instala solo.">Nothing else to install: the Blender add-on comes inside and installs itself.</p>
+    <div class="grid">
+      <div class="card"><div class="num">01</div><h3 data-es="Armas por su nombre">Weapons by name</h3>
+        <p data-es="Busca “M4A1” o “Nightshade”, elige accesorios o un blueprint y el launcher une las piezas en un solo modelo.">Search “M4A1” or “Nightshade”, pick attachments or a blueprint and the launcher merges the parts into one model.</p></div>
+      <div class="card"><div class="num">02</div><h3 data-es="Camos con nombre">Named camos</h3>
+        <p data-es="Más de 120 camos con su nombre real, mastery incluidas, con vista previa y aplicadas en Blender en un clic.">Over 120 camos with their real names, mastery included, with previews and applied in Blender in one click.</p></div>
+      <div class="card"><div class="num">03</div><h3 data-es="Operadores y skins">Operators and skins</h3>
+        <p data-es="Cuerpo, cabeza y brazos en primera persona, con shaders de piel, pelo y ojos listos.">Body, head and first-person arms, with skin, hair and eye shaders ready.</p></div>
+      <div class="card"><div class="num">04</div><h3 data-es="Studio en primera persona">First-person Studio</h3>
+        <p data-es="Las animaciones del juego posan brazos y arma: reposo, apuntar, recargar, inspeccionar, correr. La cámara queda como en el juego.">Game animations pose the arms and weapon: idle, aim, reload, inspect, sprint. The camera sits like in the game.</p></div>
+      <div class="card"><div class="num">05</div><h3 data-es="Renders e imágenes para reels">Renders and reels</h3>
+        <p data-es="Imagen PNG transparente o video MP4 en 16:9, 9:16, 1:1 o 4:5, con el look Furious o el tuyo.">Transparent PNG or MP4 video in 16:9, 9:16, 1:1 or 4:5, with the Furious look or your own.</p></div>
+      <div class="card"><div class="num">06</div><h3 data-es="Envío automático">Auto-send</h3>
+        <p data-es="Lo que exportes en Saluki se detecta solo: las piezas se unen y llegan a tu Blender abierto.">Whatever you export in Saluki is picked up: parts get merged and land in your open Blender.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap split">
+    <div>
+      <h2 data-es="Cómo funciona">How it works</h2>
+      <ol class="steps">
+        <li data-es-html="<b>Configura una vez</b> tu carpeta de Call of Duty, Cordycep, Saluki y Blender. El launcher detecta casi todo."><b>Set up once</b>: your Call of Duty folder, Cordycep, Saluki and Blender. The launcher finds most of it.</li>
+        <li data-es-html="<b>Elige</b> un arma, skin o camo. El launcher carga sus archivos del juego y copia la búsqueda."><b>Pick</b> a weapon, skin or camo. The launcher loads its game files and copies the search.</li>
+        <li data-es-html="<b>Exporta en Saluki</b> (pega y dale Export). El launcher une las piezas y lo manda a Blender."><b>Export in Saluki</b> (paste, press Export). The launcher merges the parts and sends it to Blender.</li>
+        <li data-es-html="<b>Arma la escena</b> en Studio y renderiza imagen o video."><b>Build the scene</b> in Studio and render a picture or a video.</li>
+      </ol>
+    </div>
+    <img class="shot" id="studio-shot" src="img/studio.jpg" alt="Studio screen">
+  </div>
+</section>
+
+<section class="donate">
+  <div class="wrap">
+    <h2 data-es="Gratis, siempre">Free, always</h2>
+    <p class="sub" data-es="Si te ahorra tiempo, puedes apoyar el proyecto. Cada donación ayuda a seguir agregando cosas.">If it saves you time, you can support the project. Every donation helps keep adding things.</p>
+    <a class="btn primary" href="https://paypal.me/FuriousGS" data-es="Donar con PayPal">Donate with PayPal</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span data-es="Furious Auto Exporter · hecho por FuriousGS">Furious Auto Exporter · made by FuriousGS</span>
+    <span data-es="Proyecto de fans, sin relación con Activision. Call of Duty es marca de Activision. Usa Cordycep y Saluki, de sus autores.">Fan project, not affiliated with Activision. Call of Duty is a trademark of Activision. Uses Cordycep and Saluki by their authors.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var es = false, btn = document.getElementById("lang");
+  var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-es], [data-es-html]"));
+  nodes.forEach(function (n) { n.dataset.en = n.innerHTML; });
+  function apply() {
+    nodes.forEach(function (n) {
+      if (!es) { n.innerHTML = n.dataset.en; return; }
+      if (n.dataset.esHtml) n.innerHTML = n.dataset.esHtml; else n.textContent = n.dataset.es;
+    });
+    document.documentElement.lang = es ? "es" : "en";
+    btn.textContent = es ? "English" : "Español";
+    document.getElementById("studio-shot").src = es ? "img/studio-es.jpg" : "img/studio.jpg";
+  }
+  btn.addEventListener("click", function () { es = !es; apply(); });
+  if ((navigator.language || "").toLowerCase().indexOf("es") === 0) { es = true; apply(); }
+})();
+</script>
+</body>
+</html>
