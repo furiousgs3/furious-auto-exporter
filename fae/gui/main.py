@@ -112,6 +112,7 @@ class MainWindow(QMainWindow):
         self.studio.build_clicked.connect(self.studio_build)
         self.studio.render_clicked.connect(self.studio_render)
         self.studio.series_clicked.connect(self.studio_series)
+        self.studio.share_clicked.connect(self.share_discord)
 
         self.setup = None
         self.link = LinkWatcher(self)
@@ -342,6 +343,34 @@ class MainWindow(QMainWindow):
             return path
         from .. import compose
         return compose.over_background(path, msg["background"], dim=0.12)
+
+    def share_discord(self, path, ask):
+        from PySide6.QtWidgets import QInputDialog
+        from .. import share
+        hook = self.cfg.discord_webhook
+        if ask or not share.valid_webhook(hook):
+            text, ok = QInputDialog.getText(
+                self, "Share to Discord",
+                "Paste your channel's webhook link.\nIn Discord: channel settings > Integrations > Webhooks > "
+                "New Webhook > Copy Webhook URL.", text=hook)
+            if not ok:
+                return
+            if not share.valid_webhook(text):
+                self.studio.log.appendPlainText("That is not a Discord webhook link.")
+                return
+            self.cfg.discord_webhook = text.strip()
+            self.cfg.save()
+            hook = self.cfg.discord_webhook
+        self.studio.log.appendPlainText("Sending to Discord...")
+
+        def work(job):
+            share.post(hook, path, "Made with Furious Auto Exporter")
+            return "Posted to Discord"
+        j = Job(work, self)
+        j.done.connect(self.studio.log.appendPlainText)
+        j.failed.connect(lambda m: self.studio.log.appendPlainText("Discord: " + m))
+        self._share_job = j
+        j.start()
 
     def studio_series(self, jobs, video):
         if self.job:

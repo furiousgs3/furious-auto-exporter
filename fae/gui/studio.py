@@ -42,6 +42,7 @@ class StudioPage(QWidget):
     build_clicked = Signal(dict)            # studio message for Blender
     render_clicked = Signal(dict, str, bool)   # message, output file, video
     series_clicked = Signal(list, bool)        # [(message, output file)], video
+    share_clicked = Signal(str, bool)          # file, pick a new Discord channel first
 
     def __init__(self, cfg):
         super().__init__()
@@ -192,6 +193,14 @@ class StudioPage(QWidget):
         self.series_btn = button("Render series")
         self.series_btn.setToolTip("Several weapons and camos at once: one picture of each, same pose and camera")
         self.series_btn.clicked.connect(self._series)
+        self.share = button("Share")
+        self.share.setToolTip("Post the last render to your Discord channel")
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self.share)
+        menu.addAction("Share to Discord", lambda: self.last_out and self.share_clicked.emit(self.last_out, False))
+        menu.addAction("Change Discord channel...", lambda: self.last_out and self.share_clicked.emit(self.last_out, True))
+        self.share.setMenu(menu)
+        self.share.setEnabled(False)
         self.folder = button("", None, "folder")
         self.folder.setToolTip("Open the renders folder")
         self.go.clicked.connect(lambda: self._emit_build())
@@ -202,6 +211,7 @@ class StudioPage(QWidget):
         btns.addWidget(self.shot, 1)
         btns.addWidget(self.video, 1)
         btns.addWidget(self.series_btn, 1)
+        btns.addWidget(self.share)
         btns.addWidget(self.folder)
         rl.addLayout(btns)
         outer.addWidget(right, 1)
@@ -486,6 +496,7 @@ class StudioPage(QWidget):
 
     def render_done(self, path):
         self.last_out = path
+        self.share.setEnabled(True)
         if path.lower().endswith(".png"):
             self.preview.show_file(path)
         self.log.appendPlainText("Saved " + path)

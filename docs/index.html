@@ -54,6 +54,12 @@ h2 { font: 700 32px "Space Grotesk", sans-serif; margin: 0 0 10px; }
                     background: #2A1A12; color: var(--ember2); display: grid; place-items: center; font-weight: 600; }
 .steps b { color: var(--bone); }
 .donate { text-align: center; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.gallery figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.gallery img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; }
+.gallery figcaption { padding: 10px 12px; font-size: 13px; color: var(--muted); }
+.gallery figcaption b { color: var(--bone); font-weight: 600; }
+@media (max-width: 860px) { .gallery { grid-template-columns: 1fr; } }
 .donate .btn { margin-top: 8px; }
 footer { padding: 30px 0 50px; color: var(--muted); font-size: 13px; border-top: 1px solid #1A1C21; }
 footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
@@ -74,6 +80,7 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
     <nav>
       <a class="hide-m" href="#features" data-es="Funciones">Features</a>
       <a class="hide-m" href="#how" data-es="Cómo funciona">How it works</a>
+      <a class="hide-m" href="#gallery" data-es="Galería">Gallery</a>
       <a href="https://github.com/furiousgs3/furious-auto-exporter">GitHub</a>
       <button class="lang" id="lang" type="button">Español</button>
     </nav>
@@ -131,6 +138,16 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
   </div>
 </section>
 
+<section id="gallery">
+  <div class="wrap">
+    <h2 data-es="Galería">Gallery</h2>
+    <p class="sub" data-es="Renders hechos con el launcher. ¿Hiciste uno? Mándalo y aparece aquí.">Renders made with the launcher. Made one? Send it and it shows up here.</p>
+    <div class="gallery" id="gallery-grid"></div>
+    <p id="gallery-empty" class="small" data-es="Todavía no hay renders. ¡Sé el primero!">No renders yet. Be the first!</p>
+    <a class="btn" href="https://github.com/furiousgs3/furious-auto-exporter/issues/new?template=gallery.yml" data-es="Enviar mi render">Send my render</a>
+  </div>
+</section>
+
 <section class="donate">
   <div class="wrap">
     <h2 data-es="Gratis, siempre">Free, always</h2>
@@ -161,6 +178,18 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
     document.getElementById("studio-shot").src = es ? "img/studio-es.jpg" : "img/studio.jpg";
   }
   btn.addEventListener("click", function () { es = !es; apply(); });
+  fetch("gallery/gallery.json").then(function (r) { return r.json(); }).then(function (items) {
+    var grid = document.getElementById("gallery-grid");
+    if (items.length) document.getElementById("gallery-empty").style.display = "none";
+    items.forEach(function (it) {
+      var f = document.createElement("figure"), img = document.createElement("img"), cap = document.createElement("figcaption");
+      var b = document.createElement("b");
+      img.src = "gallery/" + encodeURIComponent(it.file); img.alt = it.title || ""; img.loading = "lazy";
+      b.textContent = it.title || ""; cap.appendChild(b);
+      cap.appendChild(document.createTextNode((it.title ? " · " : "") + (it.author || "")));
+      f.appendChild(img); f.appendChild(cap); grid.appendChild(f);
+    });
+  }).catch(function () {});
   if ((navigator.language || "").toLowerCase().indexOf("es") === 0) { es = true; apply(); }
 })();
 </script>

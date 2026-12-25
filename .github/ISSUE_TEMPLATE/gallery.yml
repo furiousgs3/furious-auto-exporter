@@ -1,0 +1,31 @@
+name: Gallery submission
+description: Send a render you made with Furious Auto Exporter for the gallery on the download page
+title: "Gallery: "
+labels: [gallery]
+body:
+  - type: input
+    id: author
+    attributes:
+      label: Name to show
+      description: How you want to be credited (your Discord, Instagram or YouTube name)
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      description: e.g. "M4A1 · Mercurial Drift"
+  - type: textarea
+    id: picture
+    attributes:
+      label: Your render
+      description: Drag the picture here (PNG or JPG)
+    validations:
+      required: true
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Permission
+      options:
+        - label: I made this render and I am fine with it being shown on the download page
+          required: true

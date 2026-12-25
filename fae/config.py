@@ -19,6 +19,7 @@ class Config:
     blender_exe: str = ""           # Blender used for "Send to Blender"; empty = newest found
     auto_send: bool = True          # models you export in Saluki yourself go straight to Blender
     language: str = ""              # UI language: "" = the system's, "en", "es"
+    discord_webhook: str = ""       # "Share to Discord" posts renders to this channel webhook
 
     @property
     def saluki_export_dir(self) -> Path:

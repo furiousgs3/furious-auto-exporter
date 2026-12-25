@@ -214,6 +214,16 @@ ES = {
     "WEAPONS": "ARMAS", "Videos instead of pictures": "Videos en vez de imágenes", "Render": "Renderizar",
     "Tick at least one weapon and one camo.": "Marca al menos un arma y una camo.",
     "None of those weapons has exported animations yet.": "Ninguna de esas armas tiene animaciones exportadas todavía.",
+    "Share": "Compartir", "Post the last render to your Discord channel": "Publica el último render en tu canal de Discord",
+    "Share to Discord": "Compartir en Discord", "Change Discord channel...": "Cambiar canal de Discord...",
+    "Paste your channel's webhook link.\nIn Discord: channel settings > Integrations > Webhooks > New Webhook > Copy Webhook URL.":
+        "Pega el link del webhook de tu canal.\nEn Discord: ajustes del canal > Integraciones > Webhooks > Nuevo webhook > Copiar URL del webhook.",
+    "That is not a Discord webhook link.": "Eso no es un link de webhook de Discord.",
+    "Sending to Discord...": "Enviando a Discord...", "Posted to Discord": "Publicado en Discord",
+    "3D view": "Vista 3D", "See the weapon spinning, with its camo (rendered once, then instant)":
+        "Mira el arma girando, con su camo (se renderiza una vez y luego es instantáneo)",
+    "Rendering the 3D view...": "Renderizando la vista 3D...", "Could not render the 3D view": "No se pudo renderizar la vista 3D",
+    "Drag to turn it. It spins by itself when you let go.": "Arrastra para girarla. Gira sola cuando la sueltas.",
     "One Blender renders them all in the background. You can keep using your PC.":
         "Un solo Blender las renderiza todas en segundo plano. Puedes seguir usando tu PC.",
 }
@@ -263,7 +273,8 @@ ES_PATTERNS = [
     (r"^(.+) · linked$", r"\1 · enlazado"),
     (r"^Rendering a series of (\d+)$", r"Renderizando una serie de \1"),
     (r"^Rendering (\d+) of (\d+): (.+)$", r"Renderizando \1 de \2: \3"), (r"^Skipped (.+)$", r"Se saltó \1"),
-    (r"^(\d+) of (\d+) done$", r"\1 de \2 listos"), (r"^Preset: (.+)$", r"Preset: \1"),
+    (r"^(\d+) of (\d+) done$", r"\1 de \2 listos"), (r"^Discord: (.*)$", r"Discord: \1"),
+    (r"^Rendering the 3D view\.\.\. (\d+)/(\d+)$", r"Renderizando la vista 3D... \1/\2"), (r"^Preset: (.+)$", r"Preset: \1"),
     (r"^(\d+) of (\d+)$", r"\1 de \2"), (r"^Queue · (\d+) of (\d+)$", r"Cola · \1 de \2"),
     (r"^(\d+) of (\d+)  ·  (.*)$", lambda m: f"{m.group(1)} de {m.group(2)}  ·  " + t(m.group(3))),
     (r"^(\d+) of (\d+) (weapons|camos|skins|operators|exports)$",
