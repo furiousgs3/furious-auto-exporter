@@ -285,6 +285,61 @@ def _parent_to_bone(obj, arm, bone, world):
 _CAM_FROM_VIEW = Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
+def _bone_meshes(arm, bone):
+    """Meshes of a rig whose vertices mostly follow one bone (by their strongest weight)."""
+    out = []
+    for o in [c for c in bpy.data.objects if c.type == "MESH" and c.parent == arm]:
+        vg = o.vertex_groups.get(bone)
+        if vg is None or not len(o.data.vertices):
+            continue
+        hits = 0
+        for v in o.data.vertices:
+            if v.groups and max(v.groups, key=lambda g: g.weight).group == vg.index:
+                hits += 1
+        if hits > 0.9 * len(o.data.vertices):
+            out.append(o)
+    return out
+
+
+def tidy_weapon(context, weapon, frames):
+    """Fixes for the game's weapon rigs once posed:
+    - the drum's visible rounds (j_drum_links) are not parented to the magazine, so they stay in
+      the air when a reload pulls the magazine out: make them follow j_mag1;
+    - the spare magazine (j_mag2) waits about 1.5 m under the weapon when not in use: hide it on
+      the frames where it is far from the gun."""
+    pb = weapon.pose.bones
+    if "j_drum_links" in pb and "j_mag1" in pb and pb["j_drum_links"].parent != pb["j_mag1"]:
+        view = context.view_layer
+        prev = view.objects.active
+        view.objects.active = weapon
+        try:
+            bpy.ops.object.mode_set(mode="EDIT")
+            eb = weapon.data.edit_bones
+            eb["j_drum_links"].use_connect = False
+            eb["j_drum_links"].parent = eb["j_mag1"]
+            bpy.ops.object.mode_set(mode="OBJECT")
+        except RuntimeError:
+            pass
+        finally:
+            view.objects.active = prev
+    if "j_mag2" not in pb:
+        return
+    spare = _bone_meshes(weapon, "j_mag2")
+    if not spare:
+        return
+    sc = context.scene
+    root = pb["j_gun"] if "j_gun" in pb else next(p for p in pb if p.parent is None)
+    keep = sc.frame_current
+    for f in sorted(set(int(x) for x in frames)) or [sc.frame_start]:
+        sc.frame_set(f)
+        far = (pb["j_mag2"].head - root.head).length * weapon.matrix_world.to_scale()[0] > 0.6   # meters
+        for o in spare:
+            o.hide_render = o.hide_viewport = far
+            o.keyframe_insert("hide_render", frame=f)
+            o.keyframe_insert("hide_viewport", frame=f)
+    sc.frame_set(keep)
+
+
 def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 0.0, 0.0), roll=0.0, ads=False):
     arms, weapon = find_rigs(context)
     if arms is None:
@@ -314,6 +369,7 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
         apply_anim(weapon, anim, rate, skip={wroot.name}, name="FAE Weapon Pose")   # bolt, mag, trigger...
         world = arms.matrix_world @ arms.pose.bones[hand].matrix @ wroot.matrix_local.inverted()
         _parent_to_bone(weapon, arms, hand, world)
+        tidy_weapon(context, weapon, [1 + int(f) for f in frames] or [1])
         if len(set(frames)) <= 2:          # a still pose: keep the hands out of the weapon
             settled = settle_hands(context, arms, weapon)
 

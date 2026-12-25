@@ -259,6 +259,7 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     fpp.apply_anim(weapon, anim, rate, skip={wroot.name}, name="FAE Weapon Pose")
     world = body.matrix_world @ body.pose.bones["j_gun"].matrix @ wroot.matrix_local.inverted()
     fpp._parent_to_bone(weapon, body, "j_gun", world)
+    fpp.tidy_weapon(ctx, weapon, [1 + int(f) for f in frames] or [1])
     if camo:                                          # before the arms go, while every reference is alive
         objs = {o for c in cols for o in c.all_objects}
         for o in ctx.view_layer.objects:
