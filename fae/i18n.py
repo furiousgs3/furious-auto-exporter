@@ -52,7 +52,7 @@ ES = {
     "Blender could not render": "Blender no pudo renderizar",
     "Render cancelled": "Render cancelado",
     "Saved": "Guardado", "Cancel": "Cancelar", "Cancelled": "Cancelado", "Cancelling...": "Cancelando...", "Done": "Listo",
-    "Language": "Idioma",
+    "Language": "Idioma", "Too old": "Muy viejo",
     "Language: the launcher restarts in the other language": "Idioma: el launcher se reinicia en el otro idioma",
     # weapons
     "Search by in-game name or codename (Nightshade, spier9)": "Busca por nombre del juego o codename (Nightshade, spier9)",
@@ -271,6 +271,10 @@ ES_PATTERNS = [
     (r"^Operator  ·  (.+)$", r"Operador  ·  \1"), (r"^Skin (\d+)$", r"Skin \1"),
     (r"^Unlocked with the (.+)$", r"Se desbloquea con \1"),
     (r"^(.+) · linked$", r"\1 · enlazado"),
+    (r"^(\d+)   Game folder$", r"\1   Carpeta del juego"),
+    (r"^(.+)\nToo old$", r"\1\nMuy viejo"),
+    (r"^(.+) detected\.$", lambda m: m.group(1).replace("Multiplayer", "Multijugador").replace("Campaign", "Campaña")
+     .replace(" and ", " y ") + " detectados."),
     (r"^Rendering a series of (\d+)$", r"Renderizando una serie de \1"),
     (r"^Rendering (\d+) of (\d+): (.+)$", r"Renderizando \1 de \2: \3"), (r"^Skipped (.+)$", r"Se saltó \1"),
     (r"^(\d+) of (\d+) done$", r"\1 de \2 listos"), (r"^Discord: (.*)$", r"Discord: \1"),

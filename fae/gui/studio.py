@@ -210,10 +210,15 @@ class StudioPage(QWidget):
         btns.addWidget(self.go, 2)
         btns.addWidget(self.shot, 1)
         btns.addWidget(self.video, 1)
-        btns.addWidget(self.series_btn, 1)
-        btns.addWidget(self.share)
-        btns.addWidget(self.folder)
         rl.addLayout(btns)
+        more = QHBoxLayout()
+        more.setSpacing(8)
+        more.addWidget(self.series_btn, 1)
+        more.addWidget(self.share, 1)
+        more.addWidget(self.folder)
+        rl.addLayout(more)
+        for b in (self.go, self.shot, self.video, self.series_btn, self.share):
+            b.setMinimumHeight(44)
         outer.addWidget(right, 1)
 
         self.weapon.currentIndexChanged.connect(lambda _i: self._fill_poses())
