@@ -23,7 +23,7 @@ from .. import thumbs, blender, history, camolib, link, updater, studio
 from ..names import BUNDLED
 
 from .. import __version__ as VERSION
-DONATE_URL = ""          # set when the donation page exists
+DONATE_URL = "https://paypal.me/FuriousGS"
 GUIDE_URL = "https://github.com/furiousgs3/furious-auto-exporter/blob/main/GUIDE.md"
 COLORS = {"ok": theme.OK, "wait": theme.WAIT, "bad": theme.BAD, "off": theme.MUTED}
 
