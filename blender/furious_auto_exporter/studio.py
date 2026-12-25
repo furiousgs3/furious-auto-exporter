@@ -172,9 +172,11 @@ def _gpu(scene):
         prefs.get_devices()
         devs = [d for d in prefs.devices if d.type == kind]
         if devs:
-            for d in devs:
-                d.use = True
+            for d in prefs.devices:            # GPU only: letting the CPU join slows the card down
+                d.use = d.type == kind
             scene.cycles.device = "GPU"
+            if hasattr(scene.cycles, "denoising_use_gpu"):
+                scene.cycles.denoising_use_gpu = True
             return
     prefs.compute_device_type = "NONE"
 
