@@ -105,11 +105,13 @@ class MainWindow(QMainWindow):
         self.exports = ExportsPage(self.export_picture)
         self.stack.addWidget(self.exports)
         self.exports.reopen.connect(self.reopen_export)
+        self.exports.view3d.connect(self.show_3d)
 
         self.studio = StudioPage(self.cfg)
         self.stack.addWidget(self.studio)
         self.studio.build_clicked.connect(self.studio_build)
         self.studio.render_clicked.connect(self.studio_render)
+        self.studio.series_clicked.connect(self.studio_series)
 
         self.setup = None
         self.link = LinkWatcher(self)
@@ -215,7 +217,7 @@ class MainWindow(QMainWindow):
         for w in res["weapons"]:
             if w["weapon"]:
                 self.render_picture(w["weapon"], w["path"])
-        self.exports.refresh() if hasattr(self.exports, "refresh") else None
+        self.exports.load()
 
     def _sidebar(self):
         s = QWidget()
@@ -324,12 +326,55 @@ class MainWindow(QMainWindow):
                     if "Saved:" in text:
                         frames["n"] += 1
                         job.say(f"Frame {frames['n']} done" if video else "Saved")
-            return studio.render(exe, msg, out, video, on_line=line, should_stop=lambda: job.cancelled)
+            done = studio.render(exe, msg, out, video, on_line=line, should_stop=lambda: job.cancelled)
+            return self._with_background(msg, done, video)
         self.job = Job(work, self)
         self.job.stepped.connect(lambda pct, _t: self.studio.bar.setValue(pct))
         self.job.message.connect(lambda t: ("\n" not in t and self.overlay.set_status(t),
                                             self.studio.log.appendPlainText(t[-400:])))
         self.job.done.connect(lambda path: (self.studio.render_done(path), self._end_studio()))
+        self.job.failed.connect(lambda m: (self.studio.log.appendPlainText("Failed: " + m[-600:]), self._end_studio()))
+        self.job.start()
+
+    @staticmethod
+    def _with_background(msg, path, video):
+        if not msg.get("background") or video:
+            return path
+        from .. import compose
+        return compose.over_background(path, msg["background"], dim=0.12)
+
+    def studio_series(self, jobs, video):
+        if self.job:
+            return
+        self.studio.log.clear()
+        self.studio.set_busy(True)
+        total = len(jobs)
+        self.overlay.start(f"Rendering a series of {total}", "One Blender renders them all in the background. "
+                           "You can keep using your PC.", cancellable=True)
+
+        def work(job):
+            exe = self._blender_exe()
+            if not exe:
+                raise RuntimeError("No Blender found. Pick one in Settings.")
+            state = {"i": 0}
+
+            def line(text):
+                if text.startswith("FAE-JOB "):
+                    state["i"] = int(text.split()[1].split("/")[0])
+                    job.say(f"Rendering {state['i']} of {total}: {Path(text.split(' ', 2)[2]).stem}")
+                p = studio.progress_of(text)
+                if p is not None:
+                    job.stepped.emit(int(((state["i"] - 1 + p) / total) * 100), "")
+                if text.startswith("FAE-FAIL "):
+                    job.say("Skipped " + Path(text[9:].split(":")[0]).stem)
+            done = studio.render_batch(exe, jobs, video, on_line=line, should_stop=lambda: job.cancelled)
+            msgs = {o: m for m, o in jobs}
+            return [self._with_background(msgs.get(d, {}), d, video) for d in done]
+        self.job = Job(work, self)
+        self.job.stepped.connect(lambda pct, _t: self.studio.bar.setValue(pct))
+        self.job.message.connect(lambda t: (self.overlay.set_status(t), self.studio.log.appendPlainText(t)))
+        self.job.done.connect(lambda paths: (self.studio.log.appendPlainText(f"{len(paths)} of {total} done"),
+                                             paths and self.studio.render_done(paths[-1]), self._end_studio()))
         self.job.failed.connect(lambda m: (self.studio.log.appendPlainText("Failed: " + m[-600:]), self._end_studio()))
         self.job.start()
 
@@ -511,6 +556,28 @@ class MainWindow(QMainWindow):
         self.job.done.connect(lambda msg: (history.touch(entry["id"]), self.exports.sel.setText(msg), self._end_job()))
         self.job.failed.connect(lambda msg: (self.exports.sel.setText("Could not open it: " + msg[-200:]), self._end_job()))
         self.job.start()
+
+    def show_3d(self, entry):
+        from .view3d import View3D
+        exe = self._blender_exe()
+        dlg = View3D(entry.get("name", "3D view") + (f"  ·  {entry['camo_name']}" if entry.get("camo_name") else ""),
+                     self)
+        dlg.show()
+        if not exe:
+            dlg.failed("No Blender found. Pick one in Settings.")
+            return
+        cast, camo = entry["files"][0], entry.get("camo", "")
+
+        def work(job):
+            return str(thumbs.turntable(exe, cast, camo, on_frame=lambda d, t: job.stepped.emit(d, str(t)),
+                                        should_stop=lambda: job.cancelled))
+        j = Job(work, self)
+        j.stepped.connect(lambda d, t: dlg.progress(d, t))
+        j.done.connect(dlg.ready)
+        j.failed.connect(dlg.failed)
+        dlg.finished.connect(lambda _r: setattr(j, "cancelled", True))
+        self._view_jobs = [x for x in getattr(self, "_view_jobs", []) if x.isRunning()] + [j]
+        j.start()
 
     def open_exports(self):
         folder = self.cfg.saluki_export_dir / "merged"

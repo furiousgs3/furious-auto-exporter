@@ -77,3 +77,12 @@ QProgressBar {{ background: {PANEL}; border: 0; border-radius: 3px; max-height: 
 QProgressBar::chunk {{ background: {EMBER}; border-radius: 3px; }}
 QToolTip {{ background: {PANEL}; color: {TEXT}; border: 1px solid {LINE2}; padding: 6px; }}
 """
+
+QSS += f"""
+QDialog {{ background: {GROUND}; color: {TEXT}; }}
+QListWidget {{ background: {CARD}; border: 1px solid {LINE2}; border-radius: 8px; color: {TEXT}; padding: 4px; }}
+QListWidget::item {{ padding: 4px; }}
+QSlider::groove:horizontal {{ height: 4px; background: {LINE2}; border-radius: 2px; }}
+QSlider::handle:horizontal {{ background: {EMBER}; width: 14px; margin: -5px 0; border-radius: 7px; }}
+QSlider::sub-page:horizontal {{ background: {EMBER_DARK}; border-radius: 2px; }}
+"""

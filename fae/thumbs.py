@@ -171,3 +171,44 @@ def fetch_wiki(items, on_done=None, should_stop=None):
 
 def wiki_picture(key):
     return _wiki.get(key)
+
+
+# -- 3D view: the weapon spinning, rendered once and cached ----------------------------------------
+TURN_FRAMES = 36
+
+
+def turntable_dir(cast_path, camo=""):
+    p = Path(cast_path)
+    stamp = int(p.stat().st_mtime) if p.is_file() else 0
+    return thumbs_dir() / "turntable" / f"{p.stem}_{camo or 'nocamo'}_{stamp}"
+
+
+def turntable_ready(cast_path, camo=""):
+    d = turntable_dir(cast_path, camo)
+    return d if len(list(d.glob("*.png"))) >= TURN_FRAMES else None
+
+
+def turntable(blender_exe, cast_path, camo="", on_frame=None, should_stop=None):
+    """Renders (or reuses) the spinning pictures of a weapon. Returns their folder."""
+    have = turntable_ready(cast_path, camo)
+    if have:
+        return have
+    out = turntable_dir(cast_path, camo)
+    expr = ("import importlib\n"
+            f"t = importlib.import_module({ADDON_MODULE + '.thumbnail'!r})\n"
+            f"t.turntable_file({str(cast_path)!r}, {str(out)!r}, frames={TURN_FRAMES}, camo={camo or ''!r})\n")
+    proc = subprocess.Popen([blender_exe, "-b", "--python-exit-code", "1", "--python-expr", expr],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=_NO_WINDOW)
+    tail = []
+    for line in proc.stdout:
+        tail = (tail + [line.rstrip()])[-20:]
+        if line.startswith("FAE-FRAME") and on_frame:
+            done, total = line.split()[1].split("/")
+            on_frame(int(done), int(total))
+        if should_stop and should_stop():
+            proc.kill()
+            raise RuntimeError("Cancelled")
+    proc.wait()
+    if not turntable_ready(cast_path, camo):
+        raise RuntimeError("\n".join(tail)[-600:] or "Blender could not render the 3D view")
+    return out

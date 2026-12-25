@@ -76,12 +76,14 @@ def _run(msg):
         keys = ("camo", "camera", "look", "aspect", "transparent", "quality", "ads")
         info = studio.build(bpy.context, msg["arms"], msg["weapon"], msg["anim"],
                             **{k: msg[k] for k in keys if k in msg})
+        studio.finish(bpy.context, msg)
         return {"ok": True, **info}
     if cmd == "character":
         from . import studio
         keys = ("camo", "look", "aspect", "transparent", "quality", "angle")
         info = studio.build_character(bpy.context, msg["body"], msg.get("head", ""), msg["arms"], msg["weapon"],
                                       msg["anim"], **{k: msg[k] for k in keys if k in msg})
+        studio.finish(bpy.context, msg)
         return {"ok": True, **info}
     if cmd == "render":
         from . import studio

@@ -4,10 +4,11 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal, QUrl
 from PySide6.QtGui import QPixmap, QIcon, QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox, QLabel,
-                               QPlainTextEdit, QScrollArea, QProgressBar, QSizePolicy, QButtonGroup)
+                               QPlainTextEdit, QScrollArea, QProgressBar, QSizePolicy, QButtonGroup, QSlider,
+                               QFileDialog, QDialog, QListWidget, QListWidgetItem, QDialogButtonBox, QGridLayout)
 from . import theme
 from .widgets import label, title, button
-from .. import history, studio, camolib
+from .. import history, studio, camolib, compose
 
 
 class Preview(QLabel):
@@ -40,6 +41,7 @@ class Preview(QLabel):
 class StudioPage(QWidget):
     build_clicked = Signal(dict)            # studio message for Blender
     render_clicked = Signal(dict, str, bool)   # message, output file, video
+    series_clicked = Signal(list, bool)        # [(message, output file)], video
 
     def __init__(self, cfg):
         super().__init__()
@@ -91,8 +93,52 @@ class StudioPage(QWidget):
             self.camera.addItem(text, key)
         self.look = self._combo(lay, "LIGHT", "Furious look: sky HDRI, key and white rim light, Filmic High Contrast. "
                                  "Studio dark: black background with key, rim and fill lights")
-        for key, text in studio.LOOKS:
-            self.look.addItem(text, key)
+        self._fill_looks()
+        self.camo_anim = QCheckBox("Animated camo in videos")
+        self.camo_anim.setToolTip("Mastery camos shimmer like in game. A still pose becomes a 3 second clip.")
+        self.camo_anim.setChecked(True)
+        lay.addWidget(self.camo_anim)
+
+        self.bg = self._combo(lay, "BACKGROUND", "A picture behind the weapon (a map screenshot, a wallpaper...). "
+                                                 "Put your pictures in the backgrounds folder or choose one.")
+        self.bg.activated.connect(self._bg_picked)
+
+        self.tune_btn = button("Fine-tune camera and fingers", "chip", checkable=True)
+        lay.addWidget(self.tune_btn)
+        self.tune = QWidget()
+        grid = QGridLayout(self.tune)
+        grid.setContentsMargins(0, 4, 0, 4)
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(2)
+        self.sliders = {}
+        for row_i, (key, text, lo, hi, tip) in enumerate((
+                ("forward", "Closer / farther", -30, 30, "cm toward the weapon (+) or back (-)"),
+                ("side", "Left / right", -30, 30, "cm to the right (+) or left (-)"),
+                ("up", "Up / down", -30, 30, "cm up (+) or down (-)"),
+                ("pitch", "Tilt", -30, 30, "degrees up (+) or down (-)"),
+                ("yaw", "Turn", -30, 30, "degrees to the right (+) or left (-)"),
+                ("roll", "Roll", -30, 30, "degrees, tilts the picture"),
+                ("zoom", "Zoom %", 50, 200, "lens zoom, 100 = as built"),
+                ("fl", "Left fingers", -30, 30, "close (+) or open (-) the left hand, degrees per joint"),
+                ("fr", "Right fingers", -30, 30, "close (+) or open (-) the right hand, degrees per joint"))):
+            name = QLabel(text)
+            name.setToolTip(tip)
+            sl = QSlider(Qt.Horizontal)
+            sl.setRange(lo, hi)
+            sl.setValue(100 if key == "zoom" else 0)
+            val = QLabel(str(sl.value()))
+            val.setFixedWidth(34)
+            sl.valueChanged.connect(lambda v, l=val: l.setText(str(v)))
+            grid.addWidget(name, row_i, 0)
+            grid.addWidget(sl, row_i, 1)
+            grid.addWidget(val, row_i, 2)
+            self.sliders[key] = sl
+        reset = button("Reset")
+        reset.clicked.connect(lambda: [sl.setValue(100 if k == "zoom" else 0) for k, sl in self.sliders.items()])
+        grid.addWidget(reset, len(self.sliders), 1)
+        lay.addWidget(self.tune)
+        self.tune.hide()
+        self.tune_btn.toggled.connect(self.tune.setVisible)
 
         lay.addWidget(label("FORMAT", "lbl"))
         row = QHBoxLayout()
@@ -143,6 +189,9 @@ class StudioPage(QWidget):
         self.shot.setToolTip("Renders in the background and saves a PNG in the renders folder")
         self.video = button("Render video")
         self.video.setToolTip("Renders the whole animation as an MP4 (for reels pick 9:16)")
+        self.series_btn = button("Render series")
+        self.series_btn.setToolTip("Several weapons and camos at once: one picture of each, same pose and camera")
+        self.series_btn.clicked.connect(self._series)
         self.folder = button("", None, "folder")
         self.folder.setToolTip("Open the renders folder")
         self.go.clicked.connect(lambda: self._emit_build())
@@ -152,6 +201,7 @@ class StudioPage(QWidget):
         btns.addWidget(self.go, 2)
         btns.addWidget(self.shot, 1)
         btns.addWidget(self.video, 1)
+        btns.addWidget(self.series_btn, 1)
         btns.addWidget(self.folder)
         rl.addLayout(btns)
         outer.addWidget(right, 1)
@@ -204,6 +254,8 @@ class StudioPage(QWidget):
             self.weapon.setCurrentIndex(i)
         self.weapon.blockSignals(False)
 
+        self._fill_looks()
+        self._fill_backgrounds()
         cur = self.camo.currentData()
         self.camo.clear()
         self.camo.addItem("No camo", "")
@@ -268,7 +320,7 @@ class StudioPage(QWidget):
         ok = bool(self.weapon.currentData() and self.arms.currentData() and self.pose.currentData())
         if self.character_mode():
             ok = ok and bool(self.operator.currentData())
-        for b in (self.go, self.shot, self.video):
+        for b in (self.go, self.shot, self.video, self.series_btn):
             b.setEnabled(ok and not getattr(self, "_busy", False))
         still = (self.pose.currentData() or "").endswith(studio.ADS) or "idle" in (self.pose.currentData() or "")
         self.video.setToolTip("Pick a moving pose (reload, inspect, sprint...) for a video" if still
@@ -293,7 +345,53 @@ class StudioPage(QWidget):
             except Exception as e:                      # not on Windows, or Saluki missing
                 self.log.appendPlainText(f"Could not open Saluki: {e}")
 
+    def _fill_looks(self):
+        cur = self.look.currentData()
+        self.look.clear()
+        for key, text in list(studio.LOOKS) + studio.presets():
+            self.look.addItem(text, key)
+        self.look.setCurrentIndex(max(0, self.look.findData(cur)))
+
+    def _fill_backgrounds(self):
+        cur = self.bg.currentData()
+        self.bg.clear()
+        self.bg.addItem("None (transparent or the look's sky)", "")
+        for p in compose.list_backgrounds(self.cfg.saluki_export_dir):
+            self.bg.addItem(p.stem, str(p))
+        self.bg.addItem("Choose a picture...", "#pick")
+        self.bg.setCurrentIndex(max(0, self.bg.findData(cur)))
+
+    def _bg_picked(self, _i):
+        if self.bg.currentData() != "#pick":
+            return
+        path, _f = QFileDialog.getOpenFileName(self, "Background picture", "",
+                                               "Pictures (*.png *.jpg *.jpeg *.webp *.bmp)")
+        if not path:
+            self.bg.setCurrentIndex(0)
+            return
+        import shutil
+        d = compose.backgrounds_dir(self.cfg.saluki_export_dir)
+        d.mkdir(parents=True, exist_ok=True)
+        dst = d / Path(path).name
+        if Path(path).resolve() != dst.resolve():
+            shutil.copy2(path, dst)
+        self._fill_backgrounds()
+        self.bg.setCurrentIndex(max(0, self.bg.findData(str(dst))))
+
     def message(self):
+        m = self._base_message()
+        v = {k: sl.value() for k, sl in self.sliders.items()}
+        m["tweak"] = {k: v[k] for k in ("forward", "side", "up", "pitch", "yaw", "roll")}
+        m["tweak"]["zoom"] = v["zoom"] / 100.0
+        m["fingers"] = [v["fl"], v["fr"]]
+        m["camo_anim"] = self.camo_anim.isChecked()
+        m["background"] = self.bg.currentData() if self.bg.currentData() not in ("", "#pick", None) else ""
+        if m["background"]:
+            m["transparent"] = True
+        m["pose_label"] = self.pose.currentText()
+        return m
+
+    def _base_message(self):
         w = self.weapon.currentData()
         aspect = studio.ASPECTS[max(0, self.aspect.checkedId())]
         if self.character_mode():
@@ -324,6 +422,67 @@ class StudioPage(QWidget):
             out = out.with_name(f"{name}_{aspect}_{n}{out.suffix}")
             n += 1
         self.render_clicked.emit(self.message(), str(out), video)
+
+    def _series(self):
+        if not self.series_btn.isEnabled():
+            return
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Render series")
+        dl = QVBoxLayout(dlg)
+        dl.addWidget(label("Tick the weapons and camos. Each weapon gets a picture with each camo, "
+                           "with the pose, camera and light you picked.", "muted", wrap=True))
+        lists = QHBoxLayout()
+        wl, cl = QListWidget(), QListWidget()
+        for i in range(self.weapon.count()):
+            it = QListWidgetItem(self.weapon.itemText(i))
+            it.setData(Qt.UserRole, self.weapon.itemData(i))
+            it.setCheckState(Qt.Checked if i == self.weapon.currentIndex() else Qt.Unchecked)
+            wl.addItem(it)
+        for i in range(self.camo.count()):
+            it = QListWidgetItem(self.camo.itemIcon(i), self.camo.itemText(i))
+            it.setData(Qt.UserRole, self.camo.itemData(i))
+            it.setCheckState(Qt.Checked if i == self.camo.currentIndex() else Qt.Unchecked)
+            cl.addItem(it)
+        for caption, lw in (("WEAPONS", wl), ("CAMOS", cl)):
+            col = QVBoxLayout()
+            col.addWidget(label(caption, "lbl"))
+            col.addWidget(lw)
+            lists.addLayout(col)
+        dl.addLayout(lists, 1)
+        video = QCheckBox("Videos instead of pictures")
+        dl.addWidget(video)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText("Render")
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        dl.addWidget(bb)
+        dlg.resize(720, 520)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        weapons = [dict(wl.item(i).data(Qt.UserRole), name=Path(wl.item(i).data(Qt.UserRole)["path"]).stem
+                        .replace("_merged", "")) for i in range(wl.count()) if wl.item(i).checkState() == Qt.Checked]
+        camos = [cl.item(i).data(Qt.UserRole) or "" for i in range(cl.count()) if cl.item(i).checkState() == Qt.Checked]
+        if not weapons or not camos:
+            self.log.appendPlainText("Tick at least one weapon and one camo.")
+            return
+        jobs = studio.series(self.message(), weapons, camos,
+                             lambda code: studio.weapon_anims(self.cfg.saluki_export_dir, code))
+        if not jobs:
+            self.log.appendPlainText("None of those weapons has exported animations yet.")
+            return
+        aspect = studio.ASPECTS[max(0, self.aspect.checkedId())].replace(":", "x")
+        folder = studio.renders_dir(self.cfg.saluki_export_dir) / "series"
+        ext = "mp4" if video.isChecked() else "png"
+        planned = [(m, str(self._free(folder / f"{name}_{aspect}.{ext}"))) for m, name in jobs]
+        self.series_clicked.emit(planned, video.isChecked())
+
+    @staticmethod
+    def _free(out):
+        n, base = 2, out
+        while out.exists():
+            out = base.with_name(f"{base.stem}_{n}{base.suffix}")
+            n += 1
+        return out
 
     def render_done(self, path):
         self.last_out = path

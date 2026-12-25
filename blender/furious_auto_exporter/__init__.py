@@ -211,6 +211,26 @@ class FAE_OT_toggle_link(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class FAE_OT_save_preset(bpy.types.Operator):
+    """Save this scene's lights, sky, color and lens as a Studio preset (shows up in the launcher's Light list)"""
+    bl_idname = "fae.save_preset"
+    bl_label = "Save as Studio Preset"
+    name: bpy.props.StringProperty(name="Preset name", default="My look")
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        from . import extras
+        try:
+            saved = extras.save_preset(context, self.name)
+        except RuntimeError as e:
+            self.report({"ERROR"}, str(e))
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Saved preset {saved}")
+        return {"FINISHED"}
+
+
 class FAE_OT_fpp_scene(bpy.types.Operator, ImportHelper):
     """Pose the imported FPP arms and weapon with a weapon animation (.cast) and add a camera and lights"""
     bl_idname = "fae.fpp_scene"
@@ -267,6 +287,7 @@ class FAE_PT_panel(bpy.types.Panel):
         col.operator(FAE_OT_import_weapon.bl_idname, icon="IMPORT")
         col.operator(FAE_OT_rebuild_shaders.bl_idname, icon="SHADING_TEXTURE")
         col.operator(FAE_OT_fpp_scene.bl_idname, icon="OUTLINER_OB_CAMERA")
+        col.operator(FAE_OT_save_preset.bl_idname, icon="LIGHT_AREA")
 
         box = self.layout.box()
         box.label(text="Camo", icon="TEXTURE")
@@ -298,7 +319,7 @@ def menu_import(self, context):
     self.layout.operator(FAE_OT_import_weapon.bl_idname, text="Furious Auto Exporter (.cast)")
 
 
-CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_OT_toggle_link, FAE_OT_fpp_scene, FAE_PT_panel)
+CLASSES = (FAE_OT_import_weapon, FAE_OT_rebuild_shaders, FAE_OT_apply_camo, FAE_OT_remove_camo, FAE_OT_rename_camo, FAE_OT_toggle_link, FAE_OT_fpp_scene, FAE_OT_save_preset, FAE_PT_panel)
 
 
 def register():

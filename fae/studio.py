@@ -201,36 +201,71 @@ def open_new_blender(exe, msg):
 def render(exe, msg, out, video=False, on_line=None, should_stop=None):
     """Builds the scene in a background Blender and renders it to out (PNG, or MP4 when video).
     on_line gets Blender's output lines (progress). Returns out."""
-    ensure_hdri(msg)
+    done = render_batch(exe, [(msg, out)], video, on_line, should_stop)
+    if not done:
+        raise RuntimeError("Blender could not render")
+    return done[0]
+
+
+def render_batch(exe, jobs, video=False, on_line=None, should_stop=None):
+    """Renders several scenes in one background Blender: jobs = [(message, out)]. Returns the
+    files that were made (a weapon that fails is skipped, the rest still render)."""
+    for m, _o in jobs:
+        ensure_hdri(m)
+    plan = [(m, str(o)) for m, o in jobs]
     expr = ("import bpy, importlib, json\n"
             f"s = importlib.import_module({ADDON_MODULE + '.studio'!r})\n"
-            f"m = json.loads({json.dumps(msg)!r})\n"
-            "if m['cmd'] == 'character':\n"
-            "    s.build_character(bpy.context, m['body'], m['head'], m['arms'], m['weapon'], m['anim'],\n"
-            "        camo=m['camo'], look=m['look'], aspect=m['aspect'], transparent=m['transparent'],\n"
-            "        quality=m['quality'], angle=m['angle'])\n"
-            "else:\n"
-            "    s.build(bpy.context, m['arms'], m['weapon'], m['anim'], camo=m['camo'], camera=m['camera'],\n"
-            "        look=m['look'], aspect=m['aspect'], transparent=m['transparent'], quality=m['quality'],\n"
-            "        ads=m.get('ads', False))\n"
-            f"s.render(bpy.context, {str(out)!r}, video={bool(video)!r})\n")
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
+            f"jobs = json.loads({json.dumps(plan)!r})\n"
+            f"s.run_batch(bpy.context, jobs, video={bool(video)!r})\n")
+    for _m, o in plan:
+        Path(o).parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen([exe, "-b", "--python-exit-code", "1", "--python-expr", expr],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             creationflags=_NO_WINDOW)
-    tail = []
+    tail, done, failed = [], [], []
     for line in proc.stdout:
         line = line.rstrip()
         tail = (tail + [line])[-30:]
+        if line.startswith("FAE-DONE "):
+            done.append(line[9:])
+        elif line.startswith("FAE-FAIL "):
+            failed.append(line[9:])
         if on_line:
             on_line(line)
         if should_stop and should_stop():
             proc.kill()
             raise RuntimeError("Render cancelled")
     proc.wait()
-    if proc.returncode != 0 or not Path(out).is_file():
-        raise RuntimeError("\n".join(tail)[-800:] or "Blender could not render")
-    return str(out)
+    done = [d for d in done if Path(d).is_file()]
+    if not done:
+        raise RuntimeError(("\n".join(failed) or "\n".join(tail))[-800:] or "Blender could not render")
+    return done
+
+
+def presets():
+    """[(look key, label)] of the scene presets saved from Blender (Save as Studio Preset)."""
+    d = hdri_dir().parent / "presets"
+    return [(f"preset:{p.stem}", f"Preset: {p.stem}") for p in sorted(d.glob("*.json"))] if d.is_dir() else []
+
+
+def series(base, weapons, camos, anims_for):
+    """The jobs of a render series: every weapon with every camo, same pose label, camera and look.
+    weapons = [{"path", "codename", "name"}], camos = [codename or ""], anims_for(codename) -> [(label, path)].
+    Returns [(message, name)] (weapons without that pose fall back to their first one)."""
+    label = base.get("pose_label", "")
+    out = []
+    for w in weapons:
+        anims = anims_for(w["codename"])
+        if not anims:
+            continue
+        path = next((p for l, p in anims if l == label), anims[0][1])
+        for camo in camos:
+            m = dict(base)
+            m.update(weapon=str(w["path"]), camo=camo or "")
+            ads = path.endswith(ADS)
+            m["anim"], m["ads"] = (path[:-len(ADS)] if ads else path), ads
+            out.append((m, f"{w.get('name') or w['codename']}_{camo or 'nocamo'}".replace(" ", "_")))
+    return out
 
 
 def progress_of(line):

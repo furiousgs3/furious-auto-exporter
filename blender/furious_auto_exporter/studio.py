@@ -112,10 +112,14 @@ def _color(scene, look):
 
 
 def look_and_output(scene, look="dark", aspect="16:9", transparent=True, quality="final", reframe=True):
-    _world(scene, look)
-    _color(scene, look)
+    preset = look[7:] if look.startswith("preset:") else ""
+    _world(scene, "dark" if preset else look)
+    _color(scene, "dark" if preset else look)
     if look == "furious":
         furious_lights(scene)
+    if preset:
+        from . import extras
+        extras.apply_preset(bpy.context, preset, keep_lens=not reframe)
     scene.render.film_transparent = bool(transparent)
     w, h = ASPECTS.get(aspect, ASPECTS["16:9"])
     scene.render.resolution_x, scene.render.resolution_y = w, h
@@ -284,6 +288,47 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     fpp._lights(ctx, target, loc, rot, scale=3.0)
     look_and_output(ctx.scene, look, aspect, transparent, quality, reframe=False)
     return {"bones": n, "weapon": weapon.name, "scene": ctx.scene.name}
+
+
+def finish(context, m, video=False):
+    """The Studio extras a launcher message asks for, applied to the built scene."""
+    from . import extras
+    scene = context.scene
+    t = m.get("tweak") or {}
+    if any(t.get(k) for k in ("forward", "side", "up", "pitch", "yaw", "roll")) or t.get("zoom", 1.0) != 1.0:
+        extras.tweak_camera(scene, **{k: float(t[k]) for k in ("forward", "side", "up", "pitch", "yaw", "roll", "zoom")
+                                      if k in t})
+    fingers = m.get("fingers") or [0, 0]
+    extras.curl_fingers(scene, float(fingers[0]), float(fingers[1]))
+    if m.get("camo_anim", True) and (video or m.get("camo_anim")):
+        extras.animate_camo(scene)
+
+
+def run(context, m, out_path, video=False):
+    """Builds the scene a launcher message describes, applies the extras and renders it."""
+    if m["cmd"] == "character":
+        build_character(context, m["body"], m.get("head", ""), m["arms"], m["weapon"], m["anim"], camo=m["camo"],
+                        look=m["look"], aspect=m["aspect"], transparent=m["transparent"], quality=m["quality"],
+                        angle=m.get("angle", 35.0))
+    else:
+        build(context, m["arms"], m["weapon"], m["anim"], camo=m["camo"], camera=m["camera"], look=m["look"],
+              aspect=m["aspect"], transparent=m["transparent"], quality=m["quality"], ads=m.get("ads", False))
+    finish(bpy.context, m, video)
+    return render(bpy.context, out_path, video)
+
+
+def run_batch(context, jobs, video=False):
+    """Renders several scenes in one Blender: jobs = [(message, out_path)]. Prints FAE-DONE per file."""
+    done = []
+    for i, (m, out) in enumerate(jobs):
+        print(f"FAE-JOB {i + 1}/{len(jobs)} {out}", flush=True)
+        try:
+            run(context, m, out, video)
+            done.append(out)
+            print(f"FAE-DONE {out}", flush=True)
+        except Exception as e:                       # one bad weapon should not stop the series
+            print(f"FAE-FAIL {out}: {e}", flush=True)
+    return done
 
 
 def render(context, out_path, video=False):

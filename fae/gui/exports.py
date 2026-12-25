@@ -95,6 +95,7 @@ class ExportCard(Animated, QPushButton):
 
 class ExportsPage(QWidget):
     reopen = Signal(dict)        # entry: import its files into Blender again
+    view3d = Signal(dict)        # entry: show the weapon spinning
 
     def __init__(self, picture_fn):
         super().__init__()
@@ -161,6 +162,10 @@ class ExportsPage(QWidget):
         self.folder = button("Show in folder", icon_name="folder")
         self.folder.clicked.connect(self.show_folder)
         bl.addWidget(self.folder)
+        self.v3d = button("3D view")
+        self.v3d.setToolTip("See the weapon spinning, with its camo (rendered once, then instant)")
+        self.v3d.clicked.connect(lambda: self.current() and self.view3d.emit(self.current().entry))
+        bl.addWidget(self.v3d)
         self.open = button("Open in Blender", "primary")
         self.open.setFixedWidth(200)
         self.open.clicked.connect(lambda: self.current() and self.reopen.emit(self.current().entry))
@@ -174,6 +179,7 @@ class ExportsPage(QWidget):
     def _enable(self, card):
         self.remove.setEnabled(card is not None)
         self.folder.setEnabled(card is not None)
+        self.v3d.setEnabled(card is not None and not card.missing and card.entry.get("kind") == "weapon")
         self.open.setEnabled(card is not None and not card.missing)
 
     def load(self):

@@ -187,6 +187,35 @@ ES = {
     "First raise": "Primera vez que la sacas", "Raise": "Sacar", "Put away": "Guardar", "Fidget": "Jugar con el arma",
     "Small fidget": "Jugar con el arma (corto)", "Fire (last shot)": "Disparar (último tiro)", "Fire": "Disparar",
     "Aim down sights": "Apuntar (ADS)", "Default arms": "Brazos por defecto",
+    "Animated camo in videos": "Camo animada en los videos",
+    "Mastery camos shimmer like in game. A still pose becomes a 3 second clip.":
+        "Las camos mastery brillan como en el juego. Una pose quieta se vuelve un clip de 3 segundos.",
+    "BACKGROUND": "FONDO",
+    "A picture behind the weapon (a map screenshot, a wallpaper...). Put your pictures in the backgrounds folder or choose one.":
+        "Una imagen detrás del arma (captura de un mapa, un wallpaper...). Pon tus imágenes en la carpeta backgrounds o elige una.",
+    "None (transparent or the look's sky)": "Ninguno (transparente o el cielo del look)",
+    "Choose a picture...": "Elegir una imagen...", "Background picture": "Imagen de fondo",
+    "Fine-tune camera and fingers": "Ajustar cámara y dedos",
+    "Closer / farther": "Acercar / alejar", "Left / right": "Izquierda / derecha", "Up / down": "Arriba / abajo",
+    "Tilt": "Inclinar", "Turn": "Girar", "Roll": "Rotar", "Zoom %": "Zoom %",
+    "Left fingers": "Dedos izquierdos", "Right fingers": "Dedos derechos", "Reset": "Restablecer",
+    "cm toward the weapon (+) or back (-)": "cm hacia el arma (+) o hacia atrás (-)",
+    "cm to the right (+) or left (-)": "cm a la derecha (+) o a la izquierda (-)",
+    "cm up (+) or down (-)": "cm arriba (+) o abajo (-)", "degrees up (+) or down (-)": "grados arriba (+) o abajo (-)",
+    "degrees to the right (+) or left (-)": "grados a la derecha (+) o a la izquierda (-)",
+    "degrees, tilts the picture": "grados, inclina la imagen", "lens zoom, 100 = as built": "zoom del lente, 100 = como se armó",
+    "close (+) or open (-) the left hand, degrees per joint": "cierra (+) o abre (-) la mano izquierda, grados por articulación",
+    "close (+) or open (-) the right hand, degrees per joint": "cierra (+) o abre (-) la mano derecha, grados por articulación",
+    "Render series": "Render en serie",
+    "Several weapons and camos at once: one picture of each, same pose and camera":
+        "Varias armas y camos a la vez: una imagen de cada una, misma pose y cámara",
+    "Tick the weapons and camos. Each weapon gets a picture with each camo, with the pose, camera and light you picked.":
+        "Marca las armas y camos. Cada arma sale con cada camo, con la pose, cámara y luz que elegiste.",
+    "WEAPONS": "ARMAS", "Videos instead of pictures": "Videos en vez de imágenes", "Render": "Renderizar",
+    "Tick at least one weapon and one camo.": "Marca al menos un arma y una camo.",
+    "None of those weapons has exported animations yet.": "Ninguna de esas armas tiene animaciones exportadas todavía.",
+    "One Blender renders them all in the background. You can keep using your PC.":
+        "Un solo Blender las renderiza todas en segundo plano. Puedes seguir usando tu PC.",
 }
 
 # texts with numbers or names inside: (English regex, Spanish replacement)
@@ -232,6 +261,9 @@ ES_PATTERNS = [
     (r"^Operator  ·  (.+)$", r"Operador  ·  \1"), (r"^Skin (\d+)$", r"Skin \1"),
     (r"^Unlocked with the (.+)$", r"Se desbloquea con \1"),
     (r"^(.+) · linked$", r"\1 · enlazado"),
+    (r"^Rendering a series of (\d+)$", r"Renderizando una serie de \1"),
+    (r"^Rendering (\d+) of (\d+): (.+)$", r"Renderizando \1 de \2: \3"), (r"^Skipped (.+)$", r"Se saltó \1"),
+    (r"^(\d+) of (\d+) done$", r"\1 de \2 listos"), (r"^Preset: (.+)$", r"Preset: \1"),
     (r"^(\d+) of (\d+)$", r"\1 de \2"), (r"^Queue · (\d+) of (\d+)$", r"Cola · \1 de \2"),
     (r"^(\d+) of (\d+)  ·  (.*)$", lambda m: f"{m.group(1)} de {m.group(2)}  ·  " + t(m.group(3))),
     (r"^(\d+) of (\d+) (weapons|camos|skins|operators|exports)$",
