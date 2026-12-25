@@ -72,6 +72,66 @@ def _rest_local(bone):
 _MW4_REST = {"tag_torso": Vector((-6.2, 0.0, -22.7))}
 
 
+# The game fits the left hand to each barrel and grip with an extra pose (<weapon>_pose_l_<parts>.cast)
+# that it layers on top of every animation. Tokens in the weapon's model names -> pose suffix.
+_HAND_PARTS = {"barhvy": ("bar_hvy", "barhvy"), "barlong": ("bar_long", "bar_lng", "barlong"),
+               "barshort": ("bar_short", "bar_sht", "barshort"), "gripang": ("gripang", "grip_ang"),
+               "gripvert": ("gripvert", "grip_vert")}
+
+
+def _weapon_names(weapon):
+    names = {weapon.name, weapon.data.name}
+    for ob in weapon.children_recursive:
+        names.add(ob.name)
+        if ob.type == "MESH":
+            names.add(ob.data.name)
+            names.update(m.name for m in ob.data.materials if m)
+    return " ".join(names).lower()
+
+
+def hand_pose_file(anim_path, weapon):
+    """The left-hand pose that fits the weapon's barrel/grip, next to the animation, or None."""
+    folder, base = os.path.split(anim_path)
+    try:
+        files = [f for f in os.listdir(folder) if "_pose_l" in f and f.endswith(".cast")]
+    except OSError:
+        return None
+    files = [f for f in files if base.startswith(f.split("_pose_l")[0] + "_")]
+    names = _weapon_names(weapon)
+    have = {k for k, toks in _HAND_PARTS.items() if any(t in names for t in toks)}
+    best, score = None, 0
+    for f in files:
+        parts = [p for p in f[:-5].split("_pose_l")[1].split("_") if p]
+        if parts and set(parts) <= have and len(parts) > score:
+            best, score = f, len(parts)
+    return os.path.join(folder, best) if best else None
+
+
+def layer_pose(anim, extra):
+    """Adds a pose on top of an animation (rotation = animation @ pose, offsets summed)."""
+    out = dict(anim)
+    for bone, curves in extra.items():
+        if bone not in anim:
+            continue
+        base = dict(anim[bone])
+        frames = sorted({f for c in base.values() for f in c[1]}) or [0]
+        if "rq" in curves and "rq" in base:
+            x, y, z, w = _sample(curves["rq"], 0)
+            c = Quaternion((w, x, y, z))
+            vals = []
+            for f in frames:
+                bx, by, bz, bw = _sample(base["rq"], f)
+                q = Quaternion((bw, bx, by, bz)) @ c
+                vals.append((q.x, q.y, q.z, q.w))
+            base["rq"] = (base["rq"][0], frames, vals)
+        for k in ("tx", "ty", "tz"):
+            if k in curves and k in base:
+                d = _sample(curves[k], 0)
+                base[k] = (base[k][0], frames, [_sample(base[k], f) + d for f in frames])
+        out[bone] = base
+    return out
+
+
 def apply_anim(arm_obj, anim, rate=30.0, skip=(), name="FAE Pose"):
     """Keys the animation on the armature's pose bones that it has. Returns how many bones moved."""
     act = bpy.data.actions.new(name)
@@ -355,7 +415,9 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     arms.parent, arms.matrix_parent_inverse = root, Matrix()
     arms.location, arms.rotation_euler = (0, 0, 0), (0, 0, 0)
 
-    n = apply_anim(arms, anim, rate, name=os.path.splitext(os.path.basename(anim_path))[0])
+    hand_pose = hand_pose_file(anim_path, weapon) if weapon is not None else None
+    arm_anim = layer_pose(anim, read_anim(hand_pose)[0]) if hand_pose else anim
+    n = apply_anim(arms, arm_anim, rate, name=os.path.splitext(os.path.basename(anim_path))[0])
     frames = [f for c in anim.values() for k in c.values() for f in k[1]]
     sc.frame_start, sc.frame_end = 1, 1 + int(max(frames or [0]))
     sc.render.fps = int(round(rate))
@@ -370,7 +432,7 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
         world = arms.matrix_world @ arms.pose.bones[hand].matrix @ wroot.matrix_local.inverted()
         _parent_to_bone(weapon, arms, hand, world)
         tidy_weapon(context, weapon, [1 + int(f) for f in frames] or [1])
-        if len(set(frames)) <= 2:          # a still pose: keep the hands out of the weapon
+        if len(set(frames)) <= 2 and not hand_pose:   # still pose with no game hand pose: push the hand out
             settled = settle_hands(context, arms, weapon)
 
     view = "tag_view" if "tag_view" in arms.pose.bones else "tag_camera"
@@ -409,7 +471,8 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     _lights(context, target, loc, rot)
     sc.render.film_transparent = True
     sc.render.resolution_x, sc.render.resolution_y = 3840, 2160
-    return {"bones": n, "weapon": weapon.name if weapon else None, "settled": settled}
+    return {"bones": n, "weapon": weapon.name if weapon else None, "settled": settled,
+            "hand_pose": os.path.basename(hand_pose) if hand_pose else None}
 
 
 def _lights(context, target, cam_loc, cam_rot, scale=1.0):
