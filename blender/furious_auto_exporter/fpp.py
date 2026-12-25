@@ -362,12 +362,14 @@ def _lights(context, target, cam_loc, cam_rot, scale=1.0):
     col = bpy.data.collections.get("FAE FPP Lights")
     if col is None:
         col = bpy.data.collections.new("FAE FPP Lights")
+    if col.name not in context.scene.collection.children:   # a new scene (render series) needs it too
         context.scene.collection.children.link(col)
     aim = bpy.data.objects.get("FAE Light Target")
     if aim is None:
         aim = bpy.data.objects.new("FAE Light Target", None)
         col.objects.link(aim)
     aim.location = target
+    context.view_layer.update()
     right, up, fwd = cam_rot @ Vector((1, 0, 0)), cam_rot @ Vector((0, 1, 0)), cam_rot @ Vector((0, 0, -1))
     for name, watts, size, offset in (("Key", 20.0, 0.25, right * 0.35 + up * 0.30 - fwd * 0.05),
                                       ("Rim", 30.0, 0.15, -right * 0.30 + up * 0.15 + fwd * 0.45),

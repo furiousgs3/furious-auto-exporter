@@ -133,7 +133,7 @@ def turntable_file(cast_path, out_dir, frames=36, width=960, height=540, camo=""
     cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.clip_start, cam.data.clip_end = radius * 0.01, radius * 20
     scene.camera = cam
-    for name, energy, d in (("Key", 3.0, (0.4, 0.6, -0.8)), ("Rim", 5.0, (-0.3, -0.8, -0.4)), ("Fill", 1.0, (-0.6, 0.6, 0.2))):
+    for name, energy, d in (("Key", 5.0, (0.4, 0.6, -0.8)), ("Rim", 7.0, (-0.3, -0.8, -0.4)), ("Fill", 2.0, (-0.6, 0.6, 0.2))):
         l = bpy.data.lights.new(name, "SUN")
         l.energy, l.angle = energy, 0.25
         o = bpy.data.objects.new(name, l)
@@ -143,7 +143,7 @@ def turntable_file(cast_path, out_dir, frames=36, width=960, height=540, camo=""
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     bg.inputs[0].default_value = (0.2, 0.21, 0.23, 1)
-    bg.inputs[1].default_value = 0.7
+    bg.inputs[1].default_value = 1.0
     scene.world = world
     r = scene.render
     try:

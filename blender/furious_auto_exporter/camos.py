@@ -55,13 +55,13 @@ SEMANTICS = {"0": "color1", "1": "color2", "7": "nog1", "8": "nog2", "f": "fxram
 
 
 def guess_root(cast_path):
-    """exported_files/<game>/models/... -> exported_files/<game>/camos, if it exists."""
+    """exported_files/<game>/models/... (or merged/...) -> exported_files/<game>/camos, if it exists."""
     p = os.path.abspath(cast_path or "")
     while True:
         parent = os.path.dirname(p)
         if parent == p:
             return ""
-        if os.path.basename(p).lower() == "models" and os.path.isdir(os.path.join(parent, "camos")):
+        if os.path.basename(p).lower() in ("models", "merged") and os.path.isdir(os.path.join(parent, "camos")):
             return os.path.join(parent, "camos")
         p = parent
 

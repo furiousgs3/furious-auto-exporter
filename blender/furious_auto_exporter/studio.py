@@ -44,6 +44,7 @@ def furious_lights(scene, target=None):
     aim = bpy.data.objects.get("FAE Light Target")
     if cam is None or aim is None:
         return
+    bpy.context.view_layer.update()
     target = Vector(target) if target is not None else aim.matrix_world.translation.copy()
     cam_loc, cam_rot, _s = cam.matrix_world.decompose()
     k = max(0.2, (target - cam_loc).length / 0.495)
@@ -258,13 +259,17 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     fpp.apply_anim(weapon, anim, rate, skip={wroot.name}, name="FAE Weapon Pose")
     world = body.matrix_world @ body.pose.bones["j_gun"].matrix @ wroot.matrix_local.inverted()
     fpp._parent_to_bone(weapon, body, "j_gun", world)
-    for o in arms_objs:                               # the arms rig only lent its pose
-        bpy.data.objects.remove(o)
-    if camo:
+    if camo:                                          # before the arms go, while every reference is alive
         objs = {o for c in cols for o in c.all_objects}
         for o in ctx.view_layer.objects:
             o.select_set(o in objs)
         apply_named_camo(ctx, camo)
+    arms_names = {o.name for o in arms_objs}
+    for name in arms_names:                           # the arms rig only lent its pose
+        o = bpy.data.objects.get(name)
+        if o is not None:
+            bpy.data.objects.remove(o)
+    ctx.view_layer.update()
     # camera: in front, a little above, turned toward the weapon side, far enough to fit the body
     ctx.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in ctx.scene.objects if o.type == "MESH" for c in o.bound_box]
