@@ -604,7 +604,7 @@ def apply_pose(arm_obj, pose):
             # the pose's turn of this joint away from its own rest, so arm models whose joints
             # point other ways at rest (MW4 rex_vm_arms vs viewhands_base_iw8) bend the same
             rot = Quaternion(e["rot"])
-            if "rest" in e:
+            if "rest" in e and _BODY_JOINT(b.name):     # fingers/arms: rest poses differ between rigs
                 rot = rot @ Quaternion(e["rest"]).inverted() @ b.matrix_local.to_quaternion()
             if parent is None or _BODY_JOINT(b.name):
                 target = Matrix.LocRotScale(Vector(e["loc"]), rot, None)    # torso, spine, clavicles
@@ -656,6 +656,10 @@ def build_pose_scene(context, pose_id):
             wrist = pose["bones"][hand]
             grip = _mat(wrist).inverted() @ grip
             frame = Matrix.LocRotScale(arms.pose.bones[hand].matrix.to_translation(), Quaternion(wrist["rot"]), None)
+        trig = weapon.data.bones.get("j_trigger")
+        if trig is not None and "trigger" in pose:  # the trigger where the saved weapon had it, so
+            here = (wroot.matrix_local.inverted() @ trig.matrix_local).to_translation()   # the finger reaches it
+            grip = grip @ Matrix.Translation(Vector(pose["trigger"]) - here)
         world = arms.matrix_world @ frame @ grip @ wroot.matrix_local.inverted()
         _parent_to_bone(weapon, arms, hand, world)
         tidy_weapon(context, weapon, [1])
