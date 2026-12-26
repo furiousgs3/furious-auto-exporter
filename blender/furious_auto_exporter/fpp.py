@@ -456,49 +456,39 @@ def fit_grip(context, arms, weapon, max_pitch=40.0, step=4.0):
     return best[1], best[2]
 
 
-# where the index fingertip sits on a pistol grip (M4A1 with FPP by Furious), in j_trigger's space (cm)
-TRIGGER_TIP = Vector((1.6, 0.8, -2.0))
-
-
-def place_index(context, arms, weapon, side="ri", reach=0.0, step=4.0, frame=1):
-    """Turns the index finger (knuckle and middle joint) so its tip rests on the trigger blade where it
-    does on a pistol grip, without going into the trigger or its guard. Keys the result."""
+def place_index(context, arms, weapon, side="ri", reach=0.027, step=4.0, frame=1):
+    """Turns the index finger at its knuckle so its tip rests about `reach` from the trigger's pivot
+    (where it sits on a pistol grip) without going into the trigger or its guard. Keys the result."""
     trig = weapon.pose.bones.get("j_trigger")
     joints = [f"j_index_{side}_{i}" for i in (1, 2, 3) if f"j_index_{side}_{i}" in arms.pose.bones]
     dg = context.evaluated_depsgraph_get()
     tree = _weapon_bvh(dg, weapon)
     if trig is None or len(joints) < 3 or tree is None:
         return None
-    target = weapon.matrix_world @ trig.matrix @ TRIGGER_TIP
-    pb1, pb2 = arms.pose.bones[joints[0]], arms.pose.bones[joints[1]]
-    for pb in (pb1, pb2):
-        pb.rotation_mode = "QUATERNION"
-    s1, s2 = pb1.rotation_quaternion.copy(), pb2.rotation_quaternion.copy()
+    target = (weapon.matrix_world @ trig.matrix).to_translation()
+    pb = arms.pose.bones[joints[0]]
+    pb.rotation_mode = "QUATERNION"
+    start = pb.rotation_quaternion.copy()
 
     def cost():
         context.view_layer.update()
-        g = context.evaluated_depsgraph_get()
-        tip = _finger_points(g, arms, {joints[2]})
-        if not tip:
+        pts = _finger_points(context.evaluated_depsgraph_get(), arms, {joints[2]})
+        if not pts:
             return 1e9
-        mid = sum(tip, Vector()) / len(tip)
-        n, depth = _depth(tree, tip + _finger_points(g, arms, {joints[1]}), Vector())
-        return abs((mid - target).length - reach) + n * 0.0015 + depth * 20 / len(tip)
+        tip = sum(pts, Vector()) / len(pts)
+        n, depth = _depth(tree, pts + _finger_points(context.evaluated_depsgraph_get(), arms, {joints[1]}), Vector())
+        return abs((tip - target).length - reach) + depth * 40 / max(1, len(pts))
 
-    best = (cost(), s1, s2)
-    for curl in range(-6, 9):
-        for spread in range(-6, 7):
-            for bend in (-2, 0, 2, 4, 6):
-                pb1.rotation_quaternion = (s1 @ Quaternion((0, 0, 1), math.radians(curl * step))
-                                           @ Quaternion((1, 0, 0), math.radians(spread * step))
-                                           @ Quaternion((0, 1, 0), math.radians(spread * step * 0.5)))
-                pb2.rotation_quaternion = s2 @ Quaternion((0, 0, 1), math.radians(bend * step))
-                c = cost()
-                if c < best[0]:
-                    best = (c, pb1.rotation_quaternion.copy(), pb2.rotation_quaternion.copy())
-    pb1.rotation_quaternion, pb2.rotation_quaternion = best[1], best[2]
-    for pb in (pb1, pb2):
-        pb.keyframe_insert("rotation_quaternion", frame=frame)
+    best = (cost(), start)
+    for curl in range(-8, 9):
+        for spread in range(-5, 6):
+            q = start @ Quaternion((0, 0, 1), math.radians(curl * step)) @ Quaternion((0, 1, 0), math.radians(spread * step))
+            pb.rotation_quaternion = q
+            c = cost()
+            if c < best[0]:
+                best = (c, q)
+    pb.rotation_quaternion = best[1]
+    pb.keyframe_insert("rotation_quaternion", frame=frame)
     context.view_layer.update()
     return best[0]
 
