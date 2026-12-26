@@ -9,6 +9,7 @@ right wrist, and after posing tag_view (the eye) sits at the origin looking down
 Models are in centimeters; the scene root scales them to meters so light values feel normal.
 """
 import math
+import json
 import os
 import bmesh
 import bpy
@@ -89,9 +90,9 @@ def _weapon_names(weapon):
     return " ".join(names).lower()
 
 
-# Magazine-specific versions of an animation (<anim>_drum.cast, <anim>_xmag.cast): the plain reload is
+# Magazine-specific versions of an animation (<anim>_xmaglrg.cast = drum, <anim>_xmag.cast = long): the plain reload is
 # made for the standard magazine, so with a drum the hand closes on air.
-_MAG_ANIMS = (("drum", ("drum", "xmag")), ("xmag", ("xmag",)), ("smag", ("smag",)))
+_MAG_ANIMS = (("drum", ("drum", "xmaglrg", "xmag")), ("xmag", ("xmag",)), ("smag", ("smag",)))
 
 
 def anim_for_weapon(anim_path, weapon):
@@ -550,6 +551,144 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     sc.render.resolution_x, sc.render.resolution_y = 3840, 2160
     return {"bones": n, "weapon": weapon.name if weapon else None, "settled": settled,
             "hand_pose": os.path.basename(hand_pose) if hand_pose else None}
+
+
+POSE_PREFIX = "fae-pose:"
+POSES_DIR = os.path.join(os.path.dirname(__file__), "poses")
+
+
+def list_poses():
+    """[(id, name)] of the built-in still poses (arms + camera, any weapon goes in the right hand)."""
+    out = []
+    if os.path.isdir(POSES_DIR):
+        for f in sorted(os.listdir(POSES_DIR)):
+            if f.endswith(".json"):
+                with open(os.path.join(POSES_DIR, f), encoding="utf-8") as fh:
+                    out.append((f[:-5], json.load(fh).get("name", f[:-5])))
+    return out
+
+
+def _load_pose(pose_id):
+    with open(os.path.join(POSES_DIR, pose_id + ".json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _mat(e):
+    return Matrix.LocRotScale(Vector(e["loc"]), Quaternion(e["rot"]), None)     # rot is (w, x, y, z)
+
+
+def _BODY_JOINT(name):
+    return not ("_le" in name or "_ri" in name) or name.startswith("j_clavicle")
+
+
+def apply_pose(arm_obj, pose):
+    """Puts the arms in a saved pose: each joint gets the pose's rotation; joints keep their own
+    rig's lengths (so other arm models fit), except the top joints, which take the pose's place."""
+    bones = pose["bones"]
+    act = bpy.data.actions.new("FAE " + pose.get("name", "Pose"))
+    arm_obj.animation_data_create()
+    arm_obj.animation_data.action = act
+    posed = {}
+    moved = 0
+
+    def walk(b):
+        nonlocal moved
+        pb = arm_obj.pose.bones[b.name]
+        parent = posed.get(b.parent.name) if b.parent else None
+        parent_m = parent if parent is not None else (b.parent.matrix_local if b.parent else Matrix())
+        chain = parent @ _rest_local(b) if parent is not None else b.matrix_local
+        e = bones.get(b.name)
+        if e is None:
+            target = chain
+        else:
+            # the pose's turn of this joint away from its own rest, so arm models whose joints
+            # point other ways at rest (MW4 rex_vm_arms vs viewhands_base_iw8) bend the same
+            rot = Quaternion(e["rot"])
+            if "rest" in e:
+                rot = rot @ Quaternion(e["rest"]).inverted() @ b.matrix_local.to_quaternion()
+            if parent is None or _BODY_JOINT(b.name):
+                target = Matrix.LocRotScale(Vector(e["loc"]), rot, None)    # torso, spine, clavicles
+            else:                       # arm, hand, fingers: this rig's lengths
+                target = Matrix.LocRotScale(chain.to_translation(), rot, None)
+        posed[b.name] = target
+        basis = _rest_local(b).inverted() @ parent_m.inverted() @ target if b.parent else b.matrix_local.inverted() @ target
+        pb.rotation_mode = "QUATERNION"
+        b_loc, b_rot, _ = basis.decompose()
+        pb.location, pb.rotation_quaternion = b_loc, b_rot
+        pb.keyframe_insert("location", frame=1, group=pb.name)
+        pb.keyframe_insert("rotation_quaternion", frame=1, group=pb.name)
+        moved += 1
+        for c in b.children:
+            walk(c)
+
+    for b in arm_obj.data.bones:
+        if b.parent is None:
+            walk(b)
+    return moved, posed
+
+
+def build_pose_scene(context, pose_id):
+    """Like build_scene, with a saved still pose instead of an animation: the weapon goes in the
+    right hand where the pose holds its grip, and the camera is the pose's own."""
+    arms, weapon = find_rigs(context)
+    if arms is None:
+        raise RuntimeError("Import first-person arms first (an armature with tag_view)")
+    pose = _load_pose(pose_id)
+    sc = context.scene
+    root = bpy.data.objects.get(ROOT_NAME)
+    if root is None:
+        root = bpy.data.objects.new(ROOT_NAME, None)
+        sc.collection.objects.link(root)
+    root.scale = (0.01, 0.01, 0.01)
+    arms.parent, arms.matrix_parent_inverse = root, Matrix()
+    arms.location, arms.rotation_euler = (0, 0, 0), (0, 0, 0)
+    n, posed = apply_pose(arms, pose)
+    sc.frame_start = sc.frame_end = 1
+    sc.frame_set(1)
+    context.view_layer.update()
+
+    hand = "j_wrist_ri" if "j_wrist_ri" in arms.pose.bones else None
+    if weapon is not None and hand:
+        wroot = next(b for b in weapon.data.bones if b.parent is None)
+        # the grip relative to the right hand in the saved pose, carried over to this rig's hand
+        grip, frame = _mat(pose["gun"]), Matrix()
+        if hand in pose["bones"]:        # the hand in the saved rig's axes (other arm models turn theirs)
+            wrist = pose["bones"][hand]
+            grip = _mat(wrist).inverted() @ grip
+            frame = Matrix.LocRotScale(arms.pose.bones[hand].matrix.to_translation(), Quaternion(wrist["rot"]), None)
+        world = arms.matrix_world @ frame @ grip @ wroot.matrix_local.inverted()
+        _parent_to_bone(weapon, arms, hand, world)
+        tidy_weapon(context, weapon, [1])
+        settle_hands(context, arms, weapon)
+
+    cam = bpy.data.objects.get("FAE FPP Camera")
+    if cam is None:
+        cam = bpy.data.objects.new("FAE FPP Camera", bpy.data.cameras.new("FAE FPP Camera"))
+        sc.collection.objects.link(cam)
+    c = pose["camera"]
+    cam.data.lens = c.get("lens", 21.0)
+    cam.data.clip_start, cam.data.clip_end = 0.005, 200.0
+    cam.parent = arms
+    cam.parent_type = "OBJECT"
+    cam.matrix_parent_inverse = Matrix()
+    shift = Matrix()
+    if hand and hand in pose["bones"]:   # arm models with other lengths: keep the hand where it was framed
+        shift = Matrix.Translation(arms.pose.bones[hand].matrix.to_translation() - Vector(pose["bones"][hand]["loc"]))
+    cam.matrix_world = arms.matrix_world @ shift @ _mat(c)
+    cam.scale = (100.0, 100.0, 100.0)       # undo the arms' cm scale so the camera stays unscaled
+    sc.camera = cam
+    context.view_layer.update()
+    loc, rot, _ = cam.matrix_world.decompose()
+    if weapon is not None:
+        pts = [weapon.matrix_world @ b.head_local for b in weapon.data.bones]
+        target = sum(pts, Vector()) / len(pts)
+    else:
+        target = loc + rot @ Vector((0, 0, -0.4))
+    _lights(context, target, loc, rot)
+    sc.render.film_transparent = True
+    sc.render.resolution_x, sc.render.resolution_y = 3840, 2160
+    return {"bones": n, "weapon": weapon.name if weapon else None, "pose": pose.get("name"),
+            "shift": (c.get("shift_x", 0.0), c.get("shift_y", 0.0))}
 
 
 def _lights(context, target, cam_loc, cam_rot, scale=1.0):

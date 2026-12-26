@@ -209,7 +209,11 @@ def build(context, arms_path, weapon_path, anim_path, camo="", camera="game", lo
     if ads:
         cam = dict(lens=21.5)
         roll, shift = 0.0, (0.0, 0.0)
-    info = fpp.build_scene(ctx, anim_path, roll=roll, ads=ads, **cam)
+    if str(anim_path).startswith(fpp.POSE_PREFIX):  # a saved still pose with its own camera
+        info = fpp.build_pose_scene(ctx, str(anim_path)[len(fpp.POSE_PREFIX):])
+        shift = info["shift"]
+    else:
+        info = fpp.build_scene(ctx, anim_path, roll=roll, ads=ads, **cam)
     ctx.scene.camera.data.shift_x, ctx.scene.camera.data.shift_y = shift
     look_and_output(ctx.scene, look, aspect, transparent, quality)
     info.update(scene=ctx.scene.name, camo_materials=camo_done)

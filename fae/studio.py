@@ -107,7 +107,16 @@ def weapon_anims(export_dir, codename):
     idle = next((p for l, p in out if l == "Idle"), None)
     if idle:
         out.insert(1, ("Aim down sights", idle + ADS))
-    return out
+    # saved still poses (arms + camera) that take any weapon, no animation export needed
+    return CUSTOM_POSES + out
+
+
+POSE_PREFIX = "fae-pose:"
+CUSTOM_POSES = [("FPP by Furious", POSE_PREFIX + "fpp_furious")]
+
+
+def is_custom_pose(path):
+    return str(path or "").startswith(POSE_PREFIX)
 
 
 def pose_label(rest):

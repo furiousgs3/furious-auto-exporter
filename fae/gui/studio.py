@@ -246,7 +246,7 @@ class StudioPage(QWidget):
         self.camera.setEnabled(not char)
         if char and self.aspect.checkedId() == 0:
             self.aspect.button(3).setChecked(True)          # 4:5 suits a standing figure
-        self._update_buttons()
+        self._fill_poses()
 
     def refresh(self):
         """Re-reads the library, camos, arms and animations (called when the page opens)."""
@@ -314,18 +314,20 @@ class StudioPage(QWidget):
         cur = self.pose.currentText()
         self.pose.clear()
         anims = studio.weapon_anims(self.cfg.saluki_export_dir, w["codename"]) if w else []
+        if self.character_mode():               # saved poses are first-person only
+            anims = [(t, p) for t, p in anims if not studio.is_custom_pose(p)]
         for text, path in anims:
             self.pose.addItem(text, path)
         self.pose.setCurrentIndex(max(0, self.pose.findText(cur)))
         if not w:
             self.pose_hint.setText("Export a weapon first (Weapons page); it shows up here.")
-        elif not anims:
+        elif not [p for _t, p in anims if not studio.is_custom_pose(p)]:
             self.pose_hint.setText("No animations for this weapon yet. In Saluki search "
                                    f"{studio.anim_search(w['codename'])}, select all and press Export Selected.")
         else:
             self.pose_hint.setText("")
         self.pose_hint.setVisible(bool(self.pose_hint.text()))
-        self.copy_search.setVisible(bool(w) and not anims)
+        self.copy_search.setVisible(bool(w) and not [p for _t, p in anims if not studio.is_custom_pose(p)])
         camo = (w or {}).get("camo")
         if camo:
             self.camo.setCurrentIndex(max(0, self.camo.findData(camo)))
@@ -337,7 +339,8 @@ class StudioPage(QWidget):
             ok = ok and bool(self.operator.currentData())
         for b in (self.go, self.shot, self.video, self.series_btn):
             b.setEnabled(ok and not getattr(self, "_busy", False))
-        still = (self.pose.currentData() or "").endswith(studio.ADS) or "idle" in (self.pose.currentData() or "")
+        still = ((self.pose.currentData() or "").endswith(studio.ADS) or "idle" in (self.pose.currentData() or "")
+                 or studio.is_custom_pose(self.pose.currentData()))
         self.video.setToolTip("Pick a moving pose (reload, inspect, sprint...) for a video" if still
                               else "Renders the whole animation as an MP4 (for reels pick 9:16)")
 
