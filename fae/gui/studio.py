@@ -3,7 +3,7 @@ and send it to Blender or render it straight to a picture or a video."""
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal, QUrl
 from PySide6.QtGui import QPixmap, QIcon, QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox, QLabel,
+from PySide6.QtWidgets import (QDoubleSpinBox, QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox, QLabel,
                                QPlainTextEdit, QScrollArea, QProgressBar, QSizePolicy, QButtonGroup, QSlider,
                                QFileDialog, QDialog, QListWidget, QListWidgetItem, QDialogButtonBox, QGridLayout)
 from . import theme
@@ -194,6 +194,9 @@ class StudioPage(QWidget):
         self.series_btn = button("Render series")
         self.series_btn.setToolTip("Several weapons and camos at once: one picture of each, same pose and camera")
         self.series_btn.clicked.connect(self._series)
+        self.compare_btn = button("Compare camos")
+        self.compare_btn.setToolTip("Pick several camos: a video that shows this weapon with each one, with its name")
+        self.compare_btn.clicked.connect(self._compare)
         self.share = button("Share")
         self.share.setToolTip("Post the last render to your Discord channel")
         from PySide6.QtWidgets import QMenu
@@ -215,10 +218,11 @@ class StudioPage(QWidget):
         more = QHBoxLayout()
         more.setSpacing(8)
         more.addWidget(self.series_btn, 1)
+        more.addWidget(self.compare_btn, 1)
         more.addWidget(self.share, 1)
         more.addWidget(self.folder)
         rl.addLayout(more)
-        for b in (self.go, self.shot, self.video, self.series_btn, self.share):
+        for b in (self.go, self.shot, self.video, self.series_btn, self.compare_btn, self.share):
             b.setMinimumHeight(44)
         outer.addWidget(right, 1)
 
@@ -338,7 +342,7 @@ class StudioPage(QWidget):
         ok = bool(self.weapon.currentData() and self.arms.currentData() and self.pose.currentData())
         if self.character_mode():
             ok = ok and bool(self.operator.currentData())
-        for b in (self.go, self.shot, self.video, self.series_btn):
+        for b in (self.go, self.shot, self.video, self.series_btn, self.compare_btn):
             b.setEnabled(ok and not getattr(self, "_busy", False))
         still = ((self.pose.currentData() or "").endswith(studio.ADS) or "idle" in (self.pose.currentData() or "")
                  or studio.is_custom_pose(self.pose.currentData()))
@@ -496,6 +500,53 @@ class StudioPage(QWidget):
         ext = "mp4" if video.isChecked() else "png"
         planned = [(m, str(self._free(folder / f"{name}_{aspect}.{ext}"))) for m, name in jobs]
         self.series_clicked.emit(planned, video.isChecked())
+
+    def _compare(self):
+        if not self.compare_btn.isEnabled():
+            return
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Compare camos")
+        dl = QVBoxLayout(dlg)
+        dl.addWidget(label("Tick the camos in the order you want them. The video shows the weapon with each one "
+                           "for a moment, fading to the next, with the camo's name.", "muted", wrap=True))
+        cl = QListWidget()
+        for i in range(self.camo.count()):
+            if not self.camo.itemData(i):
+                continue
+            it = QListWidgetItem(self.camo.itemIcon(i), self.camo.itemText(i))
+            it.setData(Qt.UserRole, self.camo.itemData(i))
+            it.setCheckState(Qt.Checked if i == self.camo.currentIndex() else Qt.Unchecked)
+            cl.addItem(it)
+        dl.addWidget(cl, 1)
+        row = QHBoxLayout()
+        row.addWidget(label("Seconds per camo", "muted"))
+        secs = QDoubleSpinBox()
+        secs.setRange(0.5, 10.0)
+        secs.setSingleStep(0.5)
+        secs.setValue(1.5)
+        row.addWidget(secs)
+        row.addStretch(1)
+        dl.addLayout(row)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText("Render")
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        dl.addWidget(bb)
+        dlg.resize(520, 560)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        picked = [{"camo": cl.item(i).data(Qt.UserRole), "name": cl.item(i).text()}
+                  for i in range(cl.count()) if cl.item(i).checkState() == Qt.Checked]
+        if len(picked) < 2:
+            self.log.appendPlainText("Tick at least two camos.")
+            return
+        m = self.message()
+        m["compare"], m["hold"] = picked, secs.value()
+        w = self.weapon.currentData()
+        aspect = studio.ASPECTS[max(0, self.aspect.checkedId())].replace(":", "x")
+        out = self._free(studio.renders_dir(self.cfg.saluki_export_dir)
+                         / f"{Path(w['path']).stem.replace('_merged', '')}_camos_{aspect}.mp4")
+        self.render_clicked.emit(m, str(out), True)
 
     @staticmethod
     def _free(out):

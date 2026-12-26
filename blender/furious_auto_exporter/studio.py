@@ -336,8 +336,77 @@ def run(context, m, out_path, video=False):
     else:
         build(context, m["arms"], m["weapon"], m["anim"], camo=m["camo"], camera=m["camera"], look=m["look"],
               aspect=m["aspect"], transparent=m["transparent"], quality=m["quality"], ads=m.get("ads", False))
+    if m.get("compare"):
+        return compare_camos(bpy.context, m, out_path, hold=float(m.get("hold", 1.5)))
     finish(bpy.context, m, video)
     return render(bpy.context, out_path, video)
+
+
+def _effect(strips, name, kind, channel, start, length, a=None, b=None):
+    try:                                    # Blender 5: length
+        return strips.new_effect(name, kind, channel, start, length=length, input1=a, input2=b)
+    except TypeError:                       # Blender 4: frame_end
+        kw = {"seq1": a, "seq2": b} if a is not None else {}
+        return strips.new_effect(name=name, type=kind, channel=channel, frame_start=start,
+                                 frame_end=start + length, **kw)
+
+
+def compare_camos(context, m, out_path, hold=1.5, fade=0.4, fps=30):
+    """One picture of the built scene per camo in m["compare"] ([{"camo", "name"}]), then a video
+    that holds each one and cross-fades to the next, with the camo's name at the bottom."""
+    from . import apply_named_camo
+    scene = context.scene
+    finish(context, dict(m, camo_anim=False), False)
+    scene.frame_set(scene.frame_start)
+    scene.render.film_transparent = False                 # MP4 has no alpha
+    folder = os.path.splitext(out_path)[0] + "_frames"
+    os.makedirs(folder, exist_ok=True)
+    shots = []
+    for i, c in enumerate(m["compare"]):
+        if c.get("camo") and apply_named_camo(context, c["camo"]) is None:
+            print(f"FAE-FAIL {c['camo']}: no textures", flush=True)
+            continue
+        f = os.path.join(folder, f"{i:02d}.png")
+        print(f"FAE-CAMO {i + 1}/{len(m['compare'])} {c.get('name') or c.get('camo')}", flush=True)
+        render(context, f, False)
+        shots.append((f, c.get("name") or c.get("camo") or "No camo"))
+    if not shots:
+        raise RuntimeError("None of those camos has textures")
+    rx, ry, pct = scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage
+    edit = bpy.data.scenes.new("FAE Camo Compare")
+    edit.render.resolution_x, edit.render.resolution_y, edit.render.resolution_percentage = rx, ry, pct
+    edit.render.fps = fps
+    try:
+        edit.view_settings.view_transform = "Standard"    # the pictures are already graded
+    except TypeError:
+        pass
+    se = edit.sequence_editor_create()
+    strips = se.strips if hasattr(se, "strips") else se.sequences
+    step, overlap = int(hold * fps), int(fade * fps)
+    prev = None
+    for i, (f, name) in enumerate(shots):
+        start = 1 + i * step
+        im = strips.new_image(f"shot{i}", f, 1 + i % 2, start)
+        im.frame_final_duration = step + overlap
+        if prev is not None:
+            _effect(strips, f"fade{i}", "CROSS", 3, start, overlap, prev, im)
+        prev = im
+        t = _effect(strips, f"name{i}", "TEXT", 4, start + (overlap if i else 0), step - (overlap if i else 0))
+        t.text = name
+        t.font_size = max(24, ry // 13)          # in pixels of the full-size frame
+        t.location = (0.5, 0.08)
+        t.alignment_x = "CENTER"
+        t.use_shadow = True
+        if hasattr(t, "use_box"):
+            t.use_box, t.box_color = True, (0.055, 0.06, 0.07, 0.75)
+    edit.frame_start, edit.frame_end = 1, len(shots) * step + overlap
+    return render(_SceneContext(edit), out_path, True)
+
+
+class _SceneContext:
+    """Just enough of a context for render() on a scene other than the window's."""
+    def __init__(self, scene):
+        self.scene = scene
 
 
 def run_batch(context, jobs, video=False):
@@ -367,12 +436,12 @@ def render(context, out_path, video=False):
         ff.constant_rate_factor = "HIGH"
         scene.render.film_transparent = False      # MP4 has no alpha
         scene.render.filepath = out_path
-        bpy.ops.render.render(animation=True)
+        bpy.ops.render.render(animation=True, scene=scene.name)
     else:
         if hasattr(im, "media_type"):
             im.media_type = "IMAGE"
         im.file_format = "PNG"
         im.color_mode = "RGBA" if scene.render.film_transparent else "RGB"
         scene.render.filepath = out_path
-        bpy.ops.render.render(write_still=True)
+        bpy.ops.render.render(write_still=True, scene=scene.name)
     return out_path

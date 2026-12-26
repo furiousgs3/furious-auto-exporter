@@ -213,6 +213,12 @@ ES = {
         "Marca las armas y camos. Cada arma sale con cada camo, con la pose, cámara y luz que elegiste.",
     "WEAPONS": "ARMAS", "Videos instead of pictures": "Videos en vez de imágenes", "Render": "Renderizar",
     "Tick at least one weapon and one camo.": "Marca al menos un arma y una camo.",
+    "Compare camos": "Comparar camos", "Tick at least two camos.": "Marca al menos dos camos.",
+    "Pick several camos: a video that shows this weapon with each one, with its name":
+        "Elige varias camos: un video que muestra esta arma con cada una, con su nombre",
+    "Tick the camos in the order you want them. The video shows the weapon with each one for a moment, fading to the next, with the camo's name.":
+        "Marca las camos en el orden que quieras. El video muestra el arma con cada una un momento y pasa a la siguiente con un fundido, con el nombre de la camo.",
+    "Seconds per camo": "Segundos por camo",
     "None of those weapons has exported animations yet.": "Ninguna de esas armas tiene animaciones exportadas todavía.",
     "Share": "Compartir", "Post the last render to your Discord channel": "Publica el último render en tu canal de Discord",
     "Share to Discord": "Compartir en Discord", "Change Discord channel...": "Cambiar canal de Discord...",
