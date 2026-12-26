@@ -17,7 +17,7 @@ SEMANTICS = {"47": "albedo", "48": "nog", "61": "lbm1", "71": "lbm2", "a": "dama
 
 
 def kind_of(name):
-    """weapon | skin | hair | eye | wet | glass: picks the shader recipe for a material."""
+    """weapon | skin | hair | eye | wet | glass | trans: picks the shader recipe for a material."""
     n = name.lower().replace("\\", "/").split("/")[-1]
     if any(k in n for k in ("haircard", "eyebrow", "eyelash", "beard", "stubble", "_hair")):
         return "hair"
@@ -27,6 +27,8 @@ def kind_of(name):
         return "eye"
     if "glass" in n or "lens" in n or "visor" in n:
         return "glass"
+    if "_trans" in n:               # smoked see-through weapon parts (mag_9p_trans): opacity in 4e's alpha
+        return "trans"
     if (n.startswith(("rex_head_", "rex_arms_", "base_male_arm", "base_female_arm")) or "_skin" in n
             or "inside_mouth" in n or "teeth" in n):
         return "skin"

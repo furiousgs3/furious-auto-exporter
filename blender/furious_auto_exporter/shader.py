@@ -298,6 +298,12 @@ def _character(mat, grp, out, textures, kind, y):
             tex = _tex(nt, img, "opacity", (-400, y))
             shader = _cutout(nt, shader, tex.outputs["Color"])
             _blend(mat, "HASHED")
+    elif kind == "trans" and "sss" in textures:
+        img = _image(textures["sss"], False)
+        if img is not None:
+            tex = _tex(nt, img, "opacity", (-400, y))
+            shader = _cutout(nt, shader, tex.outputs["Alpha"])
+            _blend(mat, "HASHED")
     elif kind == "eye":
         grp.inputs["Gloss Strength"].default_value = 1.15
     elif kind in ("wet", "glass"):
