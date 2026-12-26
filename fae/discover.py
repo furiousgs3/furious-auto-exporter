@@ -69,14 +69,19 @@ def _walk(roots, want, depth=4, limit=20000):
             entries = list(os.scandir(d))
         except OSError:
             continue
+        subdirs = []
         for e in entries:
-            if e.is_file() and e.name.lower() == want.lower():
-                found.append(Path(d))
+            try:
+                if e.name.lower() == want.lower() and e.is_file():
+                    found.append(Path(d))
+                elif lvl < depth and e.is_dir(follow_symlinks=False) and e.name.lower() not in _SKIP \
+                        and not e.name.startswith("."):
+                    subdirs.append((Path(e.path), lvl + 1))
+            except OSError:
+                continue
         if found:
             return found
-        if lvl < depth:
-            queue += [(Path(e.path), lvl + 1) for e in entries
-                      if e.is_dir(follow_symlinks=False) and e.name.lower() not in _SKIP and not e.name.startswith(".")]
+        queue += subdirs
     return found
 
 
