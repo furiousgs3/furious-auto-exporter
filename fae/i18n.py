@@ -219,6 +219,8 @@ ES = {
     "Tick the camos in the order you want them. The video shows the weapon with each one for a moment, fading to the next, with the camo's name.":
         "Marca las camos en el orden que quieras. El video muestra el arma con cada una un momento y pasa a la siguiente con un fundido, con el nombre de la camo.",
     "Seconds per camo": "Segundos por camo",
+    "Sunset": "Atardecer", "Night": "Noche", "Interior (photo studio)": "Interior (estudio de foto)",
+    "Dark studio (soft backdrop)": "Estudio oscuro (fondo suave)",
     "None of those weapons has exported animations yet.": "Ninguna de esas armas tiene animaciones exportadas todavía.",
     "Share": "Compartir", "Post the last render to your Discord channel": "Publica el último render en tu canal de Discord",
     "Share to Discord": "Compartir en Discord", "Change Discord channel...": "Cambiar canal de Discord...",

@@ -9,12 +9,15 @@ from .names import NameDB
 _NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 CAMERAS = (("furious", "Furious FPP"), ("game", "Game view"), ("showcase", "Showcase (room on the left)"))
-LOOKS = (("furious", "Furious look (sky + rim light)"), ("dark", "Studio dark"), ("hdri", "Outdoor light"))
+LOOKS = (("furious", "Furious look (sky + rim light)"), ("sunset", "Sunset"), ("night", "Night"),
+         ("interior", "Interior (photo studio)"), ("darkstudio", "Dark studio (soft backdrop)"),
+         ("dark", "Studio dark"), ("hdri", "Outdoor light"))
 
 # the Furious look's sky (Poly Haven, CC0), fetched once into the app data folder
 HDRI_ID = "kloofendal_48d_partly_cloudy_puresky"
-HDRI_URL = f"https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/{HDRI_ID}_2k.hdr"
-HDRI_API = f"https://api.polyhaven.com/files/{HDRI_ID}"
+# each look that lights the scene with a sky: its Poly Haven HDRI (CC0)
+LOOK_HDRIS = {"furious": HDRI_ID, "sunset": "venice_sunset", "night": "satara_night",
+              "interior": "brown_photostudio_02"}
 
 
 def hdri_dir():
@@ -23,23 +26,24 @@ def hdri_dir():
 
 
 def ensure_hdri(msg, timeout=60):
-    """Downloads the Furious look's HDRI when a message uses it. Returns its path, or None when it
+    """Downloads the sky of the message's look when it has one. Returns its path, or None when it
     is not needed or the download fails (Blender then falls back to its own courtyard sky)."""
-    if msg.get("look") != "furious":
+    hid = LOOK_HDRIS.get(msg.get("look"))
+    if not hid:
         return None
     folder = hdri_dir()
-    have = sorted(folder.glob(HDRI_ID + "*.hdr")) if folder.is_dir() else []
+    have = sorted(folder.glob(hid + "*.hdr")) if folder.is_dir() else []
     if have:
         return have[-1]
     import urllib.request
-    url = HDRI_URL
+    url = f"https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/{hid}_2k.hdr"
     try:
-        with urllib.request.urlopen(HDRI_API, timeout=timeout) as r:
+        with urllib.request.urlopen(f"https://api.polyhaven.com/files/{hid}", timeout=timeout) as r:
             url = json.load(r)["hdri"]["2k"]["hdr"]["url"]
     except Exception:
         pass
     folder.mkdir(parents=True, exist_ok=True)
-    out = folder / f"{HDRI_ID}_2k.hdr"
+    out = folder / f"{hid}_2k.hdr"
     part = out.with_suffix(".part")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "FuriousAutoExporter"})

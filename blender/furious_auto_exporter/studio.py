@@ -26,13 +26,24 @@ FURIOUS_LIGHTS = (("Key", 12.0, 0.4, (1.0, 1.0, 1.0), (-0.171, 0.398, 0.354)),
                   ("Fill", 0.0, 0.5, (1.0, 1.0, 1.0), (0.361, -0.221, 0.283)))
 
 
-def furious_hdri():
-    """The Furious look's HDRI, downloaded by the launcher into its app data folder ('' if missing)."""
+# looks lit like Furious (sky + key/rim/fill around the camera): sky, sky strength, exposure, and
+# key/rim/fill (strength factor, color)
+SKY_LOOKS = {
+    "furious": (FURIOUS_HDRI, 1.3, 0.1, ((1.0, None), (1.0, None), (1.0, None))),
+    "sunset": ("venice_sunset", 1.0, 0.2, ((0.8, (1.0, 0.72, 0.45)), (1.2, (1.0, 0.6, 0.35)), (1.0, None))),
+    "night": ("satara_night", 2.5, 0.9, ((0.35, (0.65, 0.75, 1.0)), (1.3, (0.55, 0.7, 1.0)), (1.0, None))),
+    "interior": ("brown_photostudio_02", 1.0, 0.0, ((0.6, (1.0, 0.95, 0.88)), (0.6, None), (1.0, None))),
+    "darkstudio": ("", 0.0, 0.3, ((1.0, None), (1.4, (0.85, 0.9, 1.0)), (1.0, None))),
+}
+
+
+def furious_hdri(hdri=FURIOUS_HDRI):
+    """A look's HDRI, downloaded by the launcher into its app data folder ('' if missing)."""
     base = os.environ.get("APPDATA") or os.path.expanduser("~/.config")
     folder = os.path.join(base, "FuriousAutoExporter", "hdri")
     if os.path.isdir(folder):
         for name in sorted(os.listdir(folder), reverse=True):
-            if name.startswith(FURIOUS_HDRI) and name.endswith((".hdr", ".exr")):
+            if name.startswith(hdri) and name.endswith((".hdr", ".exr")):
                 return os.path.join(folder, name)
     return ""
 
@@ -40,7 +51,7 @@ def furious_hdri():
 CHARACTER_LIGHT = 0.25          # key/rim strength for the whole character (faces burn at full)
 
 
-def furious_lights(scene, target=None):
+def furious_lights(scene, target=None, look="furious"):
     """Moves the FAE key / rim / fill lights to the Furious layout around the camera's subject."""
     from mathutils import Vector
     cam = scene.camera
@@ -51,11 +62,12 @@ def furious_lights(scene, target=None):
     target = Vector(target) if target is not None else aim.matrix_world.translation.copy()
     cam_loc, cam_rot, _s = cam.matrix_world.decompose()
     k = max(0.2, (target - cam_loc).length / 0.495)
-    for name, watts, size, color, off in FURIOUS_LIGHTS:
+    tint = SKY_LOOKS.get(look, SKY_LOOKS["furious"])[3]
+    for (name, watts, size, color, off), (gain, col) in zip(FURIOUS_LIGHTS, tint):
         obj = bpy.data.objects.get("FAE " + name)
         if obj is None:
             continue
-        obj.data.energy, obj.data.size, obj.data.color = watts * k * k, size * k, color
+        obj.data.energy, obj.data.size, obj.data.color = watts * k * k * gain, size * k, col or color
         obj.location = target + (cam_rot @ Vector(off)) * k
 
 
@@ -72,11 +84,16 @@ def _world(scene, look):
     out = nt.nodes.new("ShaderNodeOutputWorld")
     bg = nt.nodes.new("ShaderNodeBackground")
     nt.links.new(bg.outputs[0], out.inputs[0])
-    if look in ("hdri", "furious"):
+    if look == "darkstudio":                         # a soft dark-grey backdrop instead of black
+        bg.inputs[0].default_value = (0.018, 0.02, 0.024, 1)
+        bg.inputs[1].default_value = 1.0
+    elif look == "hdri" or look in SKY_LOOKS:
         path = os.path.join(bpy.utils.system_resource("DATAFILES"), "studiolights", "world", "courtyard.exr")
         strength = 1.0
-        if look == "furious":
-            path, strength = furious_hdri() or path, 1.3
+        if look in SKY_LOOKS:
+            sky, strength = SKY_LOOKS[look][:2]
+            found = furious_hdri(sky)
+            path, strength = (found, strength) if found else (path, 1.0)   # no download: Blender's sky
         if os.path.isfile(path):
             env = nt.nodes.new("ShaderNodeTexEnvironment")
             env.image = bpy.data.images.load(path, check_existing=True)
@@ -93,10 +110,10 @@ def _world(scene, look):
 
 def _color(scene, look):
     vs = scene.view_settings
-    if look == "furious":                            # Filmic High Contrast, exposure 0.1, gamma 0.95
+    if look in SKY_LOOKS:                            # Filmic High Contrast, exposure 0.1, gamma 0.95
         try:
             vs.view_transform, vs.look = "Filmic", "High Contrast"
-            vs.exposure, vs.gamma = 0.1, 0.95
+            vs.exposure, vs.gamma = SKY_LOOKS[look][2], 0.95
             return
         except TypeError:
             pass
@@ -119,8 +136,8 @@ def look_and_output(scene, look="dark", aspect="16:9", transparent=True, quality
     preset = look[7:] if look.startswith("preset:") else ""
     _world(scene, "dark" if preset else look)
     _color(scene, "dark" if preset else look)
-    if look == "furious":
-        furious_lights(scene)
+    if look in SKY_LOOKS:
+        furious_lights(scene, look=look)
     if preset:
         from . import extras
         extras.apply_preset(bpy.context, preset, keep_lens=not reframe)
@@ -305,7 +322,7 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     loc, rot, _s = cam.matrix_world.decompose()
     fpp._lights(ctx, target, loc, rot, scale=3.0)
     look_and_output(ctx.scene, look, aspect, transparent, quality, reframe=False)
-    if look == "furious":       # the lights grow with the camera distance; on a face key/rim burn out
+    if look in SKY_LOOKS:       # the lights grow with the camera distance; on a face key/rim burn out
         for name in ("Key", "Rim"):
             obj = bpy.data.objects.get("FAE " + name)
             if obj is not None:
