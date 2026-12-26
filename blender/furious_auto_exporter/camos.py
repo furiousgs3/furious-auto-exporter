@@ -5,6 +5,9 @@ Each camo folder has <camo>.txt with `semantic,image_name` lines. For MW4 (mw7):
   7 -> packed NOG for mask 1,   8 -> packed NOG for mask 2
 Mastery / animated camos also have:
   23 -> flow map (distorts the effect), f -> ramp; their 0 / 1 textures are color gradients.
+Picture camos (Orion Reforged) have a black 0 and glowing pictures instead of gradients:
+  15 -> main picture (also in 1), 16 -> its second color version, 17 / 19 -> extra glow and stars,
+  f -> noise that blends 15 and 16, a -> packed NOG.
 """
 import json
 import os
@@ -52,6 +55,7 @@ def set_name(codename, real):
     _NAMES = None
 
 SEMANTICS = {"0": "color1", "1": "color2", "7": "nog1", "8": "nog2", "f": "fxramp", "23": "fxflow"}
+GLOW_SEMANTICS = {"15": "glow", "16": "glow_alt", "17": "glow_extra", "19": "glow_stars", "f": "glow_blend", "a": "glow_nog"}
 
 
 def guess_root(cast_path):
@@ -74,20 +78,37 @@ def list_camos(root):
 
 def read_camo(root, name):
     folder = os.path.join(root, name)
-    out = {}
+    out, glow = {}, {}
     try:
         with open(os.path.join(folder, name + ".txt"), encoding="utf-8", errors="replace") as fh:
             for line in fh:
                 if "," not in line or line.startswith("semantic"):
                     continue
                 sem, img = line.strip().split(",", 1)
-                key = SEMANTICS.get(sem.replace("unk_semantic_", ""))
+                sem = sem.replace("unk_semantic_", "")
+                key = SEMANTICS.get(sem)
                 path = os.path.join(folder, img + ".png")
+                if sem in GLOW_SEMANTICS and os.path.isfile(path):
+                    glow[GLOW_SEMANTICS[sem]] = path
                 if key and os.path.isfile(path):
                     out[key] = path
     except OSError:
         pass
+    # the same picture as color 2 and as glow: it is a picture to show, not a gradient to sample
+    if "fxflow" in out and glow.get("glow") and _same_file(glow["glow"], out.get("color2")):
+        out.update(glow)
     return out
+
+
+def _same_file(a, b):
+    """True when two textures are the same picture (Saluki saves it once per name)."""
+    try:
+        if not b or os.path.getsize(a) != os.path.getsize(b) or os.path.getsize(a) < 4096:
+            return False
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            return fa.read() == fb.read()
+    except OSError:
+        return False
 
 
 def pretty(name):

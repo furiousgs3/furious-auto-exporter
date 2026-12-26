@@ -8,7 +8,7 @@ import bpy
 
 GROUP = "FAE Weapon"
 UV_GROUP = "FAE Camo UV"
-GROUP_VERSION = 3
+GROUP_VERSION = 4
 CAMO_UV_MAP = "map2"
 
 
@@ -87,6 +87,8 @@ def weapon_group():
         _socket(g, f"Camo {i} Color", "INPUT", C, (0.5, 0.5, 0.5, 1))
         _socket(g, f"Camo {i} NOG", "INPUT", C, (0.5, 0.5, 1, 1))
         _socket(g, f"Camo {i} NOG Alpha", "INPUT", F, 0.5, 0, 1)
+    _socket(g, "Camo Glow", "INPUT", C, (0, 0, 0, 1))
+    _socket(g, "Camo Glow Strength", "INPUT", F, 0.0, 0, 50)
     _socket(g, "BSDF", "OUTPUT", "NodeSocketShader")
 
     b = _Builder(g)
@@ -117,6 +119,10 @@ def weapon_group():
     base.inputs["Factor"].default_value = 1.0
     b.link(col, base.inputs["A"]); b.link(ao, base.inputs["B"])
     b.link(base.outputs["Result"], bsdf.inputs["Base Color"])
+
+    # Glowing pictures of a camo (Orion Reforged), only under the camo masks
+    b.link(I["Camo Glow"], bsdf.inputs["Emission Color"])
+    b.link(b.math("MULTIPLY", I["Camo Glow Strength"], cover, loc=(-300, 550)), bsdf.inputs["Emission Strength"])
 
     # Metal comes from the weapon albedo alpha; under the camo it is "Camo Metal" (paint = 0)
     metal = b.math("MULTIPLY", I["Albedo Alpha"], I["Metal From Alpha"], loc=(-700, 50))
@@ -335,6 +341,10 @@ def apply_camo(mat, camo):
         nt.nodes.remove(n)
     uv = nt.nodes.new("ShaderNodeGroup"); uv.node_tree = camo_uv_group(); uv.label = "Camo UV"
     uv.location = (-1300, -900)
+    if "Camo Glow Strength" in grp.inputs:
+        grp.inputs["Camo Glow Strength"].default_value = 0.0
+        if camo.get("glow"):
+            return _glow_camo(nt, grp, uv, camo)
     fx = camo_fx_group() if camo.get("fxflow") else None
     fx_node = None
     if fx:
@@ -367,6 +377,66 @@ def apply_camo(mat, camo):
     grp.inputs["Camo Amount"].default_value = 1.0
     if "Camo Metal" in grp.inputs:
         grp.inputs["Camo Metal"].default_value = 1.0 if fx_node is not None else 0.0
+    return True
+
+
+GLOW_STRENGTH = 3.0          # the pictures are dark (mean 0.03): this makes them read in daylight
+
+
+def _glow_camo(nt, grp, uv, camo):
+    """Picture camos: the nebula and its second color version blended by a noise, plus stars, glowing on a
+    glossy black base."""
+    def tex(key, label, y, non_color=False, scale=1.0):
+        img = _image(camo[key], non_color) if camo.get(key) else None
+        if img is None:
+            return None
+        t = _tex(nt, img, "camo " + label, (-900, y))
+        vec = uv.outputs["Vector"]
+        if scale != 1.0:
+            sc = nt.nodes.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.label = "camo scale"
+            sc.location = (-1100, y); sc.inputs["Scale"].default_value = scale
+            nt.links.new(vec, sc.inputs[0]); vec = sc.outputs[0]
+        nt.links.new(vec, t.inputs["Vector"])
+        return t
+
+    def mix(a, b, fac, blend, y):
+        m = nt.nodes.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = blend; m.label = "camo mix"
+        m.location = (-500, y)
+        if isinstance(fac, float):
+            m.inputs[0].default_value = fac
+        else:
+            nt.links.new(fac, m.inputs[0])
+        nt.links.new(a, m.inputs[6]); nt.links.new(b, m.inputs[7])
+        return m.outputs[2]
+
+    main = tex("glow", "glow", -900)
+    if main is None:
+        return False
+    col = main.outputs["Color"]
+    alt, noise = tex("glow_alt", "glow alt", -1180), tex("glow_blend", "glow blend", -1460, True)
+    if alt is not None:
+        fac = 0.5
+        if noise is not None:
+            rng = nt.nodes.new("ShaderNodeMapRange"); rng.label = "camo blend"; rng.location = (-650, -1460)
+            rng.interpolation_type = "SMOOTHSTEP"
+            rng.inputs["From Min"].default_value, rng.inputs["From Max"].default_value = 0.35, 0.65
+            nt.links.new(noise.outputs["Color"], rng.inputs["Value"]); fac = rng.outputs["Result"]
+        col = mix(col, alt.outputs["Color"], fac, "MIX", -1000)
+    for key, label, y, scale in (("glow_extra", "glow extra", -1740, 1.0), ("glow_stars", "glow stars", -2020, 2.0)):
+        t = tex(key, label, y, scale=scale)
+        if t is not None:
+            col = mix(col, t.outputs["Color"], 1.0, "ADD", y)
+    nt.links.new(col, grp.inputs["Camo Glow"])
+    grp.inputs["Camo Glow Strength"].default_value = GLOW_STRENGTH
+    nog = tex("glow_nog", "nog", -2300, True)
+    for i in (1, 2):
+        grp.inputs[f"Camo {i} Color"].default_value = (0.004, 0.003, 0.006, 1)
+        if nog is not None:
+            nt.links.new(nog.outputs["Color"], grp.inputs[f"Camo {i} NOG"])
+            nt.links.new(nog.outputs["Alpha"], grp.inputs[f"Camo {i} NOG Alpha"])
+    grp.inputs["Camo Amount"].default_value = 1.0
+    if "Camo Metal" in grp.inputs:
+        grp.inputs["Camo Metal"].default_value = 0.0
     return True
 
 
@@ -418,6 +488,8 @@ def remove_camo(mat):
     for n in [n for n in nt.nodes if n.label.startswith("camo") or n.label == "Camo UV"]:
         nt.nodes.remove(n)
     grp.inputs["Camo Amount"].default_value = 0.0
+    if "Camo Glow Strength" in grp.inputs:
+        grp.inputs["Camo Glow Strength"].default_value = 0.0
     if "Camo Metal" in grp.inputs:
         grp.inputs["Camo Metal"].default_value = 0.0
     return True
