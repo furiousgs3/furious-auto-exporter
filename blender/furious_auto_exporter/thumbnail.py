@@ -27,6 +27,14 @@ def render_file(cast_path, out_png, width=768, height=320, samples=24, kind="wea
         bpy.data.objects.remove(o)
     for c in (cast_path if isinstance(cast_path, (list, tuple)) else [cast_path]):
         importer.import_cast(bpy.context, c)
+    if kind == "character":                 # the bind pose holds the arms up: let them hang
+        from . import stances
+        for arm in [o for o in scene.objects if o.type == "ARMATURE"]:
+            for bone, deg in (("j_shoulder_le", -48.0), ("j_shoulder_ri", 48.0)):
+                if bone in arm.pose.bones:
+                    stances._turn(arm.pose.bones[bone], "X", deg)
+                    bpy.context.view_layer.update()
+            stances._follow(bpy.context, arm)
     meshes = [o for o in scene.objects if o.type == "MESH"]
     if not meshes:
         raise RuntimeError("nothing to render")
@@ -36,11 +44,8 @@ def render_file(cast_path, out_png, width=768, height=320, samples=24, kind="wea
     center = (lo + hi) / 2
     aspect = width / height
     if kind == "character":
-        # Shoulders are wider than the chest is deep: look along the shallow axis, from the front
-        # (CoD characters face +X).
-        along = 1 if size.x <= size.y else 0
-        side = Vector((-1, 0, 0)) if along == 1 else Vector((0, -1, 0))
-        width_ = size[along]
+        # CoD characters face +X.
+        side, width_ = Vector((-1, 0, 0)), size.y      # from the front, whatever the arms do
     else:
         # The barrel runs along the longest horizontal axis; look at the gun from the side.
         along = 0 if size.x >= size.y else 1
@@ -55,7 +60,8 @@ def render_file(cast_path, out_png, width=768, height=320, samples=24, kind="wea
     cam = bpy.data.objects.new("FAE Thumb", cam_data)
     scene.collection.objects.link(cam)
     cam.location = center - side * dist
-    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Z").to_euler()
+    # a camera's up is its local Y (looking along a horizontal line, "Z" rolls the picture 90 degrees)
+    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y" if kind == "character" else "Z").to_euler()
     cam_data.clip_end = dist * 3
     scene.camera = cam
 
@@ -105,6 +111,14 @@ def turntable_file(cast_path, out_dir, frames=36, width=960, height=540, camo=""
     for o in list(scene.objects):
         bpy.data.objects.remove(o)
     cols, _built = importer.import_cast(bpy.context, cast_path)
+    if kind == "character":                 # the bind pose holds the arms up: let them hang
+        from . import stances
+        for arm in [o for o in scene.objects if o.type == "ARMATURE"]:
+            for bone, deg in (("j_shoulder_le", -48.0), ("j_shoulder_ri", 48.0)):
+                if bone in arm.pose.bones:
+                    stances._turn(arm.pose.bones[bone], "X", deg)
+                    bpy.context.view_layer.update()
+            stances._follow(bpy.context, arm)
     meshes = [o for o in scene.objects if o.type == "MESH"]
     if not meshes:
         raise RuntimeError("nothing to render")
