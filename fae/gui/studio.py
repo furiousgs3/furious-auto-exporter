@@ -256,9 +256,20 @@ class StudioPage(QWidget):
         for w in (self.op_caption, self.operator, self.stance_caption, self.stance):
             w.setVisible(char)
         self.camera.setEnabled(not char)
-        if char and self.aspect.checkedId() == 0:
-            self.aspect.button(3).setChecked(True)          # 4:5 suits a standing figure
+        if char:
+            self._fpp_pose = self.pose.currentData()
+            self._auto_aspect = self.aspect.checkedId() == 0
+            if self._auto_aspect:
+                self.aspect.button(3).setChecked(True)      # 4:5 suits a standing figure
+        elif getattr(self, "_auto_aspect", False):
+            self._auto_aspect = False
+            if self.aspect.checkedId() == 3:
+                self.aspect.button(0).setChecked(True)      # back to the first-person 16:9
         self._fill_poses()
+        if not char and getattr(self, "_fpp_pose", None):
+            i = self.pose.findData(self._fpp_pose)
+            if i >= 0:
+                self.pose.setCurrentIndex(i)
 
     def refresh(self):
         """Re-reads the library, camos, arms and animations (called when the page opens)."""

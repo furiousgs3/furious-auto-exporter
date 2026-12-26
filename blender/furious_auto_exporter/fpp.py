@@ -599,6 +599,7 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     root = bpy.data.objects.get(ROOT_NAME)
     if root is None:
         root = bpy.data.objects.new(ROOT_NAME, None)
+    if root.name not in sc.objects:                 # a second scene (new build in an open Blender)
         sc.collection.objects.link(root)
     root.scale = (0.01, 0.01, 0.01)          # centimeters -> meters
     shader.set_skin_scale(arms.children_recursive, 0.01)
@@ -749,6 +750,7 @@ def build_pose_scene(context, pose_id):
     root = bpy.data.objects.get(ROOT_NAME)
     if root is None:
         root = bpy.data.objects.new(ROOT_NAME, None)
+    if root.name not in sc.objects:                 # a second scene (new build in an open Blender)
         sc.collection.objects.link(root)
     root.scale = (0.01, 0.01, 0.01)
     shader.set_skin_scale(arms.children_recursive, 0.01)

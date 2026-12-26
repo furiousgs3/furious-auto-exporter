@@ -45,6 +45,7 @@ def apply_stance(context, body, stance, frame=1):
     if not turns:
         return 0.0
     pbs = body.pose.bones
+    rest_low = _lowest(context, body)
     rest_floor = min(body.data.bones[n].head_local.z for n in _FEET if n in body.data.bones)
     for name, axis, deg in turns:
         if name in pbs:
@@ -58,6 +59,12 @@ def apply_stance(context, body, stance, frame=1):
     if root is not None and abs(drop) > 1e-3:
         root.matrix = Matrix.Translation(Vector((0, 0, -drop))) @ root.matrix
         context.view_layer.update()
+    if root is not None and stance != "kneel":       # soles, not joints, on the floor (tilted feet)
+        gap = _lowest(context, body) - rest_low
+        if abs(gap) > 0.2:
+            root.matrix = Matrix.Translation(Vector((0, 0, -gap))) @ root.matrix
+            context.view_layer.update()
+            drop += gap
     _follow(context, body)
     for pb in pbs:
         if pb.name in {t[0] for t in turns} or pb.name == "j_mainroot":
@@ -77,3 +84,21 @@ def _follow(context, body):
         world = body.matrix_world @ body.pose.bones[root.name].matrix @ root.matrix_local.inverted()
         fpp._parent_to_bone(child, body, root.name, world)
     context.view_layer.update()
+
+
+def _lowest(context, body):
+    """Lowest point of the body's skin as posed now, in armature space (cm)."""
+    dg = context.evaluated_depsgraph_get()
+    inv = body.matrix_world.inverted()
+    low = None
+    for o in body.children:
+        if o.type != "MESH":
+            continue
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        m = inv @ o.matrix_world
+        z = min((m @ v.co).z for v in me.vertices) if len(me.vertices) else None
+        ev.to_mesh_clear()
+        if z is not None:
+            low = z if low is None else min(low, z)
+    return low if low is not None else 0.0

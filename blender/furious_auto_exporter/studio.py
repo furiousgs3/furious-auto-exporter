@@ -32,7 +32,7 @@ FURIOUS_LIGHTS = (("Key", 12.0, 0.4, (1.0, 1.0, 1.0), (-0.171, 0.398, 0.354)),
 SKY_LOOKS = {
     "furious": (FURIOUS_HDRI, 1.3, 0.1, ((1.0, None), (1.0, None), (1.0, None))),
     "sunset": ("venice_sunset", 1.0, 0.2, ((0.8, (1.0, 0.72, 0.45)), (1.2, (1.0, 0.6, 0.35)), (1.0, None))),
-    "night": ("satara_night", 2.5, 0.9, ((0.35, (0.65, 0.75, 1.0)), (1.3, (0.55, 0.7, 1.0)), (1.0, None))),
+    "night": ("satara_night", 0.6, -0.2, ((0.25, (0.6, 0.72, 1.0)), (0.9, (0.5, 0.65, 1.0)), (1.0, None))),
     "interior": ("brown_photostudio_02", 1.0, 0.0, ((0.6, (1.0, 0.95, 0.88)), (0.6, None), (1.0, None))),
     "darkstudio": ("", 0.0, 0.3, ((1.0, None), (1.4, (0.85, 0.9, 1.0)), (1.0, None))),
 }
@@ -271,7 +271,7 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     importer.import_cast(ctx, body_path)
     if head_path:
         importer.import_cast(ctx, head_path)
-    body = max((o for o in bpy.data.objects if o.type == "ARMATURE" and o not in arms_objs
+    body = max((o for o in set(bpy.data.objects) - before if o.type == "ARMATURE" and o not in arms_objs
                 and "j_spine4" in o.data.bones and "j_gun" in o.data.bones),
                key=lambda o: len(o.data.bones))
     root = bpy.data.objects.new("FAE Character", None)
@@ -335,7 +335,21 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
             obj = bpy.data.objects.get("FAE " + name)
             if obj is not None:
                 obj.data.energy *= CHARACTER_LIGHT
+    if ctx.scene.render.engine == "CYCLES":           # a floor that only takes shadows: no floating
+        from . import stances
+        soles = (body.matrix_world @ Vector((0, 0, stances._lowest(ctx, body)))).z
+        _shadow_floor(ctx, soles)
     return {"bones": n, "weapon": weapon.name, "scene": ctx.scene.name}
+
+
+def _shadow_floor(context, z):
+    me = bpy.data.meshes.new("FAE Shadow Floor")
+    r = 20.0
+    me.from_pydata([(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)], [], [(0, 1, 2, 3)])
+    floor = bpy.data.objects.new("FAE Shadow Floor", me)
+    context.scene.collection.objects.link(floor)
+    floor.is_shadow_catcher = True
+    return floor
 
 
 def finish(context, m, video=False):
@@ -416,7 +430,8 @@ def compare_camos(context, m, out_path, hold=1.5, fade=0.4, fps=30):
         if prev is not None:
             _effect(strips, f"fade{i}", "CROSS", 3, start, overlap, prev, im)
         prev = im
-        t = _effect(strips, f"name{i}", "TEXT", 4, start + (overlap if i else 0), step - (overlap if i else 0))
+        last = overlap if i == len(shots) - 1 else 0
+        t = _effect(strips, f"name{i}", "TEXT", 4, start + (overlap if i else 0), step - (overlap if i else 0) + last)
         t.text = name
         t.font_size = max(24, ry // 13)          # in pixels of the full-size frame
         t.location = (0.5, 0.08)

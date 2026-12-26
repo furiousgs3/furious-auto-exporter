@@ -80,12 +80,14 @@ def _flash_mesh(name, length=0.16, radius=0.05):
 
 def _casing_mesh(name, length=0.045, radius=0.0048):
     me = bpy.data.meshes.new(name)
-    n = 10
+    n = 24
     verts = [(x, radius * math.cos(2 * math.pi * k / n), radius * math.sin(2 * math.pi * k / n))
              for x in (0.0, length) for k in range(n)]
     faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
     faces += [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
     me.from_pydata(verts, [], faces)
+    for poly in me.polygons[:n]:                      # round sides, flat ends
+        poly.use_smooth = True
     mat = bpy.data.materials.get("FAE Brass") or bpy.data.materials.new("FAE Brass")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
