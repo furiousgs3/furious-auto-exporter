@@ -250,6 +250,8 @@ def build_material(mat, textures):
         tex = _tex(nt, img, key, (-400, y)); y -= 300
         nt.links.new(tex.outputs["Color"], grp.inputs[sock])
         nt.links.new(tex.outputs["Alpha"], grp.inputs[sock + " Alpha"])
+        if key == "albedo":                     # vest materials have hashed names: any kind
+            y = _print_layer(nt, tex, grp, textures, y)
     for key, sock in (("lbm1", "Mask 1"), ("lbm2", "Mask 2")):
         img = _image(textures[key], True) if key in textures else None
         if img is not None:
@@ -259,6 +261,28 @@ def build_material(mat, textures):
     if kind != "weapon":
         _character(mat, grp, out, textures, kind, y)
     return mat
+
+
+def _print_layer(nt, albedo, grp, textures, y):
+    """A team logo printed over the albedo (CDL vests): its color where its mask is, on the second UV map."""
+    if "lbm1" in textures or not textures.get("layer_color") or not textures.get("layer_mask"):
+        return y
+    col_img, mask_img = _image(textures["layer_color"], False), _image(textures["layer_mask"], True)
+    if col_img is None or mask_img is None:
+        return y
+    uv = nt.nodes.new("ShaderNodeUVMap"); uv.uv_map = CAMO_UV_MAP; uv.location = (-700, y)
+    uv.label = "print UV"
+    col = _tex(nt, col_img, "print color", (-400, y)); y -= 300
+    mask = _tex(nt, mask_img, "print mask", (-400, y)); y -= 300
+    for t in (col, mask):
+        nt.links.new(uv.outputs["UV"], t.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.label = "print"
+    mix.location = (-150, 300)
+    nt.links.new(mask.outputs["Color"], mix.inputs[0])
+    nt.links.new(albedo.outputs["Color"], mix.inputs[6])
+    nt.links.new(col.outputs["Color"], mix.inputs[7])
+    nt.links.new(mix.outputs[2], grp.inputs["Albedo"])
+    return y
 
 
 def _blend(mat, mode):

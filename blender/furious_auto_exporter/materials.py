@@ -9,7 +9,10 @@ material's texture list as `semantic,image_name`. For MW4 (mw7) weapons:
 import os
 
 SEMANTICS = {"47": "albedo", "48": "nog", "61": "lbm1", "71": "lbm2", "a": "damage", "12": "decal",
-             "4a": "opacity", "4e": "sss"}
+             "4a": "opacity", "4e": "sss", "57": "layer_color", "5a": "layer_mask"}
+# Character print layers (CDL team logos on vests): 57 = the print's color, 5a = where it goes, both on
+# the second UV map. Velcro and shirts use 57/5a too, as tiling fabric under a 61 region mask: those
+# have a real 61 image (read as lbm1), so a print is only a 57 + 5a pair without one.
 # Characters (heads, from rex_head_mp_dallas_1_1):
 #   4a -> grayscale opacity (hair cards, eyebrows, eyelashes); on eyes it is the iris mask
 #   4e -> skin scatter color (red, alpha = amount); on hair cards it repeats the albedo
