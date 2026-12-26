@@ -12,6 +12,9 @@ GROUP_VERSION = 3
 CAMO_UV_MAP = "map2"
 
 
+SKIN_SSS = "FAE Skin SSS"
+SSS_CM = 0.4                 # light goes ~4 mm into skin, in the models' centimeters
+
 def _socket(group, name, in_out, kind, default=None, lo=None, hi=None):
     s = group.interface.new_socket(name=name, in_out=in_out, socket_type=kind)
     if default is not None:
@@ -276,7 +279,8 @@ def _character(mat, grp, out, textures, kind, y):
         if img is not None:
             tex = _tex(nt, img, "sss", (-400, y))
             sss = nt.nodes.new("ShaderNodeSubsurfaceScattering"); sss.location = (100, -250)
-            sss.inputs["Scale"].default_value = 0.4          # models are in centimeters
+            sss.name = SKIN_SSS
+            sss.inputs["Scale"].default_value = SSS_CM          # models are in centimeters
             sss.inputs["Radius"].default_value = (1.0, 0.35, 0.2)
             alb = next((n for n in nt.nodes if n.type == "TEX_IMAGE" and n.name == "albedo"), None)
             nt.links.new((alb or tex).outputs["Color"], sss.inputs["Color"])
@@ -411,3 +415,16 @@ def remove_camo(mat):
     if "Camo Metal" in grp.inputs:
         grp.inputs["Camo Metal"].default_value = 0.0
     return True
+
+
+def set_skin_scale(objects, scene_scale):
+    """Skin scattering depth for objects scaled by scene_scale (Studio shrinks cm models to meters:
+    0.01). Set, not multiplied, so building a scene twice doesn't shrink it again."""
+    for ob in objects:
+        if ob.type != "MESH":
+            continue
+        for mat in ob.data.materials:
+            if mat and mat.node_tree:
+                node = mat.node_tree.nodes.get(SKIN_SSS)
+                if node:
+                    node.inputs["Scale"].default_value = SSS_CM * scene_scale

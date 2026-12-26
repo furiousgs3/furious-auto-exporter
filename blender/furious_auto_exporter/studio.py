@@ -3,7 +3,7 @@ and render it as a still or a video. Used by the launcher through the live link,
 background Blender (blender -b) for one-click renders."""
 import os
 import bpy
-from . import fpp, importer
+from . import fpp, importer, shader
 
 ASPECTS = {"16:9": (3840, 2160), "9:16": (2160, 3840), "1:1": (2160, 2160), "4:5": (2160, 2700)}
 
@@ -251,6 +251,7 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     root = bpy.data.objects.new("FAE Character", None)
     ctx.scene.collection.objects.link(root)
     root.scale = (0.01, 0.01, 0.01)                   # centimeters -> meters
+    shader.set_skin_scale(bpy.data.objects, 0.01)
     body.parent = root
     cols, _b = importer.import_cast(ctx, weapon_path)
     weapon = next(o for c in cols for o in c.all_objects if o.type == "ARMATURE")

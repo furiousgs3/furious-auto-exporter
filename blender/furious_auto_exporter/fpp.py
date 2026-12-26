@@ -16,7 +16,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
-from . import castfile
+from . import castfile, shader
 
 ANIM = 0x6D696E61       # "anim"
 CURVE = 0x76727563      # "curv"
@@ -491,6 +491,7 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
         root = bpy.data.objects.new(ROOT_NAME, None)
         sc.collection.objects.link(root)
     root.scale = (0.01, 0.01, 0.01)          # centimeters -> meters
+    shader.set_skin_scale(arms.children_recursive, 0.01)
     arms.parent, arms.matrix_parent_inverse = root, Matrix()
     arms.location, arms.rotation_euler = (0, 0, 0), (0, 0, 0)
 
@@ -640,6 +641,7 @@ def build_pose_scene(context, pose_id):
         root = bpy.data.objects.new(ROOT_NAME, None)
         sc.collection.objects.link(root)
     root.scale = (0.01, 0.01, 0.01)
+    shader.set_skin_scale(arms.children_recursive, 0.01)
     arms.parent, arms.matrix_parent_inverse = root, Matrix()
     arms.location, arms.rotation_euler = (0, 0, 0), (0, 0, 0)
     n, posed = apply_pose(arms, pose)
