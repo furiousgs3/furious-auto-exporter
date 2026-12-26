@@ -2,6 +2,7 @@
 and render it as a still or a video. Used by the launcher through the live link, and by a
 background Blender (blender -b) for one-click renders."""
 import os
+import re
 import bpy
 from . import fpp, importer, shader
 
@@ -234,6 +235,11 @@ def build(context, arms_path, weapon_path, anim_path, camo="", camera="game", lo
         shift = info["shift"]
     else:
         info = fpp.build_scene(ctx, anim_path, roll=roll, ads=ads, **cam)
+        if re.search(r"_fire(_ads)?(_last)?\.cast$", str(anim_path)):     # shots: flash and casings
+            from . import fire
+            _arms, weapon = fpp.find_rigs(ctx)
+            if weapon is not None:
+                info["shots"] = fire.add_effects(ctx, weapon)
     ctx.scene.camera.data.shift_x, ctx.scene.camera.data.shift_y = shift
     look_and_output(ctx.scene, look, aspect, transparent, quality)
     info.update(scene=ctx.scene.name, camo_materials=camo_done)
