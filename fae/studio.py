@@ -55,6 +55,9 @@ def ensure_hdri(msg, timeout=60):
     except Exception:
         part.unlink(missing_ok=True)
         return None
+# full character: how the body stands (the arms and weapon keep the animation's pose)
+STANCES = (("standing", "Standing"), ("ready", "Wide stance"), ("stride", "Walking"), ("crouch", "Crouching"),
+           ("kneel", "Kneeling"))
 ASPECTS = ("16:9", "9:16", "1:1", "4:5")
 
 # words in an animation name -> what to call it; the first match wins
@@ -179,13 +182,14 @@ def studio_msg(arms, weapon, anim, camo="", camera="furious", look="furious", as
 
 
 def character_msg(body, head, arms, weapon, anim, camo="", look="furious", aspect="4:5", transparent=True,
-                  quality="final", angle=35.0):
+                  quality="final", angle=35.0, stance="standing"):
     anim = str(anim)
     if anim.endswith(ADS):
         anim = anim[:-len(ADS)]
     return {"cmd": "character", "body": str(body), "head": str(head or ""), "arms": str(arms),
             "weapon": str(weapon), "anim": anim, "camo": camo or "", "look": look, "aspect": aspect,
-            "transparent": bool(transparent), "quality": quality, "angle": float(angle)}
+            "transparent": bool(transparent), "quality": quality, "angle": float(angle),
+            "stance": stance}
 
 
 def character_parts(files):

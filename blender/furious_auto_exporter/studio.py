@@ -247,7 +247,7 @@ def build(context, arms_path, weapon_path, anim_path, camo="", camera="game", lo
 
 
 def build_character(context, body_path, head_path, arms_path, weapon_path, anim_path, camo="", look="dark",
-                    aspect="4:5", transparent=True, quality="final", angle=35.0):
+                    aspect="4:5", transparent=True, quality="final", angle=35.0, stance="standing"):
     """The whole operator holding the weapon: the first-person animation poses the arms rig, and the
     pose is moved onto the body (arms, hands and weapon relative to the chest). Camera in front,
     turned by angle degrees."""
@@ -289,6 +289,8 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     ctx.scene.frame_start, ctx.scene.frame_end = 1, 1 + int(max(frames or [0]))
     ctx.scene.frame_set(1)
     ctx.view_layer.update()
+    from . import stances
+    stances.apply_stance(ctx, body, stance)           # legs first: the arms follow the chest after
     n = fpp.transfer_pose(arms, body)
     wroot = next(b for b in weapon.data.bones if b.parent is None)
     fpp.apply_anim(weapon, anim, rate, skip={wroot.name}, name="FAE Weapon Pose")
@@ -355,7 +357,7 @@ def run(context, m, out_path, video=False):
     if m["cmd"] == "character":
         build_character(context, m["body"], m.get("head", ""), m["arms"], m["weapon"], m["anim"], camo=m["camo"],
                         look=m["look"], aspect=m["aspect"], transparent=m["transparent"], quality=m["quality"],
-                        angle=m.get("angle", 35.0))
+                        angle=m.get("angle", 35.0), stance=m.get("stance", "standing"))
     else:
         build(context, m["arms"], m["weapon"], m["anim"], camo=m["camo"], camera=m["camera"], look=m["look"],
               aspect=m["aspect"], transparent=m["transparent"], quality=m["quality"], ads=m.get("ads", False))

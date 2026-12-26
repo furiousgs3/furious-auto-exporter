@@ -221,6 +221,10 @@ ES = {
     "Seconds per camo": "Segundos por camo",
     "Sunset": "Atardecer", "Night": "Noche", "Interior (photo studio)": "Interior (estudio de foto)",
     "Dark studio (soft backdrop)": "Estudio oscuro (fondo suave)",
+    "STANCE": "POSTURA", "Standing": "De pie", "Wide stance": "Piernas abiertas", "Walking": "Caminando",
+    "Crouching": "Agachado", "Kneeling": "Hincado",
+    "How the operator stands: the arms and weapon keep the pose you pick below":
+        "Cómo está parado el operador: brazos y arma mantienen la pose que elijas abajo",
     "None of those weapons has exported animations yet.": "Ninguna de esas armas tiene animaciones exportadas todavía.",
     "Share": "Compartir", "Post the last render to your Discord channel": "Publica el último render en tu canal de Discord",
     "Share to Discord": "Compartir en Discord", "Change Discord channel...": "Cambiar canal de Discord...",

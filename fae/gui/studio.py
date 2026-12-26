@@ -82,6 +82,13 @@ class StudioPage(QWidget):
         self.operator.setToolTip("Skins from your Exports library (body and head)")
         lay.addWidget(self.op_caption)
         lay.addWidget(self.operator)
+        self.stance_caption = label("STANCE", "lbl")
+        self.stance = QComboBox()
+        self.stance.setToolTip("How the operator stands: the arms and weapon keep the pose you pick below")
+        for key, text in studio.STANCES:
+            self.stance.addItem(text, key)
+        lay.addWidget(self.stance_caption)
+        lay.addWidget(self.stance)
         self.arms = self._combo(lay, "ARMS", "First-person arms: an operator's rex_vm_arms_* or the default viewhands")
         self.pose = self._combo(lay, "POSE", "The weapon's animations you exported with Saluki")
         self.pose_hint = label("", "muted", wrap=True)
@@ -246,7 +253,7 @@ class StudioPage(QWidget):
 
     def _subject_changed(self):
         char = self.character_mode()
-        for w in (self.op_caption, self.operator):
+        for w in (self.op_caption, self.operator, self.stance_caption, self.stance):
             w.setVisible(char)
         self.camera.setEnabled(not char)
         if char and self.aspect.checkedId() == 0:
@@ -424,7 +431,7 @@ class StudioPage(QWidget):
             return studio.character_msg(op["body"], op["head"], op.get("arms") or self.arms.currentData(),
                                         w["path"], self.pose.currentData(), self.camo.currentData() or "",
                                         self.look.currentData(), aspect, self.transparent.isChecked(),
-                                        self.quality.currentData())
+                                        self.quality.currentData(), stance=self.stance.currentData())
         return studio.studio_msg(self.arms.currentData(), w["path"], self.pose.currentData(),
                                  self.camo.currentData() or "", self.camera.currentData(), self.look.currentData(),
                                  aspect, self.transparent.isChecked(), self.quality.currentData())
