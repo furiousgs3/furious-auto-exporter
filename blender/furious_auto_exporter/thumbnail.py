@@ -111,14 +111,6 @@ def turntable_file(cast_path, out_dir, frames=36, width=960, height=540, camo=""
     for o in list(scene.objects):
         bpy.data.objects.remove(o)
     cols, _built = importer.import_cast(bpy.context, cast_path)
-    if kind == "character":                 # the bind pose holds the arms up: let them hang
-        from . import stances
-        for arm in [o for o in scene.objects if o.type == "ARMATURE"]:
-            for bone, deg in (("j_shoulder_le", -48.0), ("j_shoulder_ri", 48.0)):
-                if bone in arm.pose.bones:
-                    stances._turn(arm.pose.bones[bone], "X", deg)
-                    bpy.context.view_layer.update()
-            stances._follow(bpy.context, arm)
     meshes = [o for o in scene.objects if o.type == "MESH"]
     if not meshes:
         raise RuntimeError("nothing to render")
