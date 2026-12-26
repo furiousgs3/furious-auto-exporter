@@ -37,6 +37,9 @@ def furious_hdri():
     return ""
 
 
+CHARACTER_LIGHT = 0.25          # key/rim strength for the whole character (faces burn at full)
+
+
 def furious_lights(scene, target=None):
     """Moves the FAE key / rim / fill lights to the Furious layout around the camera's subject."""
     from mathutils import Vector
@@ -302,6 +305,11 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     loc, rot, _s = cam.matrix_world.decompose()
     fpp._lights(ctx, target, loc, rot, scale=3.0)
     look_and_output(ctx.scene, look, aspect, transparent, quality, reframe=False)
+    if look == "furious":       # the lights grow with the camera distance; on a face key/rim burn out
+        for name in ("Key", "Rim"):
+            obj = bpy.data.objects.get("FAE " + name)
+            if obj is not None:
+                obj.data.energy *= CHARACTER_LIGHT
     return {"bones": n, "weapon": weapon.name, "scene": ctx.scene.name}
 
 

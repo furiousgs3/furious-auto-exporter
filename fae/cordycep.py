@@ -126,11 +126,8 @@ class CordycepSession:
     def close(self):
         if not self.running:
             return
-        # Cordycep has no "exit" command: unload everything and end the process.
-        try:
-            self.send("deinit", timeout=60)
-        except Exception:
-            pass
+        # Cordycep has no "exit" command. Windows logged 0xc0000005 crashes on close after "deinit", so end
+        # the process directly: it holds nothing that needs saving.
         self.proc.terminate()
         try:
             self.proc.wait(timeout=10)

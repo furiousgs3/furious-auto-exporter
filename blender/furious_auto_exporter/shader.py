@@ -13,7 +13,7 @@ CAMO_UV_MAP = "map2"
 
 
 SKIN_SSS = "FAE Skin SSS"
-SSS_CM = 0.4                 # light goes ~4 mm into skin, in the models' centimeters
+SSS_CM = 0.2                 # light goes ~2 mm into skin (more turns shadowed fingers red), in the models' centimeters
 
 def _socket(group, name, in_out, kind, default=None, lo=None, hi=None):
     s = group.interface.new_socket(name=name, in_out=in_out, socket_type=kind)
