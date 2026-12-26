@@ -11,6 +11,7 @@ Models are in centimeters; the scene root scales them to meters so light values 
 import math
 import json
 import os
+import re
 import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
@@ -101,6 +102,14 @@ def anim_for_weapon(anim_path, weapon):
         return anim_path
     names = _weapon_names(weapon)
     stem = anim_path[:-5]
+    if "_drum" in names:
+        # a tactical reload carries the old and the new drum in one hand: two 9 cm drums 7 cm apart
+        # overlap and look glued to the glove. The empty reload drops the old one first (one at a time).
+        m = re.search(r"_reload(_fast)?(_xmaglrg)?$", stem)
+        if m:
+            empty = stem[:m.start()] + "_reload_empty" + (m.group(1) or "") + "_xmaglrg.cast"
+            if os.path.isfile(empty):
+                return empty
     for token, suffixes in _MAG_ANIMS:
         if f"_{token}" in names:
             for suf in suffixes:
@@ -293,6 +302,107 @@ def _depth(tree, pts, d):
         if loc is not None and nor.dot(q - loc) < 0:
             n, total = n + 1, total + dist
     return n, total
+
+
+def _finger_points(depsgraph, arms, bones):
+    """World positions of the vertices that mostly follow the given finger bones."""
+    pts = []
+    for o in arms.children:
+        if o.type != "MESH":
+            continue
+        idx = {g.index for g in o.vertex_groups if g.name in bones}
+        if not idx:
+            continue
+        ev = o.evaluated_get(depsgraph)
+        me = ev.to_mesh()
+        for v, ev_v in zip(o.data.vertices, me.vertices):
+            if sum(g.weight for g in v.groups if g.group in idx) > 0.5:
+                pts.append(o.matrix_world @ ev_v.co)
+        ev.to_mesh_clear()
+    return pts
+
+
+def settle_grip(context, arms, weapon, max_push=0.012):
+    """The pose is made for a pistol grip; a thicker grip (a rifle stock wrist) sinks into the right
+    palm. Moves the weapon square to its barrel by the smallest step that frees the hand.
+    Returns the centimeters moved."""
+    depsgraph = context.evaluated_depsgraph_get()
+    tree = _weapon_bvh(depsgraph, weapon)
+    pts = _hand_points(depsgraph, arms, "ri")
+    if tree is None or not pts:
+        return 0.0
+    n0, cost0 = _depth(tree, pts, Vector())
+    if n0 <= 5 or cost0 / n0 < 0.003:      # the grip it was made for: skin only touching
+        return 0.0
+    fwd = (weapon.matrix_world.to_quaternion() @ Vector((1, 0, 0))).normalized()
+    up = Vector((0, 0, 1)) - fwd * fwd.z
+    up.normalize()
+    left = fwd.cross(up)
+    dirs = [math.cos(t) * left + math.sin(t) * up for t in (math.radians(a) for a in range(0, 360, 30))]
+    price = cost0 * 0.15 / 0.005
+    best = (Vector(), cost0)
+    for i in range(1, 7):
+        r = max_push * i / 6
+        for d in dirs:
+            _n, cost = _depth(tree, pts, d * r)
+            if cost + price * r < best[1] + price * best[0].length:
+                best = (d * r, cost)
+    if best[0].length == 0:
+        return 0.0
+    weapon.matrix_world = Matrix.Translation(-best[0]) @ weapon.matrix_world   # the hand moves by d = weapon by -d
+    context.view_layer.update()
+    return round(best[0].length * 100, 2)
+
+
+def relax_fingers(context, arms, weapon, side="ri", frame=1, step=3.0, max_open=30.0, tolerance=0.0015):
+    """Opens the fingers that sink into the weapon (a thick stock wrist instead of a pistol grip), a few
+    degrees at a time around the joint's bending axis, until they rest on the surface. Keys the result."""
+    dg = context.evaluated_depsgraph_get()
+    tree = _weapon_bvh(dg, weapon)
+    if tree is None:
+        return {}
+    opened = {}
+    for finger in ("index", "mid", "ring", "pinky"):     # an opened thumb reads as a broken one
+        joints = [f"j_{finger}_{side}_{i}" for i in (1, 2, 3) if f"j_{finger}_{side}_{i}" in arms.pose.bones]
+        if not joints:
+            continue
+        def score():
+            context.view_layer.update()
+            pts = _finger_points(context.evaluated_depsgraph_get(), arms, set(joints))
+            n, t = _depth(tree, pts, Vector())
+            return (t / n if n else 0.0), n
+        depth, n = score()
+        if depth <= tolerance or n < 3:
+            continue
+        moves = [Quaternion((0, 0, 1), math.radians(step * sg)) for sg in (1, -1)]
+        total = 0.0
+        while total < max_open and depth > tolerance and n >= 3:
+            best = None
+            for q in moves:
+                for j in joints[:2]:
+                    pb = arms.pose.bones[j]
+                    pb.rotation_mode = "QUATERNION"
+                    pb.rotation_quaternion = pb.rotation_quaternion @ q
+                d2, n2 = score()
+                if best is None or d2 * n2 < best[1] * best[2]:
+                    best = (q, d2, n2)
+                for j in joints[:2]:
+                    pb = arms.pose.bones[j]
+                    pb.rotation_quaternion = pb.rotation_quaternion @ q.inverted()
+            q, d2, n2 = best
+            if d2 * n2 >= depth * n:
+                break
+            for j in joints[:2]:
+                pb = arms.pose.bones[j]
+                pb.rotation_quaternion = pb.rotation_quaternion @ q
+            moves = [q]                 # keep opening the same way
+            total, depth, n = total + step, d2, n2
+        if total:
+            opened[finger] = total
+            for j in joints[:2]:
+                arms.pose.bones[j].keyframe_insert("rotation_quaternion", frame=frame)
+    context.view_layer.update()
+    return opened
 
 
 def _two_bone_ik(arms, upper, lower, end, target, rotation=None):
@@ -666,6 +776,8 @@ def build_pose_scene(context, pose_id):
         _parent_to_bone(weapon, arms, hand, world)
         tidy_weapon(context, weapon, [1])
         settle_hands(context, arms, weapon)
+        settle_grip(context, arms, weapon)
+        relax_fingers(context, arms, weapon, "ri")
 
     cam = bpy.data.objects.get("FAE FPP Camera")
     if cam is None:
