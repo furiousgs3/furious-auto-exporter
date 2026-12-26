@@ -155,3 +155,8 @@ Python 3 + PySide6 for the GUI (packaged as an .exe with PyInstaller).
 - [Saluki](https://github.com/echo000/saluki-releases) by echo000 and dest1yo
 - [Cast](https://github.com/dtzxporter/Cast) by DTZxPorter
 - [cod-name-db](https://github.com/echo000/cod-name-db) by echo000
+
+## License
+[GPL-3.0-or-later](LICENSE), the launcher and the Blender add-on. The bundled fonts (Inter and Space Grotesk)
+keep their own OFL license (`assets/fonts`). No game files are included: Call of Duty and its assets belong to
+Activision, and this is a fan project with no relation to them.
