@@ -437,7 +437,7 @@ def fit_grip(context, arms, weapon, max_pitch=40.0, step=4.0):
             if loc is not None and nor.dot(q - loc) < 0:
                 pen += d
         rest = sum(min(tree.find_nearest(inv @ p, 0.05)[3] or 0.05, 0.05) for p in fingers)
-        return pen * 20 / len(palm) + rest / len(fingers)
+        return pen * 40 / len(palm) + rest / len(fingers)
 
     base = cost(Matrix())
     best = (base, 0.0, 0.0)
@@ -452,6 +452,43 @@ def fit_grip(context, arms, weapon, max_pitch=40.0, step=4.0):
     weapon.matrix_world = move(best[1], best[2]) @ weapon.matrix_world
     context.view_layer.update()
     return best[1], best[2]
+
+
+def place_index(context, arms, weapon, side="ri", reach=0.027, step=4.0, frame=1):
+    """Turns the index finger at its knuckle so its tip rests about `reach` from the trigger's pivot
+    (where it sits on a pistol grip) without going into the trigger or its guard. Keys the result."""
+    trig = weapon.pose.bones.get("j_trigger")
+    joints = [f"j_index_{side}_{i}" for i in (1, 2, 3) if f"j_index_{side}_{i}" in arms.pose.bones]
+    dg = context.evaluated_depsgraph_get()
+    tree = _weapon_bvh(dg, weapon)
+    if trig is None or len(joints) < 3 or tree is None:
+        return None
+    target = (weapon.matrix_world @ trig.matrix).to_translation()
+    pb = arms.pose.bones[joints[0]]
+    pb.rotation_mode = "QUATERNION"
+    start = pb.rotation_quaternion.copy()
+
+    def cost():
+        context.view_layer.update()
+        pts = _finger_points(context.evaluated_depsgraph_get(), arms, {joints[2]})
+        if not pts:
+            return 1e9
+        tip = sum(pts, Vector()) / len(pts)
+        n, depth = _depth(tree, pts + _finger_points(context.evaluated_depsgraph_get(), arms, {joints[1]}), Vector())
+        return abs((tip - target).length - reach) + depth * 40 / max(1, len(pts))
+
+    best = (cost(), start)
+    for curl in range(-8, 9):
+        for spread in range(-5, 6):
+            q = start @ Quaternion((0, 0, 1), math.radians(curl * step)) @ Quaternion((0, 1, 0), math.radians(spread * step))
+            pb.rotation_quaternion = q
+            c = cost()
+            if c < best[0]:
+                best = (c, q)
+    pb.rotation_quaternion = best[1]
+    pb.keyframe_insert("rotation_quaternion", frame=frame)
+    context.view_layer.update()
+    return best[0]
 
 
 def close_fingers(context, arms, weapon, side="ri", frame=1, step=3.0, max_close=60.0, gap=0.003):
@@ -866,6 +903,7 @@ def build_pose_scene(context, pose_id):
     context.view_layer.update()
 
     hand = "j_wrist_ri" if "j_wrist_ri" in arms.pose.bones else None
+    arms_frame = arms.matrix_world.copy()           # where the camera is framed from
     if weapon is not None and hand:
         wroot = next(b for b in weapon.data.bones if b.parent is None)
         # the grip relative to the right hand in the saved pose, carried over to this rig's hand
@@ -882,10 +920,18 @@ def build_pose_scene(context, pose_id):
         _parent_to_bone(weapon, arms, hand, world)
         tidy_weapon(context, weapon, [1])
         settle_hands(context, arms, weapon)
-        fit_grip(context, arms, weapon)
+        before = weapon.matrix_world.copy()
+        turned = fit_grip(context, arms, weapon) != (0.0, 0.0)
         settle_grip(context, arms, weapon)
+        if turned:
+            # the weapon keeps its framing: the arms turn around it instead (the camera stays put below)
+            move = weapon.matrix_world @ before.inverted()
+            root.matrix_world = move.inverted() @ root.matrix_world
+            context.view_layer.update()
         relax_fingers(context, arms, weapon, "ri")
         close_fingers(context, arms, weapon, "ri")
+        if turned:
+            place_index(context, arms, weapon)
 
     cam = bpy.data.objects.get("FAE FPP Camera")
     if cam is None:
@@ -900,7 +946,7 @@ def build_pose_scene(context, pose_id):
     shift = Matrix()
     if hand and hand in pose["bones"]:   # arm models with other lengths: keep the hand where it was framed
         shift = Matrix.Translation(arms.pose.bones[hand].matrix.to_translation() - Vector(pose["bones"][hand]["loc"]))
-    cam.matrix_world = arms.matrix_world @ shift @ _mat(c)
+    cam.matrix_world = arms_frame @ shift @ _mat(c)
     cam.scale = (100.0, 100.0, 100.0)       # undo the arms' cm scale so the camera stays unscaled
     sc.camera = cam
     context.view_layer.update()
