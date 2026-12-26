@@ -113,6 +113,7 @@ class MainWindow(QMainWindow):
         self.studio.render_clicked.connect(self.studio_render)
         self.studio.series_clicked.connect(self.studio_series)
         self.studio.share_clicked.connect(self.share_discord)
+        self.studio.weapon_files_wanted.connect(self.load_weapon_files)
 
         self.setup = None
         self.link = LinkWatcher(self)
@@ -554,6 +555,17 @@ class MainWindow(QMainWindow):
             pass
         self.exports.load()
         self.stack.setCurrentWidget(self.exports)
+
+    def load_weapon_files(self, codename):
+        """Loads a weapon's fastfiles in the launcher's Cordycep (in the background) so Saluki shows
+        its models and animations after Load Game."""
+        cord = self.cordycep
+        if not (cord and cord.isRunning()):
+            self.studio.log.appendPlainText("Cordycep isn't running from the launcher. In your Cordycep "
+                                            f"window type: loadwc *{codename.split('_', 1)[-1]}*")
+            return
+        import threading
+        threading.Thread(target=lambda: cord.load_weapon(codename), daemon=True).start()
 
     def export_picture(self, entry):
         key = entry.get("picture_key") or entry.get("codename")

@@ -52,7 +52,7 @@ ES = {
     "Blender could not render": "Blender no pudo renderizar",
     "Render cancelled": "Render cancelado",
     "Saved": "Guardado", "Cancel": "Cancelar", "Cancelled": "Cancelado", "Cancelling...": "Cancelando...", "Done": "Listo",
-    "Language": "Idioma", "Too old": "Muy viejo",
+    "Language": "Idioma", "Working...": "Trabajando...", "Too old": "Muy viejo",
     "Language: the launcher restarts in the other language": "Idioma: el launcher se reinicia en el otro idioma",
     # weapons
     "Search by in-game name or codename (Nightshade, spier9)": "Busca por nombre del juego o codename (Nightshade, spier9)",
@@ -376,7 +376,7 @@ def install(app):
         def eventFilter(self, obj, ev):
             if ev.type() == QEvent.Polish and not obj.property("fae_tr"):
                 obj.setProperty("fae_tr", True)
-                if isinstance(obj, (QLabel, QAbstractButton)) and obj.text():
+                if isinstance(obj, (QLabel, QAbstractButton)) and callable(obj.text) and obj.text():
                     new = t(obj.text())
                     if new != obj.text():
                         obj.setText(new)

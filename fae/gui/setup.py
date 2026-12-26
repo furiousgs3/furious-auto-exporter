@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QFi
 from . import theme
 from .widgets import label, title, button, card, logo_pixmap, restyle
 from .workers import Job
+from .. import discover
 from .. import blender
 from ..cordycep import CordycepSession
 
@@ -128,7 +129,7 @@ class SetupPage(QWidget):
         self.sal_path = PathRow(cfg.saluki_exe, "Saluki (Saluki.exe)")
         self.sal.lay.addWidget(self.sal_path)
         self.sal.lay.addWidget(label("Export folder the launcher watches", "muted"))
-        default_exp = str(Path(cfg.saluki_exe).parent / "exported_files")
+        default_exp = str(Path(cfg.saluki_exe).parent / "exported_files") if cfg.saluki_exe else ""
         self.exp_path = PathRow(cfg.export_dir or default_exp)
         self.sal.lay.addWidget(self.exp_path)
         self.sal.lay.addWidget(label("Recommended Saluki settings: Cast models, PNG images in material folders, "
@@ -161,8 +162,26 @@ class SetupPage(QWidget):
 
         for row in (self.game_path, self.cord_path, self.sal_path, self.exp_path):
             row.changed.connect(self.validate)
+        self._sal_last = self.sal_path.text()
+        self.sal_path.changed.connect(self._saluki_changed)
         self.bl.set_status("Looking for Blender...", "wait")
         self.run(lambda job: blender.find_blenders(), self.got_blenders)
+        self.run(lambda job: discover.find_all(self.cfg), self.got_found, lambda _m: None)
+        self.validate()
+
+    def _saluki_changed(self):
+        """The export folder follows Saluki while it is the default one next to Saluki.exe."""
+        old_default = str(Path(self._sal_last).parent / "exported_files") if self._sal_last else ""
+        exp = self.exp_path.text()
+        if not exp or exp == old_default.rstrip("\\/") or not Path(exp).is_absolute():
+            self.exp_path.edit.setText(str(Path(self.sal_path.text()).parent / "exported_files"))
+        self._sal_last = self.sal_path.text()
+
+    def got_found(self, found):
+        """Fills in the game, Cordycep and Saluki found on this PC (only where the path was missing)."""
+        for key, row in (("game_dir", self.game_path), ("saluki_exe", self.sal_path), ("cordycep_dir", self.cord_path)):
+            if found.get(key):
+                row.edit.setText(found[key])
         self.validate()
 
     # -- jobs ----------------------------------------------------------------
@@ -228,7 +247,8 @@ class SetupPage(QWidget):
                                        "ok" if cexe.is_file() else "bad"))
         sexe = Path(self.sal_path.text())
         sal_ok = sexe.is_file() and sexe.suffix.lower() == ".exe"
-        exp_ok = Path(self.exp_path.text()).is_dir()
+        exp = Path(self.exp_path.text())
+        exp_ok = exp.is_dir() or (exp.name.lower() == "exported_files" and exp.parent.is_dir())  # made on finish
         ok.append(self.sal.set_status("Ready" if sal_ok and exp_ok else
                                       "Saluki.exe not found" if not sal_ok else "Check the export folder",
                                       "ok" if sal_ok and exp_ok else "bad" if not sal_ok else "wait"))
@@ -253,6 +273,10 @@ class SetupPage(QWidget):
 
     def install_and_finish(self):
         self.apply()
+        try:
+            self.cfg.saluki_export_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
         exe = self.selected_blender()
         if not exe:
             self.finished.emit()

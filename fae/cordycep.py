@@ -68,8 +68,22 @@ class CordycepSession:
     def list_loaded(self):              return self.send("listloaded")
 
     def dump(self, game_exe, timeout=3600):
-        """Dumps the game exe (game and Steam must be closed). Starts Cordycep just for this."""
-        return self.start_raw(["dump", str(game_exe)], timeout)
+        """Dumps the game exe (game and Steam must be closed). Starts Cordycep just for this and
+        closes it after, so the next start loads the game with the new dump."""
+        seen = []
+        log = self.on_output
+        self.on_output = lambda line: (seen.append(line), log(line))
+        try:
+            return self.start_raw(["dump", str(game_exe)], timeout)
+        except CordycepError:
+            # some builds quit by themselves once the dump is written: that is a success if it said
+            # something first (a silent code 0 means another Cordycep was already open)
+            if self.proc is not None and self.proc.returncode == 0 and any(l.strip() for l in seen):
+                return "\n".join(seen)
+            raise
+        finally:
+            self.on_output = log
+            self.close()
 
     def _wait_prompt(self, timeout):
         start, buf, pending = time.monotonic(), b"", b""

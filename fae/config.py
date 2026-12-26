@@ -9,9 +9,9 @@ def config_path() -> Path:
 
 @dataclass
 class Config:
-    game_dir: str = r"X:\Games\steamapps\common\Call of Duty HQ"   # HQ root, no trailing slash
-    cordycep_dir: str = r"X:\COD 3D\ToolsMW4\S1R\Cordycep-2.9.6.0"
-    saluki_exe: str = r"X:\COD 3D\ToolsMW4\S1R\Saluki.exe"
+    game_dir: str = ""              # Call of Duty HQ root (no trailing slash); Setup finds it
+    cordycep_dir: str = ""          # Cordycep-x.y.z folder (has Cordycep.CLI.exe)
+    saluki_exe: str = ""            # Saluki.exe
     handler: str = "mw7"            # MW4 multiplayer
     locale_prefix: str = "eng_"
     extra_load_patterns: list = field(default_factory=list)  # e.g. ["*camo*"]

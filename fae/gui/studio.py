@@ -43,6 +43,7 @@ class StudioPage(QWidget):
     render_clicked = Signal(dict, str, bool)   # message, output file, video
     series_clicked = Signal(list, bool)        # [(message, output file)], video
     share_clicked = Signal(str, bool)          # file, pick a new Discord channel first
+    weapon_files_wanted = Signal(str)          # codename: load its game files so Saluki lists its animations
 
     def __init__(self, cfg):
         super().__init__()
@@ -353,9 +354,11 @@ class StudioPage(QWidget):
     def _copy_search(self):
         w = self.weapon.currentData()
         if w:
+            self.weapon_files_wanted.emit(w["codename"])   # the animations live in the weapon's fastfiles
             QGuiApplication.clipboard().setText(studio.anim_search(w["codename"]))
             self.log.appendPlainText("Copied: " + studio.anim_search(w["codename"]) + "\nIn Saluki paste it in the "
-                                     "search box, select all and press Export Selected. The poses show up here "
+                                     "search box (press Load Game first if Saluki was already open), select all and press "
+                                     "Export Selected. The poses show up here "
                                      "by themselves.")
             try:
                 from .. import saluki
