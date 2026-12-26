@@ -405,6 +405,110 @@ def relax_fingers(context, arms, weapon, side="ri", frame=1, step=3.0, max_open=
     return opened
 
 
+def fit_grip(context, arms, weapon, max_pitch=40.0, step=4.0):
+    """The pose holds a pistol grip; a rifle stock wrist (PPSH-41...) sits at another angle behind the
+    trigger. Turns the weapon around its trigger (and nudges it up or down) to the place where the
+    right hand's fingers rest on it without going in. Returns (degrees, centimeters) moved."""
+    trig = weapon.pose.bones.get("j_trigger")
+    dg = context.evaluated_depsgraph_get()
+    tree = _weapon_bvh(dg, weapon)
+    if trig is None or tree is None:
+        return 0.0, 0.0
+    curl = {f"j_{f}_ri_{i}" for f in ("mid", "ring", "pinky") for i in (2, 3)}
+    fingers = _finger_points(dg, arms, curl)
+    palm = _hand_points(dg, arms, "ri")
+    if not fingers or not palm:
+        return 0.0, 0.0
+    fingers, palm = fingers[::3], palm[::4]
+    pivot = (weapon.matrix_world @ trig.matrix).to_translation()
+    axis = (weapon.matrix_world.to_quaternion() @ Vector((0, 1, 0))).normalized()
+    up = (weapon.matrix_world.to_quaternion() @ Vector((0, 0, 1))).normalized()
+
+    def move(deg, cm):
+        return (Matrix.Translation(up * cm / 100) @ Matrix.Translation(pivot)
+                @ Matrix.Rotation(math.radians(deg), 4, axis) @ Matrix.Translation(-pivot))
+
+    def cost(m):
+        inv = m.inverted()                          # moving the weapon = moving the hand the other way
+        pen = 0.0
+        for p in palm:
+            q = inv @ p
+            loc, nor, _i, d = tree.find_nearest(q, 0.05)
+            if loc is not None and nor.dot(q - loc) < 0:
+                pen += d
+        rest = sum(min(tree.find_nearest(inv @ p, 0.05)[3] or 0.05, 0.05) for p in fingers)
+        return pen * 20 / len(palm) + rest / len(fingers)
+
+    base = cost(Matrix())
+    best = (base, 0.0, 0.0)
+    n = int(max_pitch / step)
+    for i in range(-n, n + 1):
+        for cm in (-1.5, -0.75, 0.0, 0.75, 1.5):
+            c = cost(move(i * step, cm))
+            if c < best[0]:
+                best = (c, i * step, cm)
+    if best[0] > base * 0.7:                        # the grip it was made for: leave it
+        return 0.0, 0.0
+    weapon.matrix_world = move(best[1], best[2]) @ weapon.matrix_world
+    context.view_layer.update()
+    return best[1], best[2]
+
+
+def close_fingers(context, arms, weapon, side="ri", frame=1, step=3.0, max_close=60.0, gap=0.003):
+    """Curls the fingers that float off the weapon (a slim stock wrist instead of a pistol grip) until
+    they touch it without going in. Keys the result. Returns {finger: degrees}."""
+    dg = context.evaluated_depsgraph_get()
+    tree = _weapon_bvh(dg, weapon)
+    if tree is None:
+        return {}
+    closed = {}
+    for finger in ("mid", "ring", "pinky"):
+        joints = [f"j_{finger}_{side}_{i}" for i in (1, 2, 3) if f"j_{finger}_{side}_{i}" in arms.pose.bones]
+        if not joints:
+            continue
+
+        def state():
+            context.view_layer.update()
+            pts = _finger_points(context.evaluated_depsgraph_get(), arms, set(joints))
+            if not pts:
+                return 1.0, 0
+            dist = min(tree.find_nearest(p, 1.0)[3] or 1.0 for p in pts)
+            return dist, _depth(tree, pts, Vector())[0]
+
+        def turn(q):
+            for j in joints:
+                pb = arms.pose.bones[j]
+                pb.rotation_mode = "QUATERNION"
+                pb.rotation_quaternion = pb.rotation_quaternion @ q
+
+        dist, inside = state()
+        if dist <= gap or inside:
+            continue
+        # closing is the turn that brings the finger nearer the weapon
+        q = Quaternion((0, 0, 1), math.radians(step))
+        turn(q)
+        d_plus, _n = state()
+        turn(q.inverted())
+        if d_plus > dist:
+            q = q.inverted()
+        total = 0.0
+        while total < max_close:
+            turn(q)
+            d2, n2 = state()
+            if n2 >= 3:                 # went in: one step back and stop
+                turn(q.inverted())
+                break
+            total += step
+            if d2 <= gap:
+                break
+        if total:
+            closed[finger] = total
+            for j in joints:
+                arms.pose.bones[j].keyframe_insert("rotation_quaternion", frame=frame)
+    context.view_layer.update()
+    return closed
+
+
 def _two_bone_ik(arms, upper, lower, end, target, rotation=None):
     """Moves the end bone's head to target (armature space) by turning upper and lower in the plane
     the arm already bends in; the end bone keeps its orientation."""
@@ -778,8 +882,10 @@ def build_pose_scene(context, pose_id):
         _parent_to_bone(weapon, arms, hand, world)
         tidy_weapon(context, weapon, [1])
         settle_hands(context, arms, weapon)
+        fit_grip(context, arms, weapon)
         settle_grip(context, arms, weapon)
         relax_fingers(context, arms, weapon, "ri")
+        close_fingers(context, arms, weapon, "ri")
 
     cam = bpy.data.objects.get("FAE FPP Camera")
     if cam is None:
