@@ -89,6 +89,28 @@ def _weapon_names(weapon):
     return " ".join(names).lower()
 
 
+# Magazine-specific versions of an animation (<anim>_drum.cast, <anim>_xmag.cast): the plain reload is
+# made for the standard magazine, so with a drum the hand closes on air.
+_MAG_ANIMS = (("drum", ("drum", "xmag")), ("xmag", ("xmag",)), ("smag", ("smag",)))
+
+
+def anim_for_weapon(anim_path, weapon):
+    """The version of the animation made for the weapon's magazine, when it was exported; else the same."""
+    if weapon is None or not anim_path.endswith(".cast"):
+        return anim_path
+    names = _weapon_names(weapon)
+    stem = anim_path[:-5]
+    for token, suffixes in _MAG_ANIMS:
+        if f"_{token}" in names:
+            for suf in suffixes:
+                if stem.endswith("_" + suf):
+                    return anim_path
+                if os.path.isfile(f"{stem}_{suf}.cast"):
+                    return f"{stem}_{suf}.cast"
+            break
+    return anim_path
+
+
 def hand_pose_file(anim_path, weapon):
     """The left-hand pose that fits the weapon's barrel/grip, next to the animation, or None."""
     folder, base = os.path.split(anim_path)
@@ -107,29 +129,84 @@ def hand_pose_file(anim_path, weapon):
     return os.path.join(folder, best) if best else None
 
 
-def layer_pose(anim, extra):
-    """Adds a pose on top of an animation (rotation = animation @ pose, offsets summed)."""
+def _anim_matrix(arm, anim, name, frame):
+    """A bone's matrix in armature space at a frame of an animation, without touching the scene."""
+    m, bone = Matrix(), arm.data.bones[name]
+    while bone is not None:
+        loc, rot, _ = _rest_local(bone).decompose()
+        curves = anim.get(bone.name, {})
+        if curves and bone.name in _MW4_REST:
+            loc = _MW4_REST[bone.name].copy()
+        if curves.get("rq") and curves["rq"][2]:
+            x, y, z, w = _sample(curves["rq"], frame)
+            rot = Quaternion((w, x, y, z))
+        for i, k in enumerate(("tx", "ty", "tz")):
+            if curves.get(k) and curves[k][2]:
+                v = _sample(curves[k], frame)
+                loc[i] = v if curves[k][0] == "absolute" else loc[i] + v
+        m = Matrix.LocRotScale(loc, rot, None) @ m
+        bone = bone.parent
+    return m
+
+
+def hold_weights(arms, anim, anim_path):
+    """How much the left hand is on its hold, per frame: 1 within 2 cm of where the idle keeps it on
+    the gun, 0 from 10 cm away (hand on the magazine or the bolt), smooth in between."""
+    last = int(max([f for c in anim.values() for k in c.values() for f in k[1]] or [0]))
+    wrist, hand = "j_wrist_le", "j_gun" if "j_gun" in arms.data.bones else "tag_weapon_right"
+    if wrist not in arms.data.bones or hand not in arms.data.bones:
+        return [1.0] * (last + 1)
+
+    def hold(a, f):
+        return (_anim_matrix(arms, a, hand, f).inverted() @ _anim_matrix(arms, a, wrist, f)).to_translation()
+
+    folder, base = os.path.split(anim_path)
+    idle = None
+    for f in sorted(os.listdir(folder)):
+        for end in ("_idle.cast", "_idle_non_loop.cast"):
+            if f.endswith(end) and base.startswith(f[:-len(end)] + "_"):
+                idle = os.path.join(folder, f)
+    rest = hold(read_anim(idle)[0] if idle else anim, 0)
+    out = []
+    for f in range(last + 1):
+        t = min(1.0, max(0.0, ((hold(anim, f) - rest).length - 2.0) / 8.0))
+        out.append(1.0 - t * t * (3.0 - 2.0 * t))
+    return out
+
+
+def layer_pose(anim, extra, weights=(1.0,)):
+    """Adds a pose on top of an animation (rotation = animation @ pose, offsets summed), scaled by
+    a weight per frame."""
     out = dict(anim)
+    frames = list(range(len(weights)))
     for bone, curves in extra.items():
         if bone not in anim:
             continue
         base = dict(anim[bone])
-        frames = sorted({f for c in base.values() for f in c[1]}) or [0]
         if "rq" in curves and "rq" in base:
             x, y, z, w = _sample(curves["rq"], 0)
             c = Quaternion((w, x, y, z))
             vals = []
             for f in frames:
                 bx, by, bz, bw = _sample(base["rq"], f)
-                q = Quaternion((bw, bx, by, bz)) @ c
+                q = Quaternion((bw, bx, by, bz)) @ Quaternion().slerp(c, weights[f])
                 vals.append((q.x, q.y, q.z, q.w))
             base["rq"] = (base["rq"][0], frames, vals)
         for k in ("tx", "ty", "tz"):
             if k in curves and k in base:
                 d = _sample(curves[k], 0)
-                base[k] = (base[k][0], frames, [_sample(base[k], f) + d for f in frames])
+                base[k] = (base[k][0], frames, [_sample(base[k], f) + d * weights[f] for f in frames])
         out[bone] = base
     return out
+
+
+def fit_left_hand(arms, weapon, anim, anim_path):
+    """The animation with the game's left-hand pose for this weapon's barrel/grip on top, and that
+    pose's path (None when the weapon has none)."""
+    path = hand_pose_file(anim_path, weapon) if weapon is not None else None
+    if not path:
+        return anim, None
+    return layer_pose(anim, read_anim(path)[0], hold_weights(arms, anim, anim_path)), path
 
 
 def apply_anim(arm_obj, anim, rate=30.0, skip=(), name="FAE Pose"):
@@ -404,6 +481,7 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     arms, weapon = find_rigs(context)
     if arms is None:
         raise RuntimeError("Import first-person arms first (an armature with tag_view)")
+    anim_path = anim_for_weapon(anim_path, weapon)
     anim, rate = read_anim(anim_path)
     sc = context.scene
 
@@ -415,8 +493,7 @@ def build_scene(context, anim_path, lens=21.5, pitch=0.0, yaw=0.0, offset=(0.0, 
     arms.parent, arms.matrix_parent_inverse = root, Matrix()
     arms.location, arms.rotation_euler = (0, 0, 0), (0, 0, 0)
 
-    hand_pose = hand_pose_file(anim_path, weapon) if weapon is not None else None
-    arm_anim = layer_pose(anim, read_anim(hand_pose)[0]) if hand_pose else anim
+    arm_anim, hand_pose = fit_left_hand(arms, weapon, anim, anim_path)
     n = apply_anim(arms, arm_anim, rate, name=os.path.splitext(os.path.basename(anim_path))[0])
     frames = [f for c in anim.values() for k in c.values() for f in k[1]]
     sc.frame_start, sc.frame_end = 1, 1 + int(max(frames or [0]))

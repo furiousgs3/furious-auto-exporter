@@ -250,8 +250,10 @@ def build_character(context, body_path, head_path, arms_path, weapon_path, anim_
     body.parent = root
     cols, _b = importer.import_cast(ctx, weapon_path)
     weapon = next(o for c in cols for o in c.all_objects if o.type == "ARMATURE")
+    anim_path = fpp.anim_for_weapon(anim_path, weapon)
     anim, rate = fpp.read_anim(anim_path)
-    fpp.apply_anim(arms, anim, rate, name="FAE Arms Pose")
+    arm_anim, _pose = fpp.fit_left_hand(arms, weapon, anim, anim_path)
+    fpp.apply_anim(arms, arm_anim, rate, name="FAE Arms Pose")
     frames = [f for c in anim.values() for k in c.values() for f in k[1]]
     ctx.scene.frame_start, ctx.scene.frame_end = 1, 1 + int(max(frames or [0]))
     ctx.scene.frame_set(1)
