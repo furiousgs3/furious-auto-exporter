@@ -63,6 +63,12 @@ def _run(msg):
         ctx = bpy.context
         cols, built = importer.import_cast(ctx, path)
         reply = {"ok": True, "collections": [c.name for c in cols], "shaders": built}
+        scale = float(msg.get("scale") or 0)
+        if scale > 0:
+            # scale the top objects (the armature carries the meshes); position scales with them
+            for o in {o for c in cols for o in c.all_objects if o.parent is None}:
+                o.scale = [v * scale for v in o.scale]
+                o.location = o.location * scale
         camo = msg.get("camo")
         if camo:
             # apply only to what we just imported

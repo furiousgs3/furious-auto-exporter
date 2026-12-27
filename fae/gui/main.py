@@ -580,18 +580,19 @@ class MainWindow(QMainWindow):
             return
         files, camo = entry.get("files", []), entry.get("camo") or None
         exe = self.cfg.blender_exe
+        scale = blender.WEAPON_SCALE if entry.get("kind") == "weapon" else None
 
         def work(job):
             if link.ping():
                 for i, f in enumerate(files):
-                    reply = link.send_model(f, camo if i == 0 else None)
+                    reply = link.send_model(f, camo if i == 0 else None, scale)
                     if not reply.get("ok"):
                         raise RuntimeError(reply.get("error", "Blender refused the model"))
                 return "Sent to your open Blender"
             b = exe or (blender.find_blenders() or [(None, None)])[0][0]
             if not b:
                 raise RuntimeError("No Blender found. Pick one in Settings.")
-            blender.open_with_model(b, files, camo)
+            blender.open_with_model(b, files, camo, scale)
             return "Opening Blender..."
         self.overlay.start("Opening " + entry.get("name", "") + " in Blender", "")
         self.job = Job(work, self)

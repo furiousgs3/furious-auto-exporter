@@ -178,7 +178,7 @@ def auto_flow(job, cfg, files, names):
         job.say(f"Merged {len(parts)} {w.get('name') or code} parts")
         history.add("weapon", w.get("name") or code, [str(out)], code, w.get("class", ""))
         res["weapons"].append({"codename": code, "path": str(out), "weapon": w})
-        if send and link.send_model(out, None).get("ok"):
+        if send and link.send_model(out, None, blender.WEAPON_SCALE).get("ok"):
             res["sent"] += 1
     for skin, parts in groups["characters"].items():
         parts = sorted(parts, key=lambda p: ("_body_" not in p.name, "_head_" not in p.name))
@@ -300,7 +300,7 @@ def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe):
         return {"path": str(out)}
     job.step(3, "Sending to Blender")
     if link.ping():
-        reply = link.send_model(out, camo)
+        reply = link.send_model(out, camo, blender.WEAPON_SCALE)
         if not reply.get("ok"):
             raise RuntimeError(reply.get("error", "Blender refused the model"))
         job.say(f"Blender imported it ({reply.get('shaders', 0)} shaders"
@@ -309,7 +309,7 @@ def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe):
         exe = blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
         if not exe:
             raise RuntimeError("No Blender found. Pick one in Settings.")
-        blender.open_with_model(exe, out, camo)
+        blender.open_with_model(exe, out, camo, blender.WEAPON_SCALE)
         job.say("Opening Blender with the model...")
     job.step(4, "Done")
     return {"path": str(out)}

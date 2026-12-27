@@ -123,18 +123,31 @@ def install_addon(exe, zip_path=None):
 ADDON_MODULE = "bl_ext.user_default.furious_auto_exporter"
 
 
-def open_with_model(exe, cast_path, camo=None):
+# Weapons come in centimetres; this is the scale COD rigs and FPP setups in Blender use.
+WEAPON_SCALE = 0.011
+
+
+def open_with_model(exe, cast_path, camo=None, scale=None):
     """Starts a new Blender that imports the model (and camo) through the add-on once it is ready.
     cast_path can be a list (a character's body, head and arms). Used when no linked Blender is running."""
     paths = cast_path if isinstance(cast_path, (list, tuple)) else [cast_path]
     msgs = [{"cmd": "import", "path": str(p)} for p in paths]
     if camo:
         msgs[0]["camo"] = camo
+    for m in msgs:
+        if scale:
+            m["scale"] = scale
     expr = ("import bpy, importlib, json\n"
             "def _fae_go():\n"
-            "    cube = bpy.data.objects.get('Cube')\n"
-            "    if cube and not bpy.data.filepath:\n"
-            "        bpy.data.objects.remove(cube)  # the startup file's default cube\n"
+            "    if not bpy.data.filepath:\n"
+            "        # the startup file's default cube, camera, light and empty Collection\n"
+            "        for n in ('Cube', 'Camera', 'Light'):\n"
+            "            o = bpy.data.objects.get(n)\n"
+            "            if o:\n"
+            "                bpy.data.objects.remove(o)\n"
+            "        c = bpy.data.collections.get('Collection')\n"
+            "        if c and not c.all_objects:\n"
+            "            bpy.data.collections.remove(c)\n"
             f"    link = importlib.import_module({ADDON_MODULE + '.link'!r})\n"
             f"    for m in json.loads({json.dumps(msgs)!r}):\n"
             "        print('FAE:', link._run(m))\n"

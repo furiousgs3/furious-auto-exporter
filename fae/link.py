@@ -32,8 +32,10 @@ def ping():
     return reply.get("blender") if reply.get("ok") else None
 
 
-def send_model(path, camo=None):
+def send_model(path, camo=None, scale=None):
     msg = {"cmd": "import", "path": str(path)}
     if camo:
         msg["camo"] = camo
+    if scale:
+        msg["scale"] = scale
     return send(msg)
