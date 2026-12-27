@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-27",
+  "updated": "2026-12-27T22:01:00Z",
   "game": "mw7 (MW4 / 2026)",
   "source": "github.com/echo000/cod-name-db",
   "weapons": {
@@ -2479,21 +2479,103 @@
       "name": "CSG-35",
       "class": "SMG",
       "attachments": {
-        "mag": [
-          "mag_9p"
-        ],
         "receiver": [
           "rec"
+        ],
+        "handguard": [
+          "guard",
+          "guard_hvy",
+          "guard_lgt",
+          "guard_tac"
+        ],
+        "mag": [
+          "mag",
+          "xmag"
+        ],
+        "muzzle": [
+          "muzzle",
+          "comp_bal",
+          "comp_breach",
+          "comp_flash",
+          "comp_hoz",
+          "comp_vert",
+          "sil_hvy",
+          "sil_lgt",
+          "sil_tac"
+        ],
+        "pgrip": [
+          "pgrip",
+          "pgrip_aim",
+          "pgrip_ass",
+          "pgrip_tac"
+        ],
+        "stock": [
+          "stock",
+          "stock_hvy",
+          "stock_lgt",
+          "stock_tac"
+        ],
+        "underbarrel": [
+          "ub_grip",
+          "ub_grip_ass",
+          "ub_grip_ergo",
+          "ub_grip_tac"
+        ],
+        "other": [
+          "guard_tac_lens"
         ]
       },
-      "blueprints": [],
+      "blueprints": [
+        "v01",
+        "v02",
+        "v03",
+        "v04"
+      ],
       "viewmodel_prefix": "att_rex_vm_sm_fmgolf_",
       "wiki_candidates": [
         "CSG-35"
       ],
       "aliases": [
         "CSG"
-      ]
+      ],
+      "blueprint_parts": {
+        "v01": {
+          "receiver": "rec_v01",
+          "handguard": "guard_tac_v01",
+          "mag": "mag_v01",
+          "muzzle": "comp_hoz_v01",
+          "pgrip": "pgrip_ass_v01",
+          "stock": "stock_tac_v01",
+          "underbarrel": "ub_grip_tac_v01"
+        },
+        "v02": {
+          "receiver": "rec_v0",
+          "handguard": "guard_lgt_v0",
+          "mag": "xmag_v0",
+          "muzzle": "muzzle_v0",
+          "pgrip": "pgrip_ass_v0",
+          "stock": "stock_v0",
+          "underbarrel": "ub_grip_ass_v0"
+        },
+        "v03": {
+          "receiver": "rec_v03",
+          "handguard": "guard_hvy_v03",
+          "mag": "xmag_v03",
+          "muzzle": "comp_vert_v0",
+          "pgrip": "pgrip_ass_v03",
+          "stock": "stock_lgt_v03",
+          "underbarrel": "ub_grip_v0"
+        },
+        "v04": {
+          "receiver": "rec_v0",
+          "handguard": "guard_lgt_v0",
+          "mag": "xmag_v0",
+          "muzzle": "muzzle_v0",
+          "pgrip": "pgrip_ass_v0",
+          "stock": "stock_v0",
+          "underbarrel": "ub_grip_ass_v0"
+        }
+      }
     },
     "sm_mpapa7": {
       "codename": "sm_mpapa7",

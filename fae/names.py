@@ -64,9 +64,9 @@ def learn_parts(weapon, export_dir):
         if not models.is_dir():
             continue
         for d in models.iterdir():
-            n = d.name.lower().split("::")[0]
-            if d.suffix.lower() == ".cast":
-                n = d.stem.lower().split("::")[0]
+            # a blueprint alias "a::b" is written as "a_att_rex_..." in folder names
+            n = (d.stem if d.suffix.lower() == ".cast" else d.name).lower()
+            n = n.split("::")[0].split("_att_rex_")[0]
             n = re.sub(r"_lod\d+$", "", n)
             if not n.startswith(pre) or not n.endswith("_v0"):
                 continue
@@ -74,8 +74,7 @@ def learn_parts(weapon, export_dir):
             if not part:
                 continue
             parts = atts.setdefault(slot_of(part), [])
-            if part not in parts:
+            if part not in parts and not any(part in v for v in atts.values()):
                 parts.append(part)
-                parts.sort()
                 added += 1
     return added
