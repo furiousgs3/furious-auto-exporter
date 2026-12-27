@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-24T22:44:01Z",
+  "updated": "2026-12-27",
   "game": "mw7 (MW4 / 2026)",
   "source": "github.com/echo000/cod-name-db",
   "weapons": {
@@ -142,6 +142,28 @@
           "wiki_image": "Voltspine Kastov762 Blueprint MW4.png"
         }
       }
+    },
+    "ar_cromeo": {
+      "codename": "ar_cromeo",
+      "name": "Cronen Osprey",
+      "class": "Assault Rifle",
+      "attachments": {
+        "mag": [
+          "mag"
+        ],
+        "receiver": [
+          "rec"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_ar_cromeo_",
+      "wiki_candidates": [
+        "Cronen Osprey"
+      ],
+      "aliases": [
+        "Osprey",
+        "Cronen"
+      ]
     },
     "ar_kilo2": {
       "codename": "ar_kilo2",
@@ -2451,6 +2473,27 @@
           "wiki_image": "DevilsDue Warlord Blueprint MW4.png"
         }
       }
+    },
+    "sm_fmgolf": {
+      "codename": "sm_fmgolf",
+      "name": "CSG-35",
+      "class": "SMG",
+      "attachments": {
+        "mag": [
+          "mag_9p"
+        ],
+        "receiver": [
+          "rec"
+        ]
+      },
+      "blueprints": [],
+      "viewmodel_prefix": "att_rex_vm_sm_fmgolf_",
+      "wiki_candidates": [
+        "CSG-35"
+      ],
+      "aliases": [
+        "CSG"
+      ]
     },
     "sm_mpapa7": {
       "codename": "sm_mpapa7",

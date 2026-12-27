@@ -34,12 +34,25 @@ def names(csv_dir):
                 if len(row) >= 2 and row[1].startswith("ui_rex_icon_"):
                     yield row[1][len("ui_rex_icon_"):]
 
+def viewmodel_weapons(csv_dir, least=20):
+    """Weapons that have first-person animations (rex_vm_<class>_<codename>_*) but may still lack a
+    UI icon name in the database (new season weapons such as sm_fmgolf, the CSG-35)."""
+    count = defaultdict(int)
+    for f in sorted(Path(csv_dir).glob("fnv1a_xanims*.csv")):
+        with open(f, newline="", encoding="utf-8", errors="replace") as fh:
+            for row in csv.reader(fh):
+                m = len(row) >= 2 and re.match(r"rex_vm_((?:ar|br|sm|sh|lm|dm|sn|pi|la)_[a-z0-9]+)_", row[1])
+                if m:
+                    count[m.group(1)] += 1
+    return {w for w, n in count.items() if n >= least}
+
+
 def main(csv_dir, out):
     all_names = set(names(csv_dir))
-    weapons = sorted(n[4:] for n in all_names
-                     if n.startswith("wpn_") and re.fullmatch(r"wpn_[a-z]{2}_[a-z0-9_]+", n)
-                     and not re.match(r"wpn_(prog|showcase|color)_", n)
-                     and not n.startswith("wpn_bp_"))
+    weapons = sorted({n[4:] for n in all_names
+                      if n.startswith("wpn_") and re.fullmatch(r"wpn_[a-z]{2}_[a-z0-9_]+", n)
+                      and not re.match(r"wpn_(prog|showcase|color)_", n)
+                      and not n.startswith("wpn_bp_")} | viewmodel_weapons(csv_dir))
     db = {"game": "mw7 (MW4 / 2026)", "source": "github.com/echo000/cod-name-db", "weapons": {}}
     for w in weapons:
         atts = defaultdict(list)
