@@ -258,16 +258,31 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     saluki.copy_to_clipboard(query)
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)
-    job.hint("In Saluki: press Load Game if it was already open, paste (Ctrl+V) in the search box:\n"
-             f"{query}\n\nThen export these {len(missing)} models:\n" + "\n".join(model_names(weapon, missing))
-             + (f"\n\n({len(have)} other parts were already exported.)" if have else ""))
+    def checklist():
+        # every chosen part; the ones already exported get a green check
+        return "\n".join(("✓ " if s in have else "") + n
+                         for s, n in zip(chosen, model_names(weapon, chosen)))
+
+    def hint(first=False):
+        text = ("In Saluki: press Load Game if it was already open, paste (Ctrl+V) in the search box:\n"
+                f"{query}\n\nThen export these {len(chosen) - len(have)} models:\n" + checklist())
+        job.hint(text) if first else job.hinted.emit(text)
+
+    def arrived(p):
+        job.say(f"New file: {Path(p).name}")
+        for s, f in already_exported([p], weapon, missing).items():
+            have.setdefault(s, f)
+        hint()
+
+    hint(first=True)
     found = saluki.wait_for_new_casts(export_dir, before, expected=len(missing),
-                                      on_found=lambda p: job.say(f"New file: {Path(p).name}"),
-                                      should_stop=lambda: job.cancelled)
+                                      on_found=arrived, should_stop=lambda: job.cancelled)
     job.check()
     if not found:
         raise RuntimeError("No .cast files arrived from Saluki")
-    files = pick_files(found, weapon, missing) + [str(f) for f in have.values()]
+    files = [str(f) for f in already_exported(found, weapon, missing).values()] + \
+        [str(f) for s, f in have.items() if s not in missing]
+    files = files or pick_files(found, weapon, missing)
     return _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe)
 
 

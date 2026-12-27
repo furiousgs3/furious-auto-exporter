@@ -107,6 +107,17 @@ class BusyOverlay(QWidget):
         self._fit()
 
     def set_detail(self, text):
+        # Lines starting with "✓ " (parts already exported) are shown in green
+        if "\n✓ " in "\n" + (text or ""):
+            from html import escape
+            from .. import i18n
+            rows = []
+            for line in text.split("\n"):
+                if line.startswith("✓ "):
+                    rows.append(f'<span style="color:{theme.OK}">✓ {escape(line[2:])}</span>')
+                else:
+                    rows.append(escape(i18n.t(line)))
+            text = "<br>".join(rows)
         self.detail.setText(text)
         self.detail.setVisible(bool(text))
         self._fit()
