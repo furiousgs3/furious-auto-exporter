@@ -50,6 +50,22 @@ def _serve(sock):
         threading.Thread(target=_handle, args=(conn,), daemon=True).start()
 
 
+_STARTUP = {"Cube": "MESH", "Camera": "CAMERA", "Light": "LIGHT"}
+
+
+def _clear_startup_scene(context):
+    """An unsaved Blender holding only the startup cube, camera and light: remove them and the
+    empty Collection, so the model lands in a clean scene. Any other scene is left alone."""
+    objs = list(context.scene.objects)
+    if bpy.data.filepath or any(_STARTUP.get(o.name) != o.type for o in objs):
+        return
+    for o in objs:
+        bpy.data.objects.remove(o)
+    col = context.scene.collection.children.get("Collection")
+    if col is not None and not col.all_objects and not col.children:
+        bpy.data.collections.remove(col)
+
+
 def _run(msg):
     from . import importer, camos, shader  # noqa: F401  (camos used through apply_named_camo)
     from . import apply_named_camo
@@ -61,14 +77,19 @@ def _run(msg):
         if not path.lower().endswith(".cast") or not os.path.isfile(path):
             return {"ok": False, "error": "not a .cast file: " + path}
         ctx = bpy.context
+        if msg.get("scale"):
+            _clear_startup_scene(ctx)
         cols, built = importer.import_cast(ctx, path)
         reply = {"ok": True, "collections": [c.name for c in cols], "shaders": built}
         scale = float(msg.get("scale") or 0)
         if scale > 0:
-            # scale the top objects (the armature carries the meshes); position scales with them
+            # scale the top objects (the armature carries the meshes; a head joined to its body
+            # follows it); position scales with them
+            from . import shader
             for o in {o for c in cols for o in c.all_objects if o.parent is None}:
                 o.scale = [v * scale for v in o.scale]
                 o.location = o.location * scale
+            shader.set_skin_scale([o for c in cols for o in c.all_objects], scale)
         camo = msg.get("camo")
         if camo:
             # apply only to what we just imported

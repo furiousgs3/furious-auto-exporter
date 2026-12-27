@@ -188,7 +188,7 @@ def auto_flow(job, cfg, files, names):
         bodies = [p for p in parts if "_vm_arms_" not in p.name] or parts
         if send:
             for p in bodies:
-                res["sent"] += bool(link.send_model(p, None).get("ok"))
+                res["sent"] += bool(link.send_model(p, None, blender.WEAPON_SCALE).get("ok"))
     return res
 
 
@@ -346,7 +346,7 @@ def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
     job.step(3, "Sending to Blender")
     if link.ping():
         for f in lod0:
-            reply = link.send_model(f, None)
+            reply = link.send_model(f, None, blender.WEAPON_SCALE)
             if not reply.get("ok"):
                 raise RuntimeError(reply.get("error", "Blender refused the model"))
             job.say(f"Blender imported {Path(f).name}")
@@ -354,7 +354,7 @@ def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
         exe = blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
         if not exe:
             raise RuntimeError("No Blender found. Pick one in Settings.")
-        blender.open_with_model(exe, lod0)
+        blender.open_with_model(exe, lod0, scale=blender.WEAPON_SCALE)
         job.say("Opening Blender with " + ", ".join(Path(f).name for f in lod0))
     job.step(4, "Done")
     return {"path": str(lod0[0]), "files": [str(f) for f in lod0]}

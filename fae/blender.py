@@ -123,7 +123,8 @@ def install_addon(exe, zip_path=None):
 ADDON_MODULE = "bl_ext.user_default.furious_auto_exporter"
 
 
-# Weapons come in centimetres; this is the scale COD rigs and FPP setups in Blender use.
+# Models come in centimetres; this is the scale COD rigs and FPP setups in Blender use
+# (weapons and characters alike, so they match).
 WEAPON_SCALE = 0.011
 
 

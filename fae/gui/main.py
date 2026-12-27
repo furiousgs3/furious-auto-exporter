@@ -580,7 +580,7 @@ class MainWindow(QMainWindow):
             return
         files, camo = entry.get("files", []), entry.get("camo") or None
         exe = self.cfg.blender_exe
-        scale = blender.WEAPON_SCALE if entry.get("kind") == "weapon" else None
+        scale = blender.WEAPON_SCALE
 
         def work(job):
             if link.ping():
