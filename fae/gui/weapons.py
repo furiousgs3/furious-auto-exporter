@@ -30,11 +30,32 @@ def display_name(w):
 class WeaponsPage(QWidget):
     selected = Signal(object)
 
-    def __init__(self, names):
-        super().__init__()
+    def _load(self, names):
         # only weapons with parts to export; named ones first
         self.weapons = sorted((dict(w, name=display_name(w)) for w in names.weapons.values() if w["attachments"]),
                               key=lambda w: (not names.weapons[w["codename"]].get("name"), w["class"], w["name"]))
+
+    def reload(self, names):
+        """Uses a newer name list (downloaded by the updater) without restarting."""
+        self._load(names)
+        old = {c.weapon["codename"]: c for c in self.cards}
+        self.cards = []
+        for w in self.weapons:
+            c = old.pop(w["codename"], None)
+            if c:
+                c.weapon = w
+            else:
+                c = WeaponCard(w)
+                self.card_group.addButton(c)
+                c.clicked.connect(lambda _=False, c=c: self.selected.emit(c.weapon))
+            self.cards.append(c)
+        for c in old.values():
+            c.hide()
+        self.refresh()
+
+    def __init__(self, names):
+        super().__init__()
+        self._load(names)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 24, 24, 0)
         lay.setSpacing(14)

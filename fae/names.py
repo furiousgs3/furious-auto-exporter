@@ -15,8 +15,9 @@ def matches(w, q):
     return any(q in _norm(t) for t in (w.get("codename"), w.get("name"), *w.get("aliases", [])))
 
 class NameDB:
-    def __init__(self, path=DATA):
-        self.data = json.loads(Path(path).read_text(encoding="utf-8"))
+    def __init__(self, path=None):
+        # picked again each time, so a list downloaded while the launcher runs is used right away
+        self.data = json.loads(Path(path or pick_data(BUNDLED)).read_text(encoding="utf-8"))
         self.weapons = self.data["weapons"]
 
     def search(self, text):

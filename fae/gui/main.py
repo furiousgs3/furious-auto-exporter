@@ -461,7 +461,8 @@ class MainWindow(QMainWindow):
 
     def _updates_found(self, res):
         if res.get("data"):
-            self.detail.add_log("A newer name list was downloaded. It is used the next time you open the launcher.")
+            self.weapons.reload(NameDB())
+            self.detail.add_log("A newer name list was downloaded and is in use now.")
         rel = res.get("release")
         if rel and updater.install_dir():
             self._release = rel
