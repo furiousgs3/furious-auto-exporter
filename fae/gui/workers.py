@@ -219,11 +219,32 @@ def pick_files(found, weapon, chosen):
     return out or list(found)
 
 
+def already_exported(files, weapon, chosen):
+    """{slot: newest .cast} for the chosen parts that are already in Saluki's export folder."""
+    code = weapon["codename"]
+    out = {}
+    for slot, part in chosen.items():
+        if not re.search(r"_v\d+$", part):
+            part += "_v0"
+        tag = f"_{code}_{part}_"
+        hits = [Path(f) for f in files if Path(f).suffix.lower() == ".cast"
+                and (tag in Path(f).name.lower() + "_" or tag in Path(f).parent.name.lower() + "_")]
+        hits = [f for f in hits if "lod0" in f.name.lower()] or hits
+        if hits:
+            out[slot] = max(hits, key=lambda f: f.stat().st_mtime)
+    return out
+
+
 def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None):
     """1 game files  2 Saluki export  3 merge  4 Blender."""
     query = weapon["viewmodel_prefix"]
     export_dir = cfg.saluki_export_dir
     short = weapon_short_name(weapon["codename"])
+    have = already_exported(saluki.snapshot(export_dir), weapon, chosen)
+    if len(have) == len(chosen):
+        job.say(f"All {len(chosen)} parts were already exported, skipping Saluki.")
+        return _merge_and_send(job, export_dir, weapon, list(have.values()), camo, send, blender_exe)
+    missing = {s: p for s, p in chosen.items() if s not in have}
     job.step(0, "Loading the weapon's game files")
     if cordycep is not None and not cordycep.ready.is_set():
         job.say("Waiting for the common game files to finish loading...")
@@ -238,14 +259,19 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     before = saluki.snapshot(export_dir)
     saluki.open_saluki(cfg.saluki_exe)
     job.hint("In Saluki: press Load Game if it was already open, paste (Ctrl+V) in the search box:\n"
-             f"{query}\n\nThen export these {len(chosen)} models:\n" + "\n".join(model_names(weapon, chosen)))
-    found = saluki.wait_for_new_casts(export_dir, before, expected=len(chosen),
+             f"{query}\n\nThen export these {len(missing)} models:\n" + "\n".join(model_names(weapon, missing))
+             + (f"\n\n({len(have)} other parts were already exported.)" if have else ""))
+    found = saluki.wait_for_new_casts(export_dir, before, expected=len(missing),
                                       on_found=lambda p: job.say(f"New file: {Path(p).name}"),
                                       should_stop=lambda: job.cancelled)
     job.check()
     if not found:
         raise RuntimeError("No .cast files arrived from Saluki")
-    files = pick_files(found, weapon, chosen)
+    files = pick_files(found, weapon, missing) + [str(f) for f in have.values()]
+    return _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe)
+
+
+def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe):
     job.step(2, "Merging parts")
     name = (weapon.get("name") or weapon["codename"]).replace(" ", "_")
     out = Path(export_dir) / "merged" / f"{name}_merged.cast"
