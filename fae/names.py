@@ -29,3 +29,53 @@ class NameDB:
             return self.weapons[code_or_name]
         hits = self.search(code_or_name)
         return hits[0] if len(hits) == 1 else None
+
+
+# -- parts learned from Saluki exports ----------------------------------------------------------
+# New weapons (a new season) can be missing from the public name list or have no part names
+# there. Once the user exports their models in Saluki, the folder names tell us every part.
+SLOTS = {"bar": "barrel", "barrel": "barrel", "mag": "mag", "drum": "mag", "drummag": "mag",
+         "xmag": "mag", "pgrip": "pgrip", "stock": "stock", "rec": "receiver",
+         "holo": "optic", "scope": "optic", "sight": "optic", "muz": "muzzle",
+         "grip": "underbarrel", "ub": "underbarrel", "laser": "laser", "ammo": "ammo"}
+PREFIXES = [("bar", "barrel"), ("mag", "mag"), ("drum", "mag"), ("stock", "stock"),
+            ("pgrip", "pgrip"), ("rec", "receiver"), ("ub", "underbarrel"),
+            ("irons", "optic"), ("sight", "optic"), ("scope", "optic"), ("muz", "muzzle"),
+            ("sup", "muzzle"), ("comp", "muzzle"), ("laser", "laser"), ("grip", "underbarrel"),
+            ("sil", "muzzle"), ("brake", "muzzle"), ("flash", "muzzle"), ("choke", "muzzle"),
+            ("guard", "handguard"), ("smag", "mag"), ("xsmag", "mag"), ("bipod", "underbarrel"),
+            ("trig", "trigger"), ("bolt", "bolt"), ("comb", "stock"), ("rearsight", "optic")]
+
+
+def slot_of(part):
+    head = part.split("_")[0]
+    return SLOTS.get(head) or next((v for k, v in PREFIXES if head.startswith(k)), "other")
+
+
+def learn_parts(weapon, export_dir):
+    """Adds the base (_v0) parts found in Saluki's exported models to weapon["attachments"].
+    Returns how many new parts were added."""
+    import re
+    pre = weapon.get("viewmodel_prefix") or f"att_rex_vm_{weapon['codename']}_"
+    root = Path(export_dir or ".")
+    added = 0
+    atts = weapon.setdefault("attachments", {})
+    for models in [root / "models", *root.glob("*/models")]:
+        if not models.is_dir():
+            continue
+        for d in models.iterdir():
+            n = d.name.lower().split("::")[0]
+            if d.suffix.lower() == ".cast":
+                n = d.stem.lower().split("::")[0]
+            n = re.sub(r"_lod\d+$", "", n)
+            if not n.startswith(pre) or not n.endswith("_v0"):
+                continue
+            part = n[len(pre):-3]
+            if not part:
+                continue
+            parts = atts.setdefault(slot_of(part), [])
+            if part not in parts:
+                parts.append(part)
+                parts.sort()
+                added += 1
+    return added

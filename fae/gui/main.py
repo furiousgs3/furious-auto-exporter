@@ -665,6 +665,12 @@ class MainWindow(QMainWindow):
     # -- export -----------------------------------------------------------------------------
     def pick_weapon(self, w):
         self.weapon = w
+        try:
+            from ..names import learn_parts
+            if learn_parts(w, self.cfg.saluki_export_dir):
+                self.detail.add_log("Found more parts of this weapon in your Saluki exports.")
+        except OSError:
+            pass
         self.detail.show_weapon(w, self.hero_picture(w["codename"]))
 
     def update_addon(self):
