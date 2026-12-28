@@ -172,10 +172,18 @@ def auto_flow(job, cfg, files, names):
         w = names.get(code) or {"codename": code}
         w.setdefault("codename", code)
         # one model per version: _v0 parts build the base weapon, _v09 parts blueprint 9
-        for bp, parts in autodetect.split_versions(all_parts).items():
+        for bp, parts in sorted(autodetect.split_versions(all_parts).items()):
             folder = organize.weapon_folder(export_dir / "models", w, bp)
             rec = autodetect.receiver_for(export_dir / "models", code, parts, bp)
-            parts = organize.place(parts + ([rec] if rec else []), folder, files)
+            parts = parts + ([rec] if rec else [])
+            use = autodetect.one_per_slot(parts, w)
+            organize.place([p for p in parts if p not in use], folder, files)
+            if bp:                               # the blueprint's other parts, when they are on disk
+                bp_parts = (w.get("blueprint_parts") or {}).get(bp) or {}
+                have = {s for s in bp_parts if already_exported(use, w, {s: bp_parts[s]}, bp)}
+                use += already_exported(saluki.snapshot(export_dir / "models"), w,
+                                        {s: p for s, p in bp_parts.items() if s not in have}, bp, folder).values()
+            parts = organize.place(use, folder, files)
             out = merged_path(export_dir, w, bp)
             out.parent.mkdir(parents=True, exist_ok=True)
             merge_parts([str(p) for p in parts], out)
@@ -183,11 +191,20 @@ def auto_flow(job, cfg, files, names):
             job.say(f"Merged {len(parts)} {label} parts")
             history.add("weapon", label, [str(out)], code, w.get("class", ""))
             res["weapons"].append({"codename": code, "path": str(out), "weapon": w})
-            if send and link.send_model(out, None, blender.WEAPON_SCALE).get("ok"):
-                res["sent"] += 1
+        mine = [r for r in res["weapons"] if r["codename"] == code]
+        # many versions at once would land on top of each other in Blender: only the first goes there
+        if mine and send and link.send_model(mine[0]["path"], None, blender.WEAPON_SCALE).get("ok"):
+            res["sent"] += 1
+        if len(mine) > 1:
+            job.say(f"{len(mine)} versions of {w.get('name') or code} are ready in Exports")
+    for p in groups["other"]:                    # a weapon piece with no version (rec_fe): just filed
+        m = re.match(r"att_rex_vm_([a-z]+_[a-z0-9]+)_", autodetect.model_name(p))
+        if m and names.get(m.group(1)):
+            organize.place([p], organize.weapon_folder(export_dir / "models", names.get(m.group(1))), files)
     for skin, parts in groups["characters"].items():
         parts = sorted(parts, key=lambda p: ("_body_" not in p.name, "_head_" not in p.name))
         op_name, skin_name = autodetect.skin_names(names, parts) or (autodetect.skin_label(skin), "")
+        skin_name = skin_name or autodetect.skin_rest(skin, op_name)     # Home and Away: two folders
         parts = organize.place(parts, organize.skin_folder(export_dir / "models", op_name, skin_name), files)
         history.add("character", op_name, [str(p) for p in parts], skin.split("_")[0], skin_name, picture_key=skin)
         res["characters"].append(skin)
@@ -203,10 +220,10 @@ def weapon_short_name(codename):
     return codename.split("_", 1)[1] if "_" in codename else codename
 
 
-def model_names(weapon, chosen):
+def model_names(weapon, chosen, bp=""):
     """Full Saluki names of the chosen parts: barhvy -> att_rex_vm_ar_mike4_barhvy_v0."""
     pre = weapon["viewmodel_prefix"]
-    return [pre + (p if re.search(r"_v\d+$", p) else p + "_v0") for p in chosen.values()]
+    return [pre + _candidates(p, bp)[0] for p in chosen.values()]
 
 
 def _part_key(f):
@@ -242,7 +259,7 @@ def pick_files(found, weapon, chosen, bp=""):
     return out or list(found)
 
 
-def already_exported(files, weapon, chosen, bp="", prefer=None):
+def already_exported(files, weapon, chosen, bp="", prefer=None, own_only=False):
     """{slot: newest .cast} for the chosen parts that are already in Saluki's export folder (in any
     sub folder). prefer: a folder whose copy wins (the export's own folder)."""
     code = weapon["codename"]
@@ -253,6 +270,8 @@ def already_exported(files, weapon, chosen, bp="", prefer=None):
             tag = f"_{code}_{cand}_"
             hits = [f for f in casts if tag in _part_key(f)]
             hits = [f for f in hits if "lod0" in f.name.lower()] or hits
+            if own_only and cand != _candidates(part, bp)[0]:     # the base's part has the base textures
+                hits = [f for f in hits if prefer is not None and f.parent.parent == Path(prefer)]
             if hits:
                 out[slot] = max(hits, key=lambda f: (prefer is not None and f.parent.parent == Path(prefer),
                                                      f.stat().st_mtime))
@@ -266,7 +285,7 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     export_dir = cfg.saluki_export_dir
     short = weapon_short_name(weapon["codename"])
     folder = organize.weapon_folder(Path(export_dir) / "models", weapon, bp)
-    have = already_exported(saluki.snapshot(export_dir), weapon, chosen, bp, prefer=folder)
+    have = already_exported(saluki.snapshot(export_dir), weapon, chosen, bp, prefer=folder, own_only=True)
     if len(have) == len(chosen):
         job.say(f"All {len(chosen)} parts were already exported, skipping Saluki.")
         return _merge_and_send(job, export_dir, weapon, list(have.values()), camo, send, blender_exe, bp)
@@ -287,11 +306,13 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     def checklist():
         # every chosen part; the ones already exported get a green check
         return "\n".join(("✓ " if s in have else "") + n
-                         for s, n in zip(chosen, model_names(weapon, chosen)))
+                         for s, n in zip(chosen, model_names(weapon, chosen, bp)))
 
     def hint(first=False):
         text = ("In Saluki: press Load Game if it was already open, paste (Ctrl+V) in the search box:\n"
                 f"{query}\n\nThen export these {len(chosen) - len(have)} models:\n" + checklist())
+        if bp and any(not re.search(r"_v[1-9]\d*$|_v0[1-9]$", p) for p in missing.values()):
+            text += f"\n\nIf one of the _{bp} models is not in the list, export its _v0 instead."
         job.hint(text) if first else job.hinted.emit(text)
 
     def arrived(p):

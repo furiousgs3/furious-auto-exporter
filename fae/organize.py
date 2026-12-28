@@ -85,12 +85,16 @@ def _link_tree(src, dst):
         os.makedirs(out, exist_ok=True)
         for f in files:
             a, b = os.path.join(dirpath, f), os.path.join(out, f)
-            if os.path.exists(b):
+            if os.path.exists(b) and os.path.samefile(a, b):
                 continue
+            tmp = b + ".fae-tmp"
+            if os.path.exists(tmp):
+                os.remove(tmp)
             try:
-                os.link(a, b)
+                os.link(a, tmp)
             except OSError:
-                shutil.copy2(a, b)
+                shutil.copy2(a, tmp)
+            os.replace(tmp, b)
 
 
 def place(casts, target, fresh=()):
@@ -109,15 +113,26 @@ def place(casts, target, fresh=()):
             dest = target / folder.name
             loose = folder.parent == models_root(cast)
             target.mkdir(parents=True, exist_ok=True)
+            is_fresh = loose and os.path.normcase(os.path.abspath(str(cast))) in fresh
+            if dest.exists() and is_fresh:                # exported again: the new files win
+                _link_tree(folder, dest)
+                shutil.rmtree(folder, ignore_errors=True)
+                out.append(dest / cast.name)
+                continue
             if dest.exists():
                 if (dest / cast.name).is_file():
                     out.append(dest / cast.name)          # the same part is there already
                 else:
                     out.append(cast)
                 continue
-            if loose and os.path.normcase(os.path.abspath(str(cast))) in fresh:
-                shutil.move(str(folder), str(dest))
-            else:
+            moved = False
+            if is_fresh:
+                try:
+                    os.rename(folder, dest)               # all or nothing (shutil.move can leave half a folder)
+                    moved = True
+                except OSError:
+                    pass
+            if not moved:
                 _link_tree(folder, dest)
             out.append(dest / cast.name if (dest / cast.name).is_file() else cast)
         except OSError:

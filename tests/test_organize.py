@@ -61,3 +61,18 @@ def test_already_exported_ignores_alias_for_base(tmp_path):
     alias = part(tmp_path, "att_rex_vm_sm_fmgolf_rec_v02_att_rex_vm_sm_fmgolf_rec_v0")
     assert already_exported([alias], w, {"receiver": "rec_v0"}) == {}
     assert already_exported([alias], w, {"receiver": "rec_v0"}, "v02") == {"receiver": alias}
+
+
+def test_exported_again_new_files_win(tmp_path):
+    models = tmp_path / "models"
+    target = models / "M4A1"
+    first = part(models, "att_rex_vm_ar_mike4_bar_v0")
+    organize.place([first], target, fresh=[first])
+    again = part(models, "att_rex_vm_ar_mike4_bar_v0")
+    again.write_bytes(b"new")
+    out = organize.place([again], target, fresh=[again])
+    assert out[0].read_bytes() == b"new" and not again.parent.exists()
+
+
+def test_skin_rest():
+    assert autodetect.skin_rest("cdl_thieves_male_home", "CDL Thieves") == "Male Home"
