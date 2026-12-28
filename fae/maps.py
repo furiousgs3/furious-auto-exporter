@@ -124,6 +124,51 @@ def blend_path(cfg, code):
     return maps_dir(cfg) / f"{code}.blend"
 
 
+def thumb_path(cfg, code):
+    return maps_dir(cfg) / f"{code}.png"
+
+
+def exported_maps(cfg):
+    """[(code, name, blend)] for the maps already built (dated backups and unfinished ones left out)."""
+    d = maps_dir(cfg)
+    if not d.is_dir():
+        return []
+    return [(p.stem, pretty(p.stem), p) for p in sorted(d.glob("mp_*.blend"))
+            if " " not in p.stem and not p.stem.endswith(".part")]
+
+
+# a small picture from the map's camera, for the map's card (Eevee, a few seconds)
+THUMB_SCRIPT = r'''
+import bpy, sys
+out = sys.argv[sys.argv.index("--") + 1:][-1]
+sc = bpy.context.scene
+try:
+    sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {e.identifier for e in
+                       bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items} else "BLENDER_EEVEE"
+    sc.eevee.taa_render_samples = 16
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 640, 360, 100
+    sc.render.film_transparent = False
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.filepath = out
+    bpy.ops.render.render(write_still=True)
+    print("FAE map: thumbnail", out)
+except Exception as e:                   # no picture is fine: the card shows the icon
+    print("FAE map: no thumbnail", e)
+'''
+
+
+def make_thumbnail(exe, blend, out, log=None):
+    """Renders the map's camera into out (PNG). Returns True when the picture exists."""
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "fae_map_thumb.py"
+        script.write_text(THUMB_SCRIPT, encoding="utf-8")
+        cmd = [str(exe), "--background", str(blend), "--python", str(script), "--", str(out)]
+        kw = dict(creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        with open(log or os.devnull, "w", encoding="utf-8", errors="replace") as f:
+            subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, **kw)
+    return Path(out).is_file()
+
+
 def export_command(graywolf, game_dir, code, out, textures="1k"):
     if textures not in ("1k", "2k", "full"):
         raise ValueError(textures)
@@ -182,6 +227,10 @@ def build(cfg, code, textures="1k", on_line=print, should_stop=None):
     if final.is_file():                  # the user may have worked in it: keep it
         shutil.move(final, final.with_name(f"{code} {time.strftime('%Y-%m-%d %H%M%S')}.blend"))
     part.replace(final)
+    on_line("Taking a picture for the map's card...")
+    thumb = thumb_path(cfg, code)
+    thumb.unlink(missing_ok=True)
+    make_thumbnail(exe, final, thumb, out / f"{code}_thumb.txt")
     on_line(f"Map ready: {final}")
     return final
 

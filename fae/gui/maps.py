@@ -1,6 +1,7 @@
 """Maps screen: whole multiplayer maps, exported once with GrayWolf and opened in Blender."""
-from PySide6.QtCore import Qt, Signal, QSize, QRectF
-from PySide6.QtGui import QPainter, QColor, QPen, QFont
+from pathlib import Path
+from PySide6.QtCore import Qt, Signal, QSize, QRectF, QThread
+from PySide6.QtGui import QPainter, QColor, QPen, QFont, QPixmap, QPainterPath, QLinearGradient
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QScrollArea, QPushButton,
                                QButtonGroup, QSizePolicy, QComboBox)
 from . import theme
@@ -11,10 +12,30 @@ CARD_H = 120
 TEXTURES = (("1k", "1K textures (light, fits any GPU)"), ("2k", "2K textures (sharper, needs 10 GB+ of GPU memory)"))
 
 
+class ThumbThread(QThread):
+    """Takes the missing card pictures of maps that were exported before cards had them, one at a time."""
+    done = Signal(str)
+
+    def __init__(self, exe, jobs, parent=None):
+        super().__init__(parent)
+        self.exe, self.jobs = exe, jobs           # [(code, blend, png)]
+
+    def run(self):
+        from .. import maps
+        for code, blend, png in self.jobs:
+            try:
+                if maps.make_thumbnail(self.exe, blend, png):
+                    self.done.emit(code)
+            except Exception:
+                pass
+
+
 class MapCard(Animated, QPushButton):
-    def __init__(self, m, ready):
+    def __init__(self, m, ready, thumb=None):
         super().__init__()
         self.m, self.ready = m, ready
+        self.pm = QPixmap()
+        self.set_thumb(thumb)
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
         self.setProperty("kind", "card")
@@ -28,6 +49,10 @@ class MapCard(Animated, QPushButton):
     def sizeHint(self):
         return QSize(220, CARD_H)
 
+    def set_thumb(self, path):
+        self.pm = QPixmap(str(path)) if path and Path(path).is_file() else QPixmap()
+        self.update()
+
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -37,7 +62,26 @@ class MapCard(Animated, QPushButton):
         p.setPen(QPen(lerp_color(lerp_color("#262A31", "#4A505A", hv), theme.EMBER, sel), 1 + 0.5 * sel))
         p.setBrush(lerp_color(lerp_color(theme.CARD, "#1C1F25", hv), theme.PANEL, sel))
         p.drawRoundedRect(r, 12, 12)
-        icon("maps", theme.EMBER if sel > 0.5 else "#5B6069", 28).paint(p, 16, 16, 34, 34)
+        if not self.pm.isNull():                 # the map's own picture, darker at the bottom for the name
+            clip = QPainterPath()
+            clip.addRoundedRect(r.adjusted(1, 1, -1, -1), 11, 11)
+            p.save()
+            p.setClipPath(clip)
+            pm = self.pm.scaled(int(r.width()), int(r.height()), Qt.KeepAspectRatioByExpanding,
+                                Qt.SmoothTransformation)
+            p.setOpacity(0.55 + 0.35 * max(hv, sel))
+            p.drawPixmap(int((r.width() - pm.width()) / 2), int((r.height() - pm.height()) / 2), pm)
+            p.setOpacity(1.0)
+            g = QLinearGradient(0, r.height() * 0.3, 0, r.height())
+            g.setColorAt(0, QColor(14, 15, 18, 0))
+            g.setColorAt(1, QColor(14, 15, 18, 235))
+            p.fillRect(r, g)
+            p.restore()
+            p.setPen(QPen(lerp_color("#262A31", theme.EMBER, sel), 1 + 0.5 * sel))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(r, 12, 12)
+        else:
+            icon("maps", theme.EMBER if sel > 0.5 else "#5B6069", 28).paint(p, 16, 16, 34, 34)
         if self.ready:
             p.setPen(Qt.NoPen)
             p.setBrush(QColor(theme.OK))
@@ -134,13 +178,15 @@ class MapsPage(QWidget):
         outer.addWidget(side)
         self._update()
 
-    def set_maps(self, maps, is_ready):
-        """maps = [{code, name, big, size_mb}], is_ready(map, size) -> bool (a .blend exists)."""
+    def set_maps(self, maps, is_ready, thumb=lambda m: None):
+        """maps = [{code, name, big, size_mb}], is_ready(map, size) -> bool (a .blend exists),
+        thumb(map) -> the card picture's path or None."""
+        self.thumb = thumb
         self.is_ready = is_ready
         for c in self.cards:
             self.group.removeButton(c)
             c.deleteLater()
-        self.cards = [MapCard(m, any(is_ready(m, k) for k, _t in TEXTURES)) for m in maps]
+        self.cards = [MapCard(m, any(is_ready(m, k) for k, _t in TEXTURES), thumb(m)) for m in maps]
         for c in self.cards:
             self.group.addButton(c)
             c.clicked.connect(lambda _=False, c=c: self.select(c.m))
@@ -156,6 +202,11 @@ class MapsPage(QWidget):
         self.empty.setVisible(not self.cards)
         self.count.setText(f"{len(shown)} of {len(self.cards)} maps")
 
+    def thumb_ready(self, code):
+        for c in self.cards:
+            if c.m["code"] == code:
+                c.set_thumb(self.thumb(c.m))
+
     def select(self, m):
         self.m = m
         self._update()
@@ -164,7 +215,7 @@ class MapsPage(QWidget):
         for c in self.cards:
             if c.m["code"] == m["code"]:
                 c.ready = True
-                c.update()
+                c.set_thumb(self.thumb(c.m))
         self._update()
 
     def _update(self):
@@ -176,7 +227,8 @@ class MapsPage(QWidget):
             return
         self.name.setText(m["name"])
         size_mb = m.get("size_mb")
-        self.sub.setText(m["code"] + (f"  ·  {size_mb / 1024:.1f} GB of game files" if size_mb else ""))
+        size = (f"{size_mb / 1024:.1f} GB" if size_mb >= 1024 else f"{size_mb:.0f} MB") if size_mb else ""
+        self.sub.setText(m["code"] + (f"  ·  {size} of game files" if size else ""))
         ready = self.is_ready(m, self.size.currentData())
         self.open_btn.setEnabled(ready)
         self.folder_btn.setEnabled(ready)

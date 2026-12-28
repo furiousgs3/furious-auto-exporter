@@ -111,6 +111,9 @@ class StudioPage(QWidget):
         self.bg = self._combo(lay, "BACKGROUND", "A picture behind the weapon (a map screenshot, a wallpaper...). "
                                                  "Put your pictures in the backgrounds folder or choose one.")
         self.bg.activated.connect(self._bg_picked)
+        self.map = self._combo(lay, "LOCATION", "Put the weapon or operator inside a map you exported in Maps. "
+                                               "It stands where the map's camera stands, looking the same way.")
+        self.map.currentIndexChanged.connect(self._map_changed)
 
         self.tune_btn = button("Fine-tune camera and fingers", "chip", checkable=True)
         lay.addWidget(self.tune_btn)
@@ -294,6 +297,7 @@ class StudioPage(QWidget):
 
         self._fill_looks()
         self._fill_backgrounds()
+        self._fill_maps()
         cur = self.camo.currentData()
         self.camo.clear()
         self.camo.addItem("No camo", "")
@@ -404,6 +408,23 @@ class StudioPage(QWidget):
         self.bg.addItem("Choose a picture...", "#pick")
         self.bg.setCurrentIndex(max(0, self.bg.findData(cur)))
 
+    def _fill_maps(self):
+        from .. import maps
+        cur = self.map.currentData()
+        self.map.blockSignals(True)
+        self.map.clear()
+        self.map.addItem("Studio (no map)", "")
+        for _code, name, blend in maps.exported_maps(self.cfg):
+            self.map.addItem(name, str(blend))
+        self.map.setCurrentIndex(max(0, self.map.findData(cur)))
+        self.map.blockSignals(False)
+        self._map_changed()
+
+    def _map_changed(self, _i=0):
+        inside = bool(self.map.currentData())
+        self.bg.setEnabled(not inside)
+        self.transparent.setEnabled(not inside)
+
     def _bg_picked(self, _i):
         if self.bg.currentData() != "#pick":
             return
@@ -431,6 +452,8 @@ class StudioPage(QWidget):
         m["background"] = self.bg.currentData() if self.bg.currentData() not in ("", "#pick", None) else ""
         if m["background"]:
             m["transparent"] = True
+        if self.map.currentData():
+            m["map"], m["background"], m["transparent"] = self.map.currentData(), "", False
         m["pose_label"] = self.pose.currentText()
         return m
 

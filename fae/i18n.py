@@ -26,7 +26,23 @@ ES = {
     "Update available": "Actualización disponible",
     "Weapons": "Armas", "Camos": "Camos", "Characters": "Personajes", "Exports": "Exportados", "Studio": "Studio",
     "Settings": "Ajustes", "Support the project": "Apoya el proyecto",
-    "CREATE": "CREAR", "Language": "Idioma",
+    "CREATE": "CREAR",
+    "LOCATION": "LUGAR",
+    "Studio (no map)": "Estudio (sin mapa)",
+    "Put the weapon or operator inside a map you exported in Maps. It stands where the map's camera stands, looking the same way.":
+        "Pon el arma o el operador dentro de un mapa que exportaste en Mapas. Queda donde está la cámara del mapa, mirando hacia el mismo lado.",
+    "Taking a picture for the map's card...": "Tomando una foto para la tarjeta del mapa...",
+    "The game files are loaded: weapons and skins can be exported. Click to reload them.":
+        "Los archivos del juego están cargados: ya puedes exportar armas y skins. Haz clic para recargarlos.",
+    "Cordycep is loading the game files. Exports wait until it finishes.":
+        "Cordycep está cargando los archivos del juego. Las exportaciones esperan a que termine.",
+    "The game files are not loaded, so Saluki can't see the models. Click to load them with Cordycep (check its folder in Settings if this keeps failing).":
+        "Los archivos del juego no están cargados, así que Saluki no ve los modelos. Haz clic para cargarlos con Cordycep (si sigue fallando, revisa su carpeta en Ajustes).",
+    "Models go straight into this open Blender.": "Los modelos entran directo a este Blender abierto.",
+    "No Blender with the add-on is open: exports open a new Blender. Open Blender yourself to send models into it instead.":
+        "No hay un Blender abierto con el add-on: cada exportación abre uno nuevo. Abre tú Blender para mandar los modelos a ese.",
+    "Your game and tools. A green step is ready; a red one needs a look.": "Tu juego y tus herramientas. Un paso en verde está listo; uno en rojo necesita revisión.",
+    "Save and update the add-on": "Guardar y actualizar el add-on", "Language": "Idioma",
     "The launcher restarts in the language you pick.": "El launcher se reinicia en el idioma que elijas.",
     "Maps": "Mapas", "MAPS": "MAPAS", "Pick a map": "Elige un mapa", "TEXTURES": "TEXTURAS",
     "Search maps (Shipment, Shoothouse...)": "Buscar mapas (Shipment, Shoothouse...)",

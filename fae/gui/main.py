@@ -267,6 +267,13 @@ class MainWindow(QMainWindow):
         self.nav_buttons["exports"].clicked.connect(self.open_library)
         self.nav_buttons["studio"].clicked.connect(self.open_studio)
         self.nav_buttons["maps"].clicked.connect(self.open_maps)
+        # Ctrl+1..6 go to the screens in sidebar order, Ctrl+, to Settings
+        for i, key in enumerate(("weapons", "characters", "camos", "maps", "studio", "exports"), 1):
+            b = self.nav_buttons[key]
+            QShortcut(QKeySequence(f"Ctrl+{i}"), self, b.click)
+            b.setToolTip(f"Ctrl+{i}")
+        QShortcut(QKeySequence("Ctrl+,"), self, self.nav_buttons["settings"].click)
+        self.nav_buttons["settings"].setToolTip("Ctrl+,")
         l.addStretch()
         guide = button("Quick guide", "nav", "guide")
         guide.setToolTip("How to export weapons and skins and make first-person renders")
@@ -304,8 +311,18 @@ class MainWindow(QMainWindow):
             from .. import maps
             found = [dict(code=i.code, name=i.name, big=i.big, size_mb=i.size_mb)
                      for i in maps.list_maps(self.cfg.game_dir)]
-            self.maps.set_maps(found, lambda m, size: self._map_blend(m).is_file())
+            thumb = lambda m: maps.thumb_path(self.cfg, m["code"])
+            self.maps.set_maps(found, lambda m, size: self._map_blend(m).is_file(),
+                               lambda m: thumb(m) if thumb(m).is_file() else None)
             self._maps_loaded = True
+            missing = [(code, blend, maps.thumb_path(self.cfg, code)) for code, _n, blend in maps.exported_maps(self.cfg)
+                       if not maps.thumb_path(self.cfg, code).is_file()]
+            exe = maps.pick_blender(self.cfg) if missing else None
+            if exe:
+                from .maps import ThumbThread
+                self._thumbs = ThumbThread(exe, missing, self)
+                self._thumbs.done.connect(self.maps.thumb_ready)
+                self._thumbs.start()
 
     def map_build(self, m, size):
         if self.job:
@@ -487,6 +504,7 @@ class MainWindow(QMainWindow):
             self.setup.idle.connect(self.overlay.stop)
             self.stack.addWidget(self.setup)
         self.setup.back.setVisible(not self.first_run)
+        self.setup.set_mode(self.first_run)
         self.nav_buttons["settings"].setChecked(True)
         self.stack.setCurrentWidget(self.setup)
 
@@ -717,6 +735,11 @@ class MainWindow(QMainWindow):
 
     def game_state(self, text, kind):
         self.pill_game.set(text, COLORS[kind])
+        self.pill_game.setToolTip({
+            "ok": "The game files are loaded: weapons and skins can be exported. Click to reload them.",
+            "wait": "Cordycep is loading the game files. Exports wait until it finishes.",
+        }.get(kind, "The game files are not loaded, so Saluki can't see the models. Click to load them "
+                    "with Cordycep (check its folder in Settings if this keeps failing)."))
         self.game_loaded = kind == "ok"
         if kind != "wait" and not self.job:
             self.overlay.stop()
@@ -726,8 +749,11 @@ class MainWindow(QMainWindow):
     def link_changed(self, version):
         if version:
             self.pill_blender.set(f"Blender {version} · linked", theme.OK)
+            self.pill_blender.setToolTip("Models go straight into this open Blender.")
         else:
             self.pill_blender.set("Blender · not linked", theme.MUTED)
+            self.pill_blender.setToolTip("No Blender with the add-on is open: exports open a new Blender. "
+                                         "Open Blender yourself to send models into it instead.")
 
     # -- export -----------------------------------------------------------------------------
     def pick_weapon(self, w):

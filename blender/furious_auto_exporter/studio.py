@@ -352,6 +352,76 @@ def _shadow_floor(context, z):
     return floor
 
 
+EYE = 1.6     # the map's camera stands this far above the floor (fae.maps SCENE_SCRIPT)
+
+
+def place_in_map(context, blend, character=False):
+    """Brings a map built by the launcher (<maps>/<code>.blend) into the Studio scene and moves it so the
+    subject stands where the map's own camera stands: first person, the map's eye is the Studio camera;
+    a full character, the map's floor is under its feet. The map's view direction becomes the Studio
+    camera's, so the subject has the open view the map camera picked behind it. Returns the map's name."""
+    from mathutils import Matrix, Vector
+    import math
+    scene = context.scene
+    cam = scene.camera
+    lo_z = None
+    if character:
+        pts = [o.matrix_world @ Vector(c) for o in scene.objects if o.type == "MESH" for c in o.bound_box]
+        lo_z = min(p.z for p in pts) if pts else 0.0
+    with bpy.data.libraries.load(str(blend), link=False) as (src, dst):
+        dst.scenes = src.scenes[:1]
+    mscene = dst.scenes[0]
+    mcam = mscene.camera
+    holder = bpy.data.collections.new("FAE Map")
+    scene.collection.children.link(holder)
+    for child in mscene.collection.children:
+        holder.children.link(child)
+    for o in mscene.collection.objects:
+        if o is not mcam:
+            holder.objects.link(o)
+    root = bpy.data.objects.new("FAE Map Root", None)
+    holder.objects.link(root)
+    for o in holder.all_objects:
+        if o.parent is None and o is not root:
+            o.parent = root
+    # yaw only: both cameras' headings on the ground
+    def world(obj):                          # an appended scene was never evaluated: walk the parents
+        mw = obj.matrix_basis.copy()
+        p = obj.parent
+        while p is not None:
+            mw = p.matrix_basis @ obj.matrix_parent_inverse @ mw
+            obj, p = p, p.parent
+        return mw
+
+    def heading(mw):
+        f = mw.to_3x3() @ Vector((0, 0, -1))
+        return math.atan2(f.y, f.x)
+    mcam_w = world(mcam) if mcam else Matrix.Translation((0, 0, EYE))
+    m_eye = mcam_w.translation.copy()
+    s_eye = cam.matrix_world.translation.copy()
+    turn = heading(cam.matrix_world) - heading(mcam_w)
+    rot = Matrix.Rotation(turn, 4, "Z")
+    target = s_eye.copy()
+    if character:
+        target.z = lo_z + EYE
+    root.matrix_world = Matrix.Translation(target) @ rot @ Matrix.Translation(-m_eye)
+    if mscene.world is not None:
+        scene.world = mscene.world
+    for o in list(scene.objects):          # no studio floor or backdrop inside a map
+        if o.name.startswith("FAE Shadow Floor"):
+            bpy.data.objects.remove(o)
+    scene.render.film_transparent = False
+    vs = scene.view_settings                # the map's light is set for AgX at exposure 0
+    vs.view_transform, vs.look, vs.exposure = "AgX", "None", 0.0
+    if cam.data.clip_end < 1000:
+        cam.data.clip_end = 1000
+    name = mscene.name
+    if mcam is not None:
+        bpy.data.objects.remove(mcam)
+    bpy.data.scenes.remove(mscene)
+    return name
+
+
 def finish(context, m, video=False):
     """The Studio extras a launcher message asks for, applied to the built scene."""
     from . import extras
@@ -360,6 +430,8 @@ def finish(context, m, video=False):
     if any(t.get(k) for k in ("forward", "side", "up", "pitch", "yaw", "roll")) or t.get("zoom", 1.0) != 1.0:
         extras.tweak_camera(scene, **{k: float(t[k]) for k in ("forward", "side", "up", "pitch", "yaw", "roll", "zoom")
                                       if k in t})
+    if m.get("map"):
+        place_in_map(context, m["map"], character=m.get("cmd") == "character")
     fingers = m.get("fingers") or [0, 0]
     extras.curl_fingers(scene, float(fingers[0]), float(fingers[1]))
     if m.get("camo_anim", True) and (video or m.get("camo_anim")):

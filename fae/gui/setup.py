@@ -89,9 +89,11 @@ class SetupPage(QWidget):
         logo = label("")
         logo.setPixmap(logo_pixmap(64))
         al.addWidget(logo)
-        al.addWidget(title("Let's get you set up", 28))
-        al.addWidget(label("Point the launcher at your game and tools once. Everything else, "
-                           "including the Blender add-on, is installed for you.", "body", wrap=True))
+        self.heading = title("Let's get you set up", 28)
+        al.addWidget(self.heading)
+        self.intro = label("Point the launcher at your game and tools once. Everything else, "
+                           "including the Blender add-on, is installed for you.", "body", wrap=True)
+        al.addWidget(self.intro)
         al.addSpacing(8)
         self.step_rows = []
         for i, s in enumerate(STEPS, 1):
@@ -249,6 +251,14 @@ class SetupPage(QWidget):
     def selected_blender(self):
         b = self.bl_group.checkedButton()
         return b.property("exe") if b else ""
+
+    def set_mode(self, first_run):
+        """First run: a guided setup. Later: the same page as Settings, green where all is ready."""
+        if first_run:
+            return
+        self.heading.setText("Settings")
+        self.intro.setText("Your game and tools. A green step is ready; a red one needs a look.")
+        self.finish.setText("Save and update the add-on")
 
     def validate(self):
         g = Path(self.game_path.text())
