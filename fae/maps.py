@@ -299,5 +299,7 @@ for screen in bpy.data.screens:
             if sp.type == "VIEW_3D":
                 sp.shading.type, sp.clip_end = "SOLID", 5000
                 sp.region_3d.view_perspective = "CAMERA"
+for text in bpy.data.texts:              # GrayWolf's helper: kept, but not run on open (Blender warns about it)
+    text.use_module = False
 bpy.ops.wm.save_as_mainfile(filepath=out, relative_remap=True)
 '''
