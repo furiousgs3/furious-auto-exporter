@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, 
 from . import theme
 from .widgets import StatusPill, button, label, logo_pixmap, icon, app_icon, FadeStack
 from .weapons import WeaponsPage, DetailPanel
+from .maps import MapsPage
 from .setup import SetupPage
 from .camos import CamosPage
 from .characters import CharactersPage, skin_picture
@@ -106,6 +107,14 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.exports)
         self.exports.reopen.connect(self.reopen_export)
         self.exports.view3d.connect(self.show_3d)
+
+        self.maps = MapsPage()
+        self.stack.addWidget(self.maps)
+        self.maps.build_clicked.connect(self.map_build)
+        self.maps.open_clicked.connect(self.map_open)
+        self.maps.folder_clicked.connect(lambda m, size: QDesktopServices.openUrl(
+            QUrl.fromLocalFile(str(self._map_blend(m, size).parent))))
+        self._maps_loaded = False
 
         self.studio = StudioPage(self.cfg)
         self.stack.addWidget(self.studio)
@@ -232,7 +241,7 @@ class MainWindow(QMainWindow):
         self.nav = QButtonGroup(self)
         self.nav_buttons = {}
         for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
-                          ("exports", "Exports"), ("studio", "Studio"), ("settings", "Settings")):
+                          ("exports", "Exports"), ("maps", "Maps"), ("studio", "Studio"), ("settings", "Settings")):
             b = button(text, "nav", key, checkable=True)
             self.nav.addButton(b)
             self.nav_buttons[key] = b
@@ -247,6 +256,7 @@ class MainWindow(QMainWindow):
         self.nav_buttons["settings"].clicked.connect(self.open_setup)
         self.nav_buttons["exports"].clicked.connect(self.open_library)
         self.nav_buttons["studio"].clicked.connect(self.open_studio)
+        self.nav_buttons["maps"].clicked.connect(self.open_maps)
         l.addStretch()
         guide = button("Quick guide", "nav", "search")
         guide.setToolTip("How to export weapons and skins and make first-person renders")
@@ -275,6 +285,64 @@ class MainWindow(QMainWindow):
         self.nav_buttons["studio"].setChecked(True)
         self.studio.refresh()
         self.stack.setCurrentWidget(self.studio)
+
+    # -- maps ------------------------------------------------------------------------------------
+    def _map_blend(self, m, size):
+        from .. import maps
+        try:
+            return Path(maps.blend_path(self.cfg, m["code"], size))
+        except TypeError:
+            return Path(maps.blend_path(self.cfg, m["code"]))
+
+    def open_maps(self):
+        self.nav_buttons["maps"].setChecked(True)
+        self.stack.setCurrentWidget(self.maps)
+        if not self._maps_loaded:
+            from .. import maps
+            found = [dict(code=i.code, name=i.name, big=i.big, size_mb=getattr(i, "size_mb", 0))
+                     for i in maps.list_maps(self.cfg.game_dir)]
+            self.maps.set_maps(found, lambda m, size: self._map_blend(m, size).is_file())
+            self._maps_loaded = True
+
+    def _map_blender(self):
+        """Maps need Blender 5 or later."""
+        found = blender.find_blenders()
+        for e, v in found:
+            if self.cfg.blender_exe and Path(e) == Path(self.cfg.blender_exe) and v[0] >= 5:
+                return e
+        return next((e for e, v in found if v[0] >= 5), None)
+
+    def map_build(self, m, size):
+        if self.job:
+            return
+        from .. import maps
+        exe = self._map_blender()
+        if not exe:
+            self.maps.state.setText("Maps need Blender 5 or later. Install it and pick it in Settings.")
+            return
+        self.overlay.start(f"Exporting {m['name']}", "GrayWolf reads the map from the game files. "
+                           "The first time it reads the whole game, which takes a few minutes.")
+
+        def work(job):
+            blend = maps.build(self.cfg, m["code"], size, on_line=job.say, should_stop=lambda: job.cancelled)
+            maps.open_map(exe, blend)
+            return str(blend)
+        self.job = Job(work, self)
+        self.job.message.connect(self.overlay.set_status)
+        self.job.done.connect(lambda path: (self.maps.mark_ready(m), self.maps.state.setText(
+            "Opening Blender with " + Path(path).name), self._end_job()))
+        self.job.failed.connect(lambda msg: (self.maps.state.setText("Could not export it: " + msg[-300:]),
+                                             self._end_job()))
+        self.job.start()
+
+    def map_open(self, m, size):
+        from .. import maps
+        exe = self._map_blender()
+        if not exe:
+            self.maps.state.setText("Maps need Blender 5 or later. Install it and pick it in Settings.")
+            return
+        maps.open_map(exe, self._map_blend(m, size))
+        self.maps.state.setText("Opening Blender...")
 
     def _blender_exe(self):
         return self.cfg.blender_exe or (blender.find_blenders() or [(None, None)])[0][0]
