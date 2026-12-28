@@ -9,7 +9,12 @@ Free, with optional donations ([PayPal](https://paypal.me/FuriousGS)). New here?
 - Stage 2 (done): attachment picker + automatic .cast merge.
 - Stage 3 (in progress): Blender add-on. Own .cast importer + PBR shader work, and the
   launcher installs the add-on by itself. Camos work. The live link is next.
-- Launcher window (PySide6): Weapons, Camos, Characters and Exports screens.
+- Launcher window (PySide6): Weapons, Camos, Characters, Exports, Maps and Studio screens.
+  - Maps: whole multiplayer maps (Shipment, Transit...) exported with
+    [GrayWolf](https://github.com/Kenshin9977/GrayWolf) (downloaded on first use, sha256 checked)
+    into a render-ready `.blend`: the map's sky and sun as Blender light, a camera at eye height,
+    in metres so weapons and characters sent at 0.011 fit. Needs Blender 5.
+  - Weapons and characters sent to Blender arrive at scale 0.011 in a clean scene.
   - Ctrl+K searches everything (weapons, operators, skins, camos) and shows your recent picks and
     favorites. Star weapons and operators (or Ctrl+D in the search); weapons have a Favorites filter.
   - Exports: a library of everything exported through the launcher (`exports.json` next to
@@ -155,6 +160,7 @@ Python 3 + PySide6 for the GUI (packaged as an .exe with PyInstaller).
 - [Saluki](https://github.com/echo000/saluki-releases) by echo000 and dest1yo
 - [Cast](https://github.com/dtzxporter/Cast) by DTZxPorter
 - [cod-name-db](https://github.com/echo000/cod-name-db) by echo000
+- [GrayWolf](https://github.com/Kenshin9977/GrayWolf) by Kenshin9977 (map export; GPL-3.0, downloaded separately)
 
 ## License
 [GPL-3.0-or-later](LICENSE), the launcher and the Blender add-on. The bundled fonts (Inter and Space Grotesk)
