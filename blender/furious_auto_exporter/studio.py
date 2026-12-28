@@ -352,7 +352,7 @@ def _shadow_floor(context, z):
     return floor
 
 
-MAP_LIGHT = 0.25   # studio key/rim/fill strength inside a map (full strength burns a patch on the floor)
+MAP_LIGHT = 0.6    # studio key/rim/fill strength inside a map (they light only the subject there)
 EYE = 1.6     # the map's camera stands this far above the floor (fae.maps SCENE_SCRIPT)
 
 
@@ -433,10 +433,19 @@ def place_in_map(context, blend, character=False):
     for o in list(scene.objects):          # no studio floor or backdrop inside a map
         if o.name.startswith("FAE Shadow Floor"):
             bpy.data.objects.remove(o)
-    for name in ("Key", "Rim", "Fill"):        # the map's sun and sky light it: studio lights only accent
+    # the map's sun and sky light the scene; the studio lights only light the subject (light linking),
+    # a little softer, so they leave no bright patch on the map's floor
+    map_objs = set(holder.all_objects)
+    subject = bpy.data.collections.new("FAE Subject")
+    for o in scene.objects:
+        if o not in map_objs and o.type in {"MESH", "ARMATURE", "EMPTY", "CURVE"}:
+            subject.objects.link(o)
+    for name in ("Key", "Rim", "Fill"):
         obj = bpy.data.objects.get("FAE " + name)
         if obj is not None and obj.type == "LIGHT":
             obj.data.energy *= MAP_LIGHT
+            if hasattr(obj, "light_linking"):
+                obj.light_linking.receiver_collection = subject
     scene.render.film_transparent = False
     vs = scene.view_settings                # the map's light is set for AgX at exposure 0
     vs.view_transform, vs.look, vs.exposure = "AgX", "None", 0.0
