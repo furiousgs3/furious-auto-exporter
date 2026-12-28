@@ -113,7 +113,7 @@ class MainWindow(QMainWindow):
         self.maps.build_clicked.connect(self.map_build)
         self.maps.open_clicked.connect(self.map_open)
         self.maps.folder_clicked.connect(lambda m, size: QDesktopServices.openUrl(
-            QUrl.fromLocalFile(str(self._map_blend(m, size).parent))))
+            QUrl.fromLocalFile(str(self._map_blend(m).parent))))
         self._maps_loaded = False
 
         self.studio = StudioPage(self.cfg)
@@ -287,36 +287,25 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(self.studio)
 
     # -- maps ------------------------------------------------------------------------------------
-    def _map_blend(self, m, size):
+    def _map_blend(self, m, size=None):
         from .. import maps
-        try:
-            return Path(maps.blend_path(self.cfg, m["code"], size))
-        except TypeError:
-            return Path(maps.blend_path(self.cfg, m["code"]))
+        return maps.blend_path(self.cfg, m["code"])
 
     def open_maps(self):
         self.nav_buttons["maps"].setChecked(True)
         self.stack.setCurrentWidget(self.maps)
         if not self._maps_loaded:
             from .. import maps
-            found = [dict(code=i.code, name=i.name, big=i.big, size_mb=getattr(i, "size_mb", 0))
+            found = [dict(code=i.code, name=i.name, big=i.big, size_mb=i.size_mb)
                      for i in maps.list_maps(self.cfg.game_dir)]
-            self.maps.set_maps(found, lambda m, size: self._map_blend(m, size).is_file())
+            self.maps.set_maps(found, lambda m, size: self._map_blend(m).is_file())
             self._maps_loaded = True
-
-    def _map_blender(self):
-        """Maps need Blender 5 or later."""
-        found = blender.find_blenders()
-        for e, v in found:
-            if self.cfg.blender_exe and Path(e) == Path(self.cfg.blender_exe) and v[0] >= 5:
-                return e
-        return next((e for e, v in found if v[0] >= 5), None)
 
     def map_build(self, m, size):
         if self.job:
             return
         from .. import maps
-        exe = self._map_blender()
+        exe = maps.pick_blender(self.cfg)
         if not exe:
             self.maps.state.setText("Maps need Blender 5 or later. Install it and pick it in Settings.")
             return
@@ -324,6 +313,8 @@ class MainWindow(QMainWindow):
                            "The first time it reads the whole game, which takes a few minutes.")
 
         def work(job):
+            if maps.find_graywolf(self.cfg) is None:
+                maps.install_graywolf(on_line=job.say)
             blend = maps.build(self.cfg, m["code"], size, on_line=job.say, should_stop=lambda: job.cancelled)
             maps.open_map(exe, blend)
             return str(blend)
@@ -337,11 +328,11 @@ class MainWindow(QMainWindow):
 
     def map_open(self, m, size):
         from .. import maps
-        exe = self._map_blender()
+        exe = maps.pick_blender(self.cfg)
         if not exe:
             self.maps.state.setText("Maps need Blender 5 or later. Install it and pick it in Settings.")
             return
-        maps.open_map(exe, self._map_blend(m, size))
+        maps.open_map(exe, self._map_blend(m))
         self.maps.state.setText("Opening Blender...")
 
     def _blender_exe(self):
