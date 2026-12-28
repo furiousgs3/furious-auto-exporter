@@ -322,7 +322,7 @@ ES_PATTERNS = [
     (r"^Downloading GrayWolf (.+)\.\.\.$", r"Descargando GrayWolf \1..."), (r"^Exporting (.+)$", r"Exportando \1"),
     (r"^Opening Blender with (.+)$", r"Abriendo Blender con \1"),
     (r"^Could not export it: (.*)$", r"No se pudo exportar: \1"),
-    (r"^(.+)  ·  ([\d.]+) GB of game files$", r"\1  ·  \2 GB de archivos del juego"),
+    (r"^(.+)  ·  ([\d.]+) (GB|MB) of game files$", r"\1  ·  \2 \3 de archivos del juego"),
     (r"^(.+) Warzone and DMZ maps are huge: use 1K textures\.$", lambda m: t(m.group(1)) + " Los mapas de Warzone y DMZ son enormes: usa texturas 1K."),
     (r"^Operator  ·  (.+)$", r"Operador  ·  \1"), (r"^Skin (\d+)$", r"Skin \1"),
     (r"^Unlocked with the (.+)$", r"Se desbloquea con \1"),

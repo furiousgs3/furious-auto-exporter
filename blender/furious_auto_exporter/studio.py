@@ -356,6 +356,100 @@ MAP_LIGHT = 0.6    # studio key/rim/fill strength inside a map (they light only 
 EYE = 1.6     # the map's camera stands this far above the floor (fae.maps SCENE_SCRIPT)
 
 
+def _find_spot(context, body, base, target, eye, turn, m_eye, lo_z):
+    """Where the full character stands in the map: level floor under both feet, the camera's view of the
+    body free and room around it. Tries the map camera's own place first, then the character standing on
+    that place, then places a few meters around it, each turned step by step. base is the map root's
+    matrix now; returns a better one."""
+    from mathutils import Matrix, Vector
+    import math
+    context.view_layer.update()
+    dg = context.evaluated_depsgraph_get()
+    scene, cam = context.scene, context.scene.camera
+
+    hit_name = [""]
+
+    def ray(a, b):                            # the map's first surface between two points, or None
+        a, d = a.copy(), b - a
+        left = d.length
+        d.normalize()
+        for _ in range(64):
+            if left <= 0:
+                return None
+            hit, loc, _n, _i, obj, _m = scene.ray_cast(dg, a, d, distance=left)
+            if not hit:
+                return None
+            if obj.original.library is not None:       # the map is linked, the character is not
+                hit_name[0] = obj.name
+                return loc
+            left -= (loc - a).length + 0.002
+            a = loc + d * 0.002
+        return None
+    pbs = body.pose.bones
+    joint = {n: body.matrix_world @ pbs[n].head for n in
+             ("j_ball_le", "j_ball_ri", "j_knee_le", "j_knee_ri", "j_mainroot", "j_spine4", "j_head", "j_gun") if n in pbs}
+    feet = [joint[n] for n in ("j_ball_le", "j_ball_ri") if n in joint]
+    middle = joint.get("j_spine4") or target
+    if not feet:
+        return base
+    frame = [cam.matrix_world @ v for v in cam.data.view_frame(scene=scene)]
+    depth = (middle - eye).length
+    view = []                                 # a grid over the picture, up to just before the character
+    right, _down, left, top = (frame[k] for k in (0, 1, 2, 3))
+    for u in (0.0, 0.25, 0.5, 0.75, 1.0):
+        for v in (0.0, 0.25, 0.5, 0.75, 1.0):
+            d = left + (_down - left) * u + (top - left) * v - eye
+            d *= depth * 0.9 / d.length
+            if (eye + d).z > lo_z + 0.1:
+                view.append(eye + d)
+    stand = sum(feet, Vector()) / len(feet)
+    best = None
+    at_eye, at_feet = Vector((eye.x, eye.y, target.z)), Vector((stand.x, stand.y, target.z))
+    places = [(at_eye, Vector()), (at_feet, Vector())]
+    for r in (2.5, 5.0, 8.0, 12.0):
+        places += [(at_feet, Vector((r * math.cos(k * math.pi / 4), r * math.sin(k * math.pi / 4), 0))) for k in range(8)]
+
+    def score(m, step):
+        """(how bad the place is, its root matrix), or None without a floor. Stops once it loses."""
+        limit = best[0] if best is not None else 1e9
+        here = base @ m.inverted()            # a studio point as it is over the map now
+        z, bad = [], abs(step) / 360.0
+        for f in feet:
+            q = here @ Vector((f.x, f.y, lo_z))
+            hit = ray(q + Vector((0, 0, 1.0)), q - Vector((0, 0, 6.0)))
+            if hit is None:
+                return None
+            z.append(hit.z - q.z)
+            bad += 0.0 if hit_name[0].startswith("world") else 1.0     # on the ground, not on a prop
+        lift = sum(z) / len(z)                # the floor is this far above (below) the soles
+        bad += 40.0 * max(0.0, max(z) - min(z) - 0.03)
+        here = Matrix.Translation((0, 0, lift)) @ here
+        a, c = here @ eye, here @ middle
+        for q in joint.values():
+            if bad >= limit:
+                return None
+            bad += 3.0 * (ray(a, here @ (q + (eye - q).normalized() * 0.1)) is not None)
+        for q in view:
+            if bad >= limit:
+                return None
+            bad += 1.0 * (ray(a, here @ q) is not None)
+        for k in range(8):                    # no wall through the body or the weapon
+            if bad >= limit:
+                return None
+            bad += ray(c, c + Vector((math.cos(k * math.pi / 4), math.sin(k * math.pi / 4), 0)) * 0.45) is not None
+        away = Vector((middle.x - eye.x, middle.y - eye.y, 0)).normalized()
+        wall = ray(c, here @ (middle + away * 10.0))
+        bad += 1.5 * (1 - (wall - c).length / 10.0) if wall is not None else 0.0
+        return (bad, Matrix.Translation((0, 0, -lift)) @ m) if bad < limit - 1e-6 else None
+    for pivot, off in places:
+        for step in (0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180):
+            m = Matrix.Translation(pivot) @ Matrix.Rotation(turn + math.radians(step), 4, "Z") @ Matrix.Translation(-m_eye - off)
+            best = score(m, step) or best
+        if best is not None and best[0] < 0.9:
+            break
+    return best[1] if best is not None else base
+
+
 def place_in_map(context, blend, character=False):
     """Brings a map built by the launcher (<maps>/<code>.blend) into the Studio scene and moves it so the
     subject stands where the map's own camera stands: first person, the map's eye is the Studio camera;
@@ -365,7 +459,7 @@ def place_in_map(context, blend, character=False):
     import math
     scene = context.scene
     cam = scene.camera
-    lo_z = None
+    lo_z = body = None
     if character:                              # the posed soles (bound boxes ignore the pose)
         from . import stances
         bodies = [o for o in scene.objects if o.type == "ARMATURE" and "j_spine4" in o.data.bones]
@@ -443,6 +537,8 @@ def place_in_map(context, blend, character=False):
     if character:
         target.z = lo_z + EYE
     root.matrix_world = Matrix.Translation(target) @ rot @ Matrix.Translation(-m_eye)
+    if body is not None:                      # uneven ground, walls: look for a clear, level place
+        root.matrix_world = _find_spot(context, body, root.matrix_world.copy(), target, s_eye, turn, m_eye, lo_z)
     if mscene.world is not None:
         scene.world = mscene.world
     for o in list(scene.objects):          # no studio floor or backdrop inside a map

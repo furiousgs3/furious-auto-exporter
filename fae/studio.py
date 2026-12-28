@@ -1,6 +1,6 @@
 """Studio (launcher side): finds what a first-person scene needs in the export folder (arms,
 weapon animations) and builds or renders the scene through Blender (live link or background)."""
-import json, os, re, subprocess
+import json, os, re, subprocess, threading, time
 from pathlib import Path
 from . import link
 from .blender import ADDON_MODULE
@@ -240,6 +240,17 @@ def render_batch(exe, jobs, video=False, on_line=None, should_stop=None):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             creationflags=_NO_WINDOW)
     tail, done, failed = [], [], []
+    stopped = threading.Event()
+
+    def watch():                              # Blender can be silent for minutes on a big map
+        while proc.poll() is None:
+            if should_stop():
+                stopped.set()
+                proc.kill()
+                return
+            time.sleep(0.3)
+    if should_stop:
+        threading.Thread(target=watch, daemon=True).start()
     for line in proc.stdout:
         line = line.rstrip()
         tail = (tail + [line])[-30:]
@@ -249,10 +260,9 @@ def render_batch(exe, jobs, video=False, on_line=None, should_stop=None):
             failed.append(line[9:])
         if on_line:
             on_line(line)
-        if should_stop and should_stop():
-            proc.kill()
-            raise RuntimeError("Render cancelled")
     proc.wait()
+    if stopped.is_set():
+        raise RuntimeError("Render cancelled")
     done = [d for d in done if Path(d).is_file()]
     if not done:
         raise RuntimeError(("\n".join(failed) or "\n".join(tail))[-800:] or "Blender could not render")
