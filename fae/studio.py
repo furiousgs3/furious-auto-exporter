@@ -167,6 +167,8 @@ def find_arms(export_dir):
             continue
         base = re.sub(r"_lod\d+$", "", stem)
         label = names.get(base) or ("Default arms" if base.startswith("viewhands_base") else base)
+        if any(l == label for l, _p in out):  # the same arms linked into a skin's folder
+            continue
         out.append((label, str(f)))
     out.sort(key=lambda x: (x[0] == "Default arms", x[0]))     # operators first
     return out

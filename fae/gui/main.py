@@ -20,7 +20,7 @@ from .busy import BusyOverlay
 from .workers import Job, CordycepJob, LinkWatcher, ExportWatcher, export_flow, character_flow, auto_flow
 from ..config import Config
 from ..names import NameDB
-from .. import thumbs, blender, history, camolib, link, updater, studio, i18n
+from .. import thumbs, blender, history, camolib, link, updater, studio, i18n, organize
 from ..names import BUNDLED
 from ..autodetect import skin_label as skin_label_auto
 
@@ -633,7 +633,7 @@ class MainWindow(QMainWindow):
                 self.camos.select(card)
 
     def open_library(self):
-        names = {(w.get("name") or w["codename"]).replace(" ", "_"): w for w in self.weapons.weapons}
+        names = {organize.safe_name(w.get("name") or w["codename"]).replace(" ", "_"): w for w in self.weapons.weapons}
         try:
             history.scan_merged(self.cfg.saluki_export_dir, names)
         except OSError:
@@ -862,10 +862,10 @@ class MainWindow(QMainWindow):
         self.detail.add_log("Saved a picture of the weapon for its card.")
 
     # -- export queue --------------------------------------------------------------------
-    def queue_weapon(self, chosen, camo):
+    def queue_weapon(self, chosen, camo, bp=""):
         w = self.weapon
-        name = w.get("name") or w["codename"]
-        self.queue.append({"kind": "weapon", "weapon": w, "chosen": chosen, "camo": camo,
+        name = organize.weapon_label(w, bp)
+        self.queue.append({"kind": "weapon", "weapon": w, "chosen": chosen, "camo": camo, "bp": bp,
                            "label": name + (" · " + camolib.pretty(camo) if camo else "")})
         self._queue_changed(f"Added {name} to the queue.")
 
@@ -918,7 +918,7 @@ class MainWindow(QMainWindow):
         item = self.queue.pop(0)
         self._queue_changed()
         if item["kind"] == "weapon":
-            self.export(item["chosen"], item["camo"], True, weapon=item["weapon"])
+            self.export(item["chosen"], item["camo"], True, item.get("bp", ""), weapon=item["weapon"])
         else:
             self.export_character(item["op"], True)
 
@@ -927,18 +927,18 @@ class MainWindow(QMainWindow):
             return ""
         return f"{self._queue_total - len(self.queue)} of {self._queue_total}  ·  "
 
-    def export(self, chosen, camo, send, weapon=None):
+    def export(self, chosen, camo, send, bp="", weapon=None):
         if self.job:
             return
         w = self._export_weapon = weapon or self.weapon
-        self._export_camo = camo
+        self._export_camo, self._export_bp = camo, bp
         self.detail.log.clear()
         if not getattr(self, "game_loaded", False):
             self.detail.add_log("Note: the game files are not loaded yet; Saluki needs them.")
         self.detail.set_busy(True)
         self.pill_saluki.set("Saluki · waiting for export", theme.WAIT)
         self.watcher.muted = True
-        self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe, self.cordycep), self)
+        self.job = Job(lambda job: export_flow(job, self.cfg, w, chosen, camo, send, self.cfg.blender_exe, self.cordycep, bp), self)
         self.job.message.connect(self.detail.add_log)
         self.job.message.connect(lambda t: "\n" not in t and self.overlay.set_status(t))
         self.job.hinted.connect(self.overlay.set_detail)
@@ -998,7 +998,7 @@ class MainWindow(QMainWindow):
     def export_done(self, res):
         self.detail.add_log("Done: " + res["path"])
         w, camo = self._export_weapon, getattr(self, "_export_camo", "")
-        history.add("weapon", w.get("name") or w["codename"], [res["path"]], w["codename"], w.get("class", ""),
+        history.add("weapon", organize.weapon_label(w, res.get("bp", "")), [res["path"]], w["codename"], w.get("class", ""),
                     camo, camo_name=camolib.pretty(camo) if camo else "")
         self.render_picture(self._export_weapon, res["path"])
         self.pill_saluki.set("Saluki · exported", theme.OK)

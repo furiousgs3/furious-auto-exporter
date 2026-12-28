@@ -52,14 +52,30 @@ def classify(paths):
     return out
 
 
-def receiver_for(models_dir, codename, have):
-    """When a batch of parts has no receiver, the newest receiver already exported for that weapon."""
+def split_versions(parts):
+    """{"" : base parts, "v09": blueprint 9's parts} from a batch of one weapon's parts."""
+    out = {}
+    for p in parts:
+        m = _PART.match(model_name(p).split("_att_rex_")[0])
+        v = int(m.group(4)) if m else 0
+        out.setdefault(f"v{v:02d}" if v else "", []).append(p)
+    return out
+
+
+def receiver_for(models_dir, codename, have, bp=""):
+    """When a batch of parts has no receiver, the newest receiver already exported for that weapon
+    (in any sub folder; the blueprint's own receiver first)."""
     if any("_rec" in model_name(p) for p in have):
         return None
     root = Path(models_dir)
-    recs = [p for p in root.glob(f"att_rex_vm_{codename}_rec*/*.cast") if p.is_file()] if root.is_dir() else []
+    recs = [p for p in root.glob(f"**/att_rex_vm_{codename}_rec*/*.cast") if p.is_file()] if root.is_dir() else []
     recs = _lod0(recs)
-    return max(recs, key=lambda p: p.stat().st_mtime) if recs else None
+    if not recs:
+        return None
+    own = [p for p in recs if bp and model_name(p).split("_att_rex_")[0].endswith("_" + bp)]
+    base = [p for p in recs if model_name(p).split("_att_rex_")[0].endswith("_v0")]
+    pick = own or base or recs
+    return max(pick, key=lambda p: p.stat().st_mtime)
 
 
 def skin_label(skin):

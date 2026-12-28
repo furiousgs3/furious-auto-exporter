@@ -4,6 +4,7 @@ Each entry: {"id", "kind": "weapon"|"character", "name", "detail", "codename", "
 "files": [...], "camo", "time"} — newest first. Weapons merged before the library existed are
 picked up from the merged folder.
 """
+import re
 import json, time, uuid
 from pathlib import Path
 from .config import config_path
@@ -67,8 +68,11 @@ def scan_merged(export_dir, weapons_by_name):
         if str(p) in known:
             continue
         stem = p.stem[:-len("_merged")]
-        w = weapons_by_name.get(stem, {})
-        added.append({"id": uuid.uuid4().hex[:12], "kind": "weapon", "name": w.get("name") or stem.replace("_", " "),
+        m = re.match(r"^(.*?)_(BP\d+)$", stem)              # a blueprint: M4A1_BP09
+        base, tag = (m.group(1), m.group(2)) if m else (stem, "")
+        w = weapons_by_name.get(base, {})
+        name = (w.get("name") or base.replace("_", " ")) + (" " + tag if tag else "")
+        added.append({"id": uuid.uuid4().hex[:12], "kind": "weapon", "name": name,
                       "detail": w.get("class", ""), "codename": w.get("codename", ""),
                       "picture_key": w.get("codename", ""), "files": [str(p)], "camo": "",
                       "time": p.stat().st_mtime})

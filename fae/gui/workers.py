@@ -3,7 +3,7 @@ import re, threading, time, traceback
 from pathlib import Path
 from PySide6.QtCore import QThread, Signal
 
-from .. import link, saluki, blender
+from .. import link, saluki, blender, organize
 from ..cordycep import CordycepSession, CordycepError
 from ..merge import merge_parts
 
@@ -135,7 +135,8 @@ class ExportWatcher(QThread):
             if self.muted:
                 before, pending, last = now, {}, None
                 continue
-            new = {p: m for p, m in now.items() if before.get(p) != m}
+            seen = {(p.name, m) for p, m in before.items()}
+            new = {p: m for p, m in now.items() if (p.name, m) not in seen}
             if new != pending:
                 pending, last = new, time.monotonic()
             elif pending and time.monotonic() - last >= self.settle:
@@ -167,22 +168,27 @@ def auto_flow(job, cfg, files, names):
     export_dir = Path(cfg.saluki_export_dir)
     send = cfg.auto_send and link.ping()
     res = {"weapons": [], "characters": [], "animations": len(groups["animations"]), "sent": 0}
-    for code, parts in groups["weapons"].items():
-        rec = autodetect.receiver_for(export_dir / "models", code, parts)
-        parts = parts + ([rec] if rec else [])
-        w = names.get(code) or {}
-        name = (w.get("name") or code).replace(" ", "_").replace("/", "-")
-        out = export_dir / "merged" / f"{name}_merged.cast"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        merge_parts([str(p) for p in parts], out)
-        job.say(f"Merged {len(parts)} {w.get('name') or code} parts")
-        history.add("weapon", w.get("name") or code, [str(out)], code, w.get("class", ""))
-        res["weapons"].append({"codename": code, "path": str(out), "weapon": w})
-        if send and link.send_model(out, None, blender.WEAPON_SCALE).get("ok"):
-            res["sent"] += 1
+    for code, all_parts in groups["weapons"].items():
+        w = names.get(code) or {"codename": code}
+        w.setdefault("codename", code)
+        # one model per version: _v0 parts build the base weapon, _v09 parts blueprint 9
+        for bp, parts in autodetect.split_versions(all_parts).items():
+            folder = organize.weapon_folder(export_dir / "models", w, bp)
+            rec = autodetect.receiver_for(export_dir / "models", code, parts, bp)
+            parts = organize.place(parts + ([rec] if rec else []), folder, files)
+            out = merged_path(export_dir, w, bp)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            merge_parts([str(p) for p in parts], out)
+            label = organize.weapon_label(w, bp)
+            job.say(f"Merged {len(parts)} {label} parts")
+            history.add("weapon", label, [str(out)], code, w.get("class", ""))
+            res["weapons"].append({"codename": code, "path": str(out), "weapon": w})
+            if send and link.send_model(out, None, blender.WEAPON_SCALE).get("ok"):
+                res["sent"] += 1
     for skin, parts in groups["characters"].items():
         parts = sorted(parts, key=lambda p: ("_body_" not in p.name, "_head_" not in p.name))
         op_name, skin_name = autodetect.skin_names(names, parts) or (autodetect.skin_label(skin), "")
+        parts = organize.place(parts, organize.skin_folder(export_dir / "models", op_name, skin_name), files)
         history.add("character", op_name, [str(p) for p in parts], skin.split("_")[0], skin_name, picture_key=skin)
         res["characters"].append(skin)
         bodies = [p for p in parts if "_vm_arms_" not in p.name] or parts
@@ -203,47 +209,67 @@ def model_names(weapon, chosen):
     return [pre + (p if re.search(r"_v\d+$", p) else p + "_v0") for p in chosen.values()]
 
 
-def pick_files(found, weapon, chosen):
+def _part_key(f):
+    """The model a .cast is for, as "<name>_" (a blueprint alias "a_att_rex_..._b" counts as a)."""
+    f = Path(f)
+    name = f.parent.name.lower() if f.parent.name.lower().startswith(("att_", "a_att_")) else f.stem.lower()
+    return name.split("_att_rex_")[0] + "_"
+
+
+def _candidates(part, bp=""):
+    """The model names to look for: a blueprint's own version of a base part first (rec_v0 -> rec_v09)."""
+    if not re.search(r"_v\d+$", part):
+        part += "_v0"
+    out = [part]
+    if bp and part.endswith("_v0"):
+        out.insert(0, part[:-3] + "_" + bp)
+    return out
+
+
+def pick_files(found, weapon, chosen, bp=""):
     """Keeps the newest export of each chosen part (LOD0 when there are LODs)."""
     code = weapon["codename"]
     out = []
     for slot, part in chosen.items():
-        if not re.search(r"_v\d+$", part):
-            part += "_v0"
-        tag = f"_{code}_{part}_"
-        hits = [f for f in found if tag in Path(f).name.lower() + "_" or tag in (Path(f).parent.name.lower() + "_")]
-        lod0 = [f for f in hits if "lod0" in Path(f).name.lower()]
-        hits = lod0 or hits
-        if hits:
-            out.append(max(hits, key=lambda f: Path(f).stat().st_mtime))
+        for cand in _candidates(part, bp):
+            tag = f"_{code}_{cand}_"
+            hits = [f for f in found if tag in _part_key(f)]
+            lod0 = [f for f in hits if "lod0" in Path(f).name.lower()]
+            hits = lod0 or hits
+            if hits:
+                out.append(max(hits, key=lambda f: Path(f).stat().st_mtime))
+                break
     return out or list(found)
 
 
-def already_exported(files, weapon, chosen):
-    """{slot: newest .cast} for the chosen parts that are already in Saluki's export folder."""
+def already_exported(files, weapon, chosen, bp="", prefer=None):
+    """{slot: newest .cast} for the chosen parts that are already in Saluki's export folder (in any
+    sub folder). prefer: a folder whose copy wins (the export's own folder)."""
     code = weapon["codename"]
     out = {}
+    casts = [Path(f) for f in files if Path(f).suffix.lower() == ".cast"]
     for slot, part in chosen.items():
-        if not re.search(r"_v\d+$", part):
-            part += "_v0"
-        tag = f"_{code}_{part}_"
-        hits = [Path(f) for f in files if Path(f).suffix.lower() == ".cast"
-                and (tag in Path(f).name.lower() + "_" or tag in Path(f).parent.name.lower() + "_")]
-        hits = [f for f in hits if "lod0" in f.name.lower()] or hits
-        if hits:
-            out[slot] = max(hits, key=lambda f: f.stat().st_mtime)
+        for cand in _candidates(part, bp):
+            tag = f"_{code}_{cand}_"
+            hits = [f for f in casts if tag in _part_key(f)]
+            hits = [f for f in hits if "lod0" in f.name.lower()] or hits
+            if hits:
+                out[slot] = max(hits, key=lambda f: (prefer is not None and f.parent.parent == Path(prefer),
+                                                     f.stat().st_mtime))
+                break
     return out
 
 
-def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None):
-    """1 game files  2 Saluki export  3 merge  4 Blender."""
+def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None, bp=""):
+    """1 game files  2 Saluki export  3 merge  4 Blender. bp: the blueprint ("v09") or ""."""
     query = weapon["viewmodel_prefix"]
     export_dir = cfg.saluki_export_dir
     short = weapon_short_name(weapon["codename"])
-    have = already_exported(saluki.snapshot(export_dir), weapon, chosen)
+    folder = organize.weapon_folder(Path(export_dir) / "models", weapon, bp)
+    have = already_exported(saluki.snapshot(export_dir), weapon, chosen, bp, prefer=folder)
     if len(have) == len(chosen):
         job.say(f"All {len(chosen)} parts were already exported, skipping Saluki.")
-        return _merge_and_send(job, export_dir, weapon, list(have.values()), camo, send, blender_exe)
+        return _merge_and_send(job, export_dir, weapon, list(have.values()), camo, send, blender_exe, bp)
     missing = {s: p for s, p in chosen.items() if s not in have}
     job.step(0, "Loading the weapon's game files")
     if cordycep is not None and not cordycep.ready.is_set():
@@ -270,7 +296,7 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
 
     def arrived(p):
         job.say(f"New file: {Path(p).name}")
-        for s, f in already_exported([p], weapon, missing).items():
+        for s, f in already_exported([p], weapon, missing, bp).items():
             have.setdefault(s, f)
         hint()
 
@@ -280,16 +306,24 @@ def export_flow(job, cfg, weapon, chosen, camo, send, blender_exe, cordycep=None
     job.check()
     if not found:
         raise RuntimeError("No .cast files arrived from Saluki")
-    files = [str(f) for f in already_exported(found, weapon, missing).values()] + \
+    files = [str(f) for f in already_exported(found, weapon, missing, bp).values()] + \
         [str(f) for s, f in have.items() if s not in missing]
-    files = files or pick_files(found, weapon, missing)
-    return _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe)
+    files = files or pick_files(found, weapon, missing, bp)
+    return _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe, bp, fresh=found)
 
 
-def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe):
+def merged_path(export_dir, weapon, bp=""):
+    name = organize.safe_name(weapon.get("name") or weapon["codename"]).replace(" ", "_")
+    tag = organize.blueprint_tag(bp)
+    return Path(export_dir) / "merged" / (f"{name}_{tag}_merged.cast" if tag else f"{name}_merged.cast")
+
+
+def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe, bp="", fresh=()):
+    folder = organize.weapon_folder(Path(export_dir) / "models", weapon, bp)
+    files = organize.place(files, folder, fresh)
+    job.say(f"Parts are in {folder}")
     job.step(2, "Merging parts")
-    name = (weapon.get("name") or weapon["codename"]).replace(" ", "_")
-    out = Path(export_dir) / "merged" / f"{name}_merged.cast"
+    out = merged_path(export_dir, weapon, bp)
     out.parent.mkdir(parents=True, exist_ok=True)
     rep = merge_parts([str(f) for f in files], out)
     job.say(f"Merged {len(rep['attached'])} parts into {out}")
@@ -297,7 +331,7 @@ def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe):
         job.say(f"Warning: {part} had no {tag} to attach to, left at the origin")
     if not send:
         job.step(4, "Done")
-        return {"path": str(out)}
+        return {"path": str(out), "bp": bp}
     job.step(3, "Sending to Blender")
     if link.ping():
         reply = link.send_model(out, camo, blender.WEAPON_SCALE)
@@ -312,7 +346,7 @@ def _merge_and_send(job, export_dir, weapon, files, camo, send, blender_exe):
         blender.open_with_model(exe, out, camo, blender.WEAPON_SCALE)
         job.say("Opening Blender with the model...")
     job.step(4, "Done")
-    return {"path": str(out)}
+    return {"path": str(out), "bp": bp}
 
 
 def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
@@ -340,6 +374,8 @@ def character_flow(job, cfg, op, send, blender_exe, cordycep=None):
     lod0 = [f for f in found if "lod0" in Path(f).name.lower()] or found
     mine = [f for f in lod0 if any(m in (Path(f).name.lower() + Path(f).parent.name.lower()) for m in models)]
     lod0 = mine or lod0
+    folder = organize.skin_folder(Path(export_dir) / "models", op["name"], op.get("skin_name", ""))
+    lod0 = [str(f) for f in organize.place(lod0, folder, found)]
     if not send:
         job.step(4, "Done")
         return {"path": str(lod0[0]), "files": [str(f) for f in lod0]}

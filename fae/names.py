@@ -63,7 +63,15 @@ def learn_parts(weapon, export_dir):
     for models in [root / "models", *root.glob("*/models")]:
         if not models.is_dir():
             continue
-        for d in models.iterdir():
+        dirs = []
+        for d in models.iterdir():             # part folders, also inside per-weapon folders
+            if d.is_dir() and not d.name.lower().startswith(("att_", "a_att_", "rex_")):
+                try:
+                    dirs += [c for c in d.iterdir() if c.is_dir()]
+                except OSError:
+                    pass
+            dirs.append(d)
+        for d in dirs:
             # a blueprint alias "a::b" is written as "a_att_rex_..." in folder names
             n = (d.stem if d.suffix.lower() == ".cast" else d.name).lower()
             n = n.split("::")[0].split("_att_rex_")[0]

@@ -185,8 +185,8 @@ class Hero(Animated, QWidget):
 
 
 class DetailPanel(QWidget):
-    export_clicked = Signal(dict, str, bool)   # chosen parts, camo, send to Blender
-    queue_clicked = Signal(dict, str)          # chosen parts, camo
+    export_clicked = Signal(dict, str, bool, str)   # chosen parts, camo, send to Blender, blueprint ("v09")
+    queue_clicked = Signal(dict, str, str)     # chosen parts, camo, blueprint
 
     def __init__(self):
         super().__init__()
@@ -273,7 +273,7 @@ class DetailPanel(QWidget):
         self.go.clicked.connect(lambda: self._export(True))
         self.only.clicked.connect(lambda: self._export(False))
         self.queue_btn.clicked.connect(lambda: self.weapon and self.queue_clicked.emit(
-            self.chosen(), self.camo.currentData() or ""))
+            self.chosen(), self.camo.currentData() or "", self.bp.currentData() or ""))
         lay.addWidget(self.go)
         row = QHBoxLayout()
         row.setSpacing(10)
@@ -434,7 +434,7 @@ class DetailPanel(QWidget):
 
     def _export(self, send):
         if self.weapon:
-            self.export_clicked.emit(self.chosen(), self.camo.currentData() or "", send)
+            self.export_clicked.emit(self.chosen(), self.camo.currentData() or "", send, self.bp.currentData() or "")
 
     def set_busy(self, busy):
         self._busy = busy
