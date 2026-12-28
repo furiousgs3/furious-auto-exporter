@@ -375,38 +375,53 @@ def place_in_map(context, blend, character=False):
         else:
             pts = [o.matrix_world @ Vector(c) for o in scene.objects if o.type == "MESH" for c in o.bound_box]
             lo_z = min(p.z for p in pts) if pts else 0.0
-    with bpy.data.libraries.load(str(blend), link=False) as (src, dst):
-        dst.scenes = src.scenes[:1]
-    mscene = dst.scenes[0]
+    # a map used before in this Blender is still linked: removing its scene and linking it again crashes
+    path = os.path.normcase(os.path.abspath(str(blend)))
+    mscene = next((s for s in bpy.data.scenes if s.library is not None and
+                   os.path.normcase(os.path.abspath(bpy.path.abspath(s.library.filepath))) == path), None)
+    if mscene is None:
+        with bpy.data.libraries.load(str(blend), link=True) as (src, dst):
+            dst.scenes = src.scenes[:1]
+        mscene = dst.scenes[0]
     mcam = mscene.camera
-    off = {}                                  # GrayWolf keeps its source pieces in excluded collections
-
-    def read(lc):
-        if lc.exclude or lc.hide_viewport:
-            off[lc.collection.name] = (lc.exclude, lc.hide_viewport)
-        for c in lc.children:
-            read(c)
-    if mscene.view_layers:
-        read(mscene.view_layers[0].layer_collection)
+    # the map stays linked and is shown through instances: copying (appending) a map with thousands of
+    # collections and textures takes Blender many minutes, linking it takes seconds
     holder = bpy.data.collections.new("FAE Map")
     scene.collection.children.link(holder)
-    for child in mscene.collection.children:
-        holder.children.link(child)
-    for o in mscene.collection.objects:
-        if o is not mcam:
-            holder.objects.link(o)
     root = bpy.data.objects.new("FAE Map Root", None)
     holder.objects.link(root)
-    for o in holder.all_objects:
-        if o.parent is None and o is not root:
-            o.parent = root
-    def write(lc):                            # parents first: excluding one rebuilds its children
-        if lc.collection.name in off:
-            lc.exclude, lc.hide_viewport = off[lc.collection.name]
-        if not lc.exclude:
-            for c in list(lc.children):
-                write(c)
-    write(context.view_layer.layer_collection)
+
+    def show(coll):
+        inst = bpy.data.objects.new("FAE Map " + coll.name, None)
+        inst.instance_type, inst.instance_collection = "COLLECTION", coll
+        inst.empty_display_size = 0.01
+        inst.parent = root
+        holder.objects.link(inst)
+
+    def is_off(lc):                           # an instance ignores the view layer's own switches
+        return lc.exclude or lc.hide_viewport or lc.collection.hide_render
+
+    def any_off(lc):
+        return any(is_off(c) or any_off(c) for c in lc.children)
+
+    def walk(lc):
+        if is_off(lc):                        # GrayWolf keeps its source pieces in excluded collections
+            return
+        objs = [o for o in lc.collection.objects if o is not mcam]
+        if len(objs) == len(lc.collection.objects) and not any_off(lc) and lc.collection.library is not None \
+                and lc is not mscene.view_layers[0].layer_collection:
+            if lc.collection.all_objects:
+                show(lc.collection)
+            return
+        loose = [o for o in objs if o.type != "EMPTY" or o.instance_type != "NONE"]
+        if loose:
+            part = bpy.data.collections.new("FAE Map " + lc.collection.name)
+            for o in loose:
+                part.objects.link(o)
+            show(part)
+        for c in lc.children:
+            walk(c)
+    walk(mscene.view_layers[0].layer_collection)
     # yaw only: both cameras' headings on the ground
     def world(obj):                          # an appended scene was never evaluated: walk the parents
         mw = obj.matrix_basis.copy()
@@ -451,11 +466,7 @@ def place_in_map(context, blend, character=False):
     vs.view_transform, vs.look, vs.exposure = "AgX", "None", 0.0
     if cam.data.clip_end < 1000:
         cam.data.clip_end = 1000
-    name = mscene.name
-    if mcam is not None:
-        bpy.data.objects.remove(mcam)
-    bpy.data.scenes.remove(mscene)
-    return name
+    return mscene.name
 
 
 def finish(context, m, video=False):

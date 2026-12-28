@@ -107,7 +107,7 @@ def _run(msg):
         return {"ok": True, **info}
     if cmd == "character":
         from . import studio
-        keys = ("camo", "look", "aspect", "transparent", "quality", "angle")
+        keys = ("camo", "look", "aspect", "transparent", "quality", "angle", "stance")
         info = studio.build_character(bpy.context, msg["body"], msg.get("head", ""), msg["arms"], msg["weapon"],
                                       msg["anim"], **{k: msg[k] for k in keys if k in msg})
         studio.finish(bpy.context, msg)

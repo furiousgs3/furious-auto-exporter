@@ -24,7 +24,7 @@ STANCES = {
         ("j_knee_le", "Y", 118), ("j_knee_ri", "Y", 120), ("j_ankle_le", "Y", -38), ("j_ankle_ri", "Y", -50),
         ("j_spinelower", "Y", 18)]),
     "kneel": ("Kneeling", [
-        ("j_hip_le", "Y", -82), ("j_knee_le", "Y", 86), ("j_ankle_le", "Y", -4), ("j_hip_le", "X", 6),
+        ("j_hip_le", "Y", -87), ("j_knee_le", "Y", 91), ("j_ankle_le", "Y", -4), ("j_hip_le", "X", 6),
         ("j_hip_ri", "Y", 8), ("j_knee_ri", "Y", 90), ("j_ankle_ri", "Y", -45), ("j_hip_ri", "X", -6),
         ("j_spinelower", "Y", 6)]),
 }
