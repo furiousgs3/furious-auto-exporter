@@ -423,6 +423,11 @@ class StudioPage(QWidget):
     def _map_changed(self, _i=0):
         inside = bool(self.map.currentData())
         self.bg.setEnabled(not inside)
+        if inside and self.transparent.isEnabled():
+            self._was_transparent = self.transparent.isChecked()
+            self.transparent.setChecked(False)
+        elif not inside and not self.transparent.isEnabled():
+            self.transparent.setChecked(getattr(self, "_was_transparent", True))
         self.transparent.setEnabled(not inside)
 
     def _bg_picked(self, _i):

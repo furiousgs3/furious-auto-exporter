@@ -372,6 +372,15 @@ def place_in_map(context, blend, character=False):
         dst.scenes = src.scenes[:1]
     mscene = dst.scenes[0]
     mcam = mscene.camera
+    off = {}                                  # GrayWolf keeps its source pieces in excluded collections
+
+    def read(lc):
+        if lc.exclude or lc.hide_viewport:
+            off[lc.collection.name] = (lc.exclude, lc.hide_viewport)
+        for c in lc.children:
+            read(c)
+    if mscene.view_layers:
+        read(mscene.view_layers[0].layer_collection)
     holder = bpy.data.collections.new("FAE Map")
     scene.collection.children.link(holder)
     for child in mscene.collection.children:
@@ -384,6 +393,13 @@ def place_in_map(context, blend, character=False):
     for o in holder.all_objects:
         if o.parent is None and o is not root:
             o.parent = root
+    def write(lc):                            # parents first: excluding one rebuilds its children
+        if lc.collection.name in off:
+            lc.exclude, lc.hide_viewport = off[lc.collection.name]
+        if not lc.exclude:
+            for c in list(lc.children):
+                write(c)
+    write(context.view_layer.layer_collection)
     # yaw only: both cameras' headings on the ground
     def world(obj):                          # an appended scene was never evaluated: walk the parents
         mw = obj.matrix_basis.copy()
