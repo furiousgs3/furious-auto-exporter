@@ -240,12 +240,22 @@ class MainWindow(QMainWindow):
         l.setSpacing(4)
         self.nav = QButtonGroup(self)
         self.nav_buttons = {}
-        for key, text in (("weapons", "Weapons"), ("camos", "Camos"), ("characters", "Characters"),
-                          ("exports", "Exports"), ("maps", "Maps"), ("studio", "Studio"), ("settings", "Settings")):
+        # what you export, then what you make with it; Settings sits apart at the bottom
+        for key, text in (("weapons", "Weapons"), ("characters", "Characters"), ("camos", "Camos"),
+                          ("maps", "Maps"), (None, "CREATE"), ("studio", "Studio"), ("exports", "Exports")):
+            if key is None:
+                l.addSpacing(10)
+                h = label(text, "lbl")
+                h.setContentsMargins(12, 0, 0, 4)
+                l.addWidget(h)
+                continue
             b = button(text, "nav", key, checkable=True)
             self.nav.addButton(b)
             self.nav_buttons[key] = b
             l.addWidget(b)
+        settings_btn = button("Settings", "nav", "settings", checkable=True)
+        self.nav.addButton(settings_btn)
+        self.nav_buttons["settings"] = settings_btn
         self.nav_buttons["weapons"].setChecked(True)
         for key, b in self.nav_buttons.items():
             b.toggled.connect(lambda on, key=key, b=b: b.setIcon(icon(key, theme.EMBER if on else theme.TEXT2)))
@@ -258,15 +268,11 @@ class MainWindow(QMainWindow):
         self.nav_buttons["studio"].clicked.connect(self.open_studio)
         self.nav_buttons["maps"].clicked.connect(self.open_maps)
         l.addStretch()
-        guide = button("Quick guide", "nav", "search")
+        guide = button("Quick guide", "nav", "guide")
         guide.setToolTip("How to export weapons and skins and make first-person renders")
         guide.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(GUIDE_URL)))
         l.addWidget(guide)
-        other = "en" if i18n.current() == "es" else "es"
-        lang = button("English" if other == "en" else "Español", "nav", "settings")
-        lang.setToolTip("Language: the launcher restarts in the other language")
-        lang.clicked.connect(lambda: self.switch_language(other))
-        l.addWidget(lang)
+        l.addWidget(settings_btn)
         if DONATE_URL:
             d = button("Support the project", "donate")
             d.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(DONATE_URL)))
@@ -476,6 +482,7 @@ class MainWindow(QMainWindow):
         if self.setup is None:
             self.setup = SetupPage(self.cfg)
             self.setup.finished.connect(self.setup_done)
+            self.setup.language_changed.connect(self.switch_language)
             self.setup.busy.connect(lambda t, d: self.overlay.start(t, d))
             self.setup.idle.connect(self.overlay.stop)
             self.stack.addWidget(self.setup)

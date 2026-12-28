@@ -2,9 +2,9 @@
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QFileDialog, QButtonGroup,
-                               QScrollArea, QFrame)
+                               QScrollArea, QFrame, QComboBox)
 from . import theme
-from .widgets import label, title, button, card, logo_pixmap, restyle
+from .widgets import label, title, button, card, logo_pixmap, restyle, icon
 from .workers import Job
 from .. import discover
 from .. import blender
@@ -69,6 +69,7 @@ class SetupPage(QWidget):
     finished = Signal()
     busy = Signal(str, str)      # title, detail: the window shows its loading overlay
     idle = Signal()
+    language_changed = Signal(str)
 
     def __init__(self, cfg):
         super().__init__()
@@ -145,6 +146,18 @@ class SetupPage(QWidget):
                              "Other add-ons stay untouched.", "muted", wrap=True)
         self.bl.lay.addWidget(self.bl_note)
         ml.addWidget(self.bl)
+
+        self.lang = Section("Language")
+        self.lang_combo = QComboBox()
+        for code, name in (("en", "English"), ("es", "Español")):
+            self.lang_combo.addItem(icon("language", theme.TEXT2), name, code)
+        from .. import i18n
+        self.lang_combo.setCurrentIndex(1 if i18n.current() == "es" else 0)
+        self.lang_combo.currentIndexChanged.connect(
+            lambda _i: self.language_changed.emit(self.lang_combo.currentData()))
+        self.lang.lay.addWidget(self.lang_combo)
+        self.lang.lay.addWidget(label("The launcher restarts in the language you pick.", "muted"))
+        ml.addWidget(self.lang)
         ml.addStretch()
 
         bottom = QHBoxLayout()

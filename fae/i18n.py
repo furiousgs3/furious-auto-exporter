@@ -26,6 +26,8 @@ ES = {
     "Update available": "Actualización disponible",
     "Weapons": "Armas", "Camos": "Camos", "Characters": "Personajes", "Exports": "Exportados", "Studio": "Studio",
     "Settings": "Ajustes", "Support the project": "Apoya el proyecto",
+    "CREATE": "CREAR", "Language": "Idioma",
+    "The launcher restarts in the language you pick.": "El launcher se reinicia en el idioma que elijas.",
     "Maps": "Mapas", "MAPS": "MAPAS", "Pick a map": "Elige un mapa", "TEXTURES": "TEXTURAS",
     "Search maps (Shipment, Shoothouse...)": "Buscar mapas (Shipment, Shoothouse...)",
     "1K textures (light, fits any GPU)": "Texturas 1K (ligero, cabe en cualquier tarjeta)",
