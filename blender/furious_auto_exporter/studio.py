@@ -352,6 +352,7 @@ def _shadow_floor(context, z):
     return floor
 
 
+MAP_LIGHT = 0.25   # studio key/rim/fill strength inside a map (full strength burns a patch on the floor)
 EYE = 1.6     # the map's camera stands this far above the floor (fae.maps SCENE_SCRIPT)
 
 
@@ -365,9 +366,15 @@ def place_in_map(context, blend, character=False):
     scene = context.scene
     cam = scene.camera
     lo_z = None
-    if character:
-        pts = [o.matrix_world @ Vector(c) for o in scene.objects if o.type == "MESH" for c in o.bound_box]
-        lo_z = min(p.z for p in pts) if pts else 0.0
+    if character:                              # the posed soles (bound boxes ignore the pose)
+        from . import stances
+        bodies = [o for o in scene.objects if o.type == "ARMATURE" and "j_spine4" in o.data.bones]
+        if bodies:
+            body = max(bodies, key=lambda o: len(o.data.bones))
+            lo_z = (body.matrix_world @ Vector((0, 0, stances._lowest(context, body)))).z
+        else:
+            pts = [o.matrix_world @ Vector(c) for o in scene.objects if o.type == "MESH" for c in o.bound_box]
+            lo_z = min(p.z for p in pts) if pts else 0.0
     with bpy.data.libraries.load(str(blend), link=False) as (src, dst):
         dst.scenes = src.scenes[:1]
     mscene = dst.scenes[0]
@@ -426,6 +433,10 @@ def place_in_map(context, blend, character=False):
     for o in list(scene.objects):          # no studio floor or backdrop inside a map
         if o.name.startswith("FAE Shadow Floor"):
             bpy.data.objects.remove(o)
+    for name in ("Key", "Rim", "Fill"):        # the map's sun and sky light it: studio lights only accent
+        obj = bpy.data.objects.get("FAE " + name)
+        if obj is not None and obj.type == "LIGHT":
+            obj.data.energy *= MAP_LIGHT
     scene.render.film_transparent = False
     vs = scene.view_settings                # the map's light is set for AgX at exposure 0
     vs.view_transform, vs.look, vs.exposure = "AgX", "None", 0.0
