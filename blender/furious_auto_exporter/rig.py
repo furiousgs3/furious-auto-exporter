@@ -148,3 +148,247 @@ def add_controls(context, armatures=None):
         except RuntimeError:
             pass
     return count
+
+
+# ---- full rig (Rigify) -------------------------------------------------------------------------
+# Blender's own Rigify builds the controls (IK/FK arms, finger masters, palm, torso) from a small
+# meta-rig that is laid on the game joints as they stand in the Studio pose. The game bones then follow
+# the Rigify deform bones, so the scene opens in exactly the Studio pose, ready to pose further.
+
+SIDES = {"le": "L", "ri": "R"}
+FINGERS = (("index", "f_index", "palm.01"), ("mid", "f_middle", "palm.02"),
+           ("ring", "f_ring", "palm.03"), ("pinky", "f_pinky", "palm.04"))
+
+
+def _rigify_ready():
+    import addon_utils
+    for name in ("rigify", "bl_ext.blender_org.rigify"):
+        try:
+            addon_utils.enable(name, default_set=True)
+        except Exception:
+            continue
+        if hasattr(bpy.types.PoseBone, "rigify_type"):
+            return True
+    return hasattr(bpy.types.PoseBone, "rigify_type")
+
+
+def _joints(arm):
+    """World positions and matrices of the game joints, as they are posed now."""
+    mw = arm.matrix_world
+    return {pb.name: mw @ pb.matrix for pb in arm.pose.bones}
+
+
+def _meta_layout(J):
+    """[(name, head, tail, parent, connected, rigify_type, roll_hint)] from the game joints."""
+    from mathutils import Vector
+    P = {n: m.translation.copy() for n, m in J.items()}
+    bones = []
+
+    def add(name, a, b, parent=None, connect=False, kind="", up=None):
+        if a is None or b is None or (b - a).length < 1e-5:
+            return False
+        bones.append((name, a.copy(), b.copy(), parent, connect, kind, up))
+        return True
+    g = P.get
+    # spine: hips to chest, then neck and head
+    chain = [n for n in ("j_mainroot", "j_spinelower", "j_spineupper", "j_spine4", "j_neck", "j_neck_3", "j_head")
+             if n in P]
+    if len(chain) == 7:
+        head_end = g("j_helmet") or P["j_head"] + Vector((0, 0, 0.15))
+        pts = [P[n] for n in chain] + [head_end]
+        for i in range(7):
+            add("spine" + (f".{i:03d}" if i else ""), pts[i], pts[i + 1], None, False, "", Vector((0, -1, 0)))
+    top = "spine.003" if any(b[0] == "spine.003" for b in bones) else None
+    for s, S in SIDES.items():
+        sh, el, wr = g(f"j_shoulder_{s}"), g(f"j_elbow_{s}"), g(f"j_wrist_{s}")
+        if None in (sh, el, wr):
+            continue
+        mid = g(f"j_mid_{s}_1") or g(f"j_metamid_{s}_1")
+        line = (wr - sh).normalized()
+        pole = (el - sh) - line * (el - sh).dot(line)          # the elbow's side of the arm
+        pole = pole.normalized() if pole.length > 1e-4 else Vector((0, 0, -1))
+        add(f"shoulder.{S}", g(f"j_clavicle_{s}"), sh, top, False, "basic.super_copy", Vector((0, 0, 1)))
+        add(f"upper_arm.{S}", sh, el, f"shoulder.{S}", False, "limbs.arm", pole)
+        add(f"forearm.{S}", el, wr, f"upper_arm.{S}", True, "", pole)
+        add(f"hand.{S}", wr, mid or wr + (wr - el).normalized() * 0.08, f"forearm.{S}", True, "", pole)
+        # the back of the hand: away from where the (gripping) fingers curl
+        dorsal = None
+        if g(f"j_mid_{s}_1") is not None and g(f"j_mid_{s}_3") is not None:
+            d = (g(f"j_mid_{s}_1") - wr).normalized()
+            c = g(f"j_mid_{s}_3") - g(f"j_mid_{s}_1")
+            c = c - d * c.dot(d)
+            if c.length > 1e-4:
+                dorsal = -c.normalized()
+        first_palm = True
+        for game, rig, palm in FINGERS:
+            meta, f1 = g(f"j_meta{game}_{s}_1"), g(f"j_{game}_{s}_1")
+            if f1 is None:
+                continue
+            pname = f"{palm}.{S}"
+            if add(pname, meta if meta is not None else wr, f1, f"hand.{S}", False,
+                   "limbs.super_palm" if first_palm else "", dorsal):
+                first_palm = False
+            _finger(add, g, f"j_{game}_{s}", f"{rig}", S, pname, dorsal)
+        _finger(add, g, f"j_thumb_{s}", "thumb", S, f"palm.01.{S}", dorsal)
+    return bones
+
+
+def _finger(add, g, game, rig, S, parent, up):
+    pts = [g(f"{game}_{i}") for i in (1, 2, 3)]
+    if None in pts:
+        return
+    tip = pts[2] + (pts[2] - pts[1]) * 0.8
+    pts.append(tip)
+    for i in range(3):
+        add(f"{rig}.0{i + 1}.{S}", pts[i], pts[i + 1], parent if i == 0 else f"{rig}.0{i}.{S}", i > 0,
+            "limbs.super_finger" if i == 0 else "", up)
+
+
+# which Rigify deform bone each game joint rides on
+def _ride_map():
+    m = {"j_mainroot": "spine", "j_spinelower": "spine.001", "j_spineupper": "spine.002",
+         "j_spine4": "spine.003", "j_neck": "spine.004", "j_neck_3": "spine.005", "j_head": "spine.006"}
+    for s, S in SIDES.items():
+        m.update({f"j_clavicle_{s}": f"shoulder.{S}", f"j_shoulder_{s}": f"upper_arm.{S}",
+                  f"j_elbow_{s}": f"forearm.{S}", f"j_wrist_{s}": f"hand.{S}"})
+        for game, rig, palm in FINGERS:
+            m[f"j_meta{game}_{s}_1"] = f"{palm}.{S}"
+            for i in (1, 2, 3):
+                m[f"j_{game}_{s}_{i}"] = f"{rig}.0{i}.{S}"
+        for i in (1, 2, 3):
+            m[f"j_thumb_{s}_{i}"] = f"thumb.0{i}.{S}"
+    return m
+
+
+def build_rigify(context, arm):
+    """Builds "FAE Rig" for the game armature arm and makes arm follow it. Returns the rig or None."""
+    if not _rigify_ready():
+        return None
+    scene = context.scene
+    context.view_layer.update()
+    J = _joints(arm)
+    layout = _meta_layout(J)
+    if not any(b[0].startswith("upper_arm") for b in layout):
+        return None
+    if context.object is not None and context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    # Rigify's own human meta-rig brings the rig types, bone collections and colors; its bones are
+    # moved onto the game joints and the ones the game rig has no joints for (legs, face) go
+    scene.cursor.location = (0, 0, 0)
+    bpy.ops.object.armature_human_metarig_add()
+    meta = context.view_layer.objects.active
+    meta.name = "FAE Metarig"
+    meta.matrix_world = __import__("mathutils").Matrix.Identity(4)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = meta.data.edit_bones
+    keep = {b[0] for b in layout}
+    for e in list(eb):
+        if e.name not in keep:
+            eb.remove(e)
+    connected = {e.name for e in eb if e.use_connect}     # the meta-rig's own chains
+    for name, a_, b_, parent, connect, _kind, up in layout:
+        e = eb.get(name)
+        if e is None:
+            continue
+        e.use_connect = False
+    for name, a_, b_, parent, connect, _kind, up in layout:
+        e = eb.get(name)
+        if e is None:
+            continue
+        e.head, e.tail = a_, b_
+        if up is not None:
+            e.align_roll(up)
+    for name, a_, b_, parent, connect, _kind, up in layout:
+        e = eb.get(name)
+        if e is not None and e.parent is not None and name in connected:
+            e.parent.tail = e.head                          # hand to finger chains stay loose
+            e.use_connect = True
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in context.view_layer.objects:
+        o.select_set(o is meta)
+    context.view_layer.objects.active = meta
+    bpy.ops.pose.rigify_generate()
+    rig = next((o for o in scene.objects if o.type == "ARMATURE" and o is not meta
+                and o.name.startswith("rig") and o.data.get("rig_id")), None) or context.view_layer.objects.active
+    if rig is None or rig is meta:
+        return None
+    rig.name = "FAE Rig"
+    meta.hide_set(True)
+    meta.hide_render = True
+    _ride(context, arm, rig, J)
+    arm.hide_set(True)
+    for o in context.view_layer.objects:
+        o.select_set(o is rig)
+    context.view_layer.objects.active = rig
+    try:
+        bpy.ops.object.mode_set(mode="POSE")
+    except RuntimeError:
+        pass
+    return rig
+
+
+def _ride(context, arm, rig, J):
+    """For each mapped game joint: a helper bone in the rig, child of the Rigify deform bone, standing
+    exactly where the joint stands now; the joint copies its place and turn (its own scale stays)."""
+    ride = {g: d for g, d in _ride_map().items() if g in arm.pose.bones}
+    inv = rig.matrix_world.inverted()
+    for o in context.view_layer.objects:
+        o.select_set(o is rig)
+    context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = rig.data.edit_bones
+    made = {}
+    for game, d in ride.items():
+        owner = eb.get("DEF-" + d) or eb.get("ORG-" + d)
+        if owner is None:
+            continue
+        h = eb.new("FAE-" + game)
+        m = inv @ J[game]
+        loc, rot, _s = m.decompose()
+        h.head = loc
+        h.tail = loc + rot.to_matrix() @ __import__("mathutils").Vector((0, 0.02, 0))
+        h.align_roll(rot.to_matrix() @ __import__("mathutils").Vector((0, 0, 1)))
+        h.parent, h.use_deform = owner, False
+        made[game] = h.name
+    bpy.ops.object.mode_set(mode="OBJECT")
+    hidden = rig.data.collections.get("FAE Helpers") or rig.data.collections.new("FAE Helpers")
+    hidden.is_visible = False
+    for name in made.values():
+        hidden.assign(rig.data.bones[name])
+    for game, helper in made.items():
+        pb = arm.pose.bones[game]
+        for kind in ("COPY_LOCATION", "COPY_ROTATION"):
+            c = pb.constraints.new(kind)
+            c.name, c.target, c.subtarget = "FAE " + kind.title(), rig, helper
+    context.view_layer.update()
+
+
+def add_rig(context):
+    """First person: a Rigify rig (like the usual CoD FPP rigs) on the arms, or the plain controls
+    when Rigify is not available or fails. Returns how many controls the user gets."""
+    scene = context.scene
+    arms = [o for o in scene.objects if o.type == "ARMATURE" and not o.data.get("rig_id")
+            and any(pb.name.startswith("j_index_") for pb in o.pose.bones)
+            and not any(c.type in ("COPY_LOCATION", "COPY_ROTATION") and c.subtarget.startswith("FAE-")
+                        for pb in o.pose.bones for c in pb.constraints)]
+    if len(arms) == 1:
+        try:
+            rig = build_rigify(context, arms[0])
+        except Exception as e:                           # Rigify errors must never lose the scene
+            print("FAE: Rigify rig failed, using plain controls:", e)
+            rig = None
+            if context.object is not None and context.object.mode != "OBJECT":
+                bpy.ops.object.mode_set(mode="OBJECT")
+            for o in list(scene.objects):
+                if o.name.startswith("FAE Metarig") or (o.type == "ARMATURE" and o.data.get("rig_id")
+                                                        and not o.name.startswith("FAE Rig")):
+                    bpy.data.objects.remove(o)
+        if rig is not None:
+            eye = scene.camera.matrix_world.translation if scene.camera else None
+            if eye is not None:
+                # the torso and head controls sit around the camera and would fill the view
+                for col in rig.data.collections_all:
+                    if col.name.startswith("Torso"):
+                        col.is_visible = False
+            return sum(1 for b in rig.data.bones if any(c.is_visible for c in b.collections))
+    return add_controls(context)

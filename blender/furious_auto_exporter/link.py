@@ -106,7 +106,7 @@ def _run(msg):
         studio.finish(bpy.context, msg)
         if msg.get("controls", True):
             from . import rig
-            info["controls"] = rig.add_controls(bpy.context)
+            info["controls"] = rig.add_rig(bpy.context)
         return {"ok": True, **info}
     if cmd == "character":
         from . import studio
