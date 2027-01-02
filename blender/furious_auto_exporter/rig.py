@@ -191,9 +191,11 @@ def _meta_layout(J):
         return True
     g = P.get
     # spine: hips to chest, then neck and head
+    if "j_neck_3" not in P and "j_neck" in P and "j_head" in P:      # older arms (viewhands_base_iw8)
+        P["j_neck_3"] = P.get("j_neck_2") or P["j_neck"].lerp(P["j_head"], 0.5)
     chain = [n for n in ("j_mainroot", "j_spinelower", "j_spineupper", "j_spine4", "j_neck", "j_neck_3", "j_head")
              if n in P]
-    if len(chain) == 7:
+    if len(chain) == 7 and (P["j_neck_3"] - P["j_neck"]).length > 1e-4:
         head_end = g("j_helmet") or P["j_head"] + Vector((0, 0, 0.15))
         pts = [P[n] for n in chain] + [head_end]
         for i in range(7):
@@ -313,6 +315,7 @@ def build_rigify(context, arm):
     if rig is None or rig is meta:
         return None
     rig.name = "FAE Rig"
+    rig.show_in_front = True                          # controls over the hands, like other FPP rigs
     meta.hide_set(True)
     meta.hide_render = True
     _ride(context, arm, rig, J)
