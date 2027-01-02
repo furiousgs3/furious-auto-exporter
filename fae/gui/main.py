@@ -39,6 +39,23 @@ def dark_title_bar(win):
         ctypes.windll.dwmapi.DwmSetWindowAttribute(int(win.winId()), 20, ctypes.byref(v), ctypes.sizeof(v))
     except Exception:
         pass
+    native_icon(win)
+
+
+def native_icon(win):
+    """Gives the window the exe's own icon (all sizes) through Windows itself, so the taskbar and
+    Alt+Tab show the logo too, not only the title bar."""
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return
+    try:
+        import ctypes
+        big, small = ctypes.c_void_p(), ctypes.c_void_p()
+        if ctypes.windll.shell32.ExtractIconExW(sys.executable, 0, ctypes.byref(big), ctypes.byref(small), 1):
+            hwnd = int(win.winId())
+            ctypes.windll.user32.SendMessageW(hwnd, 0x0080, 1, big)      # WM_SETICON, ICON_BIG
+            ctypes.windll.user32.SendMessageW(hwnd, 0x0080, 0, small)    # ICON_SMALL
+    except Exception:
+        pass
 
 
 class MainWindow(QMainWindow):

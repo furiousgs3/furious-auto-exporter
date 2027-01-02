@@ -104,6 +104,9 @@ def _run(msg):
         info = studio.build(bpy.context, msg["arms"], msg["weapon"], msg["anim"],
                             **{k: msg[k] for k in keys if k in msg})
         studio.finish(bpy.context, msg)
+        if msg.get("controls", True):
+            from . import rig
+            info["controls"] = rig.add_controls(bpy.context)
         return {"ok": True, **info}
     if cmd == "character":
         from . import studio
@@ -111,6 +114,9 @@ def _run(msg):
         info = studio.build_character(bpy.context, msg["body"], msg.get("head", ""), msg["arms"], msg["weapon"],
                                       msg["anim"], **{k: msg[k] for k in keys if k in msg})
         studio.finish(bpy.context, msg)
+        if msg.get("controls", True):
+            from . import rig
+            info["controls"] = rig.add_controls(bpy.context)
         return {"ok": True, **info}
     if cmd == "render":
         from . import studio
